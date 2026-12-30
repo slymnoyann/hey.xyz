@@ -1,11 +1,18 @@
-import { UserGroupIcon } from "@heroicons/react/24/outline";
-import { useCallback } from "react";
-import { WindowVirtualizer } from "virtua";
+import { ChevronRightIcon, UserGroupIcon } from "@heroicons/react/24/outline";
+import { useCallback, useMemo } from "react";
+import { Link } from "react-router";
 import SingleGroup from "@/components/Shared/Group/SingleGroup";
+import ListLoadMoreFooter from "@/components/Shared/ListLoadMoreFooter";
 import GroupListShimmer from "@/components/Shared/Shimmer/GroupListShimmer";
-import { EmptyState, ErrorMessage } from "@/components/Shared/UI";
+import EmptyState from "@/components/Shared/UI/EmptyState";
+import ErrorMessage from "@/components/Shared/UI/ErrorMessage";
+import { useOptionalMainColumnScrollRef } from "@/context/MainColumnScrollRefContext";
 import { GroupsFeedType } from "@/data/enums";
-import useLoadMoreOnIntersect from "@/hooks/useLoadMoreOnIntersect";
+import cn from "@/helpers/cn";
+import { withoutHiddenGroups } from "@/helpers/hiddenGroups";
+import { SURFACE_INSET_CLASS } from "@/helpers/surfaceLayers";
+import { useLocale } from "@/hooks/useLocale";
+import useMainColumnScrollLock from "@/hooks/useMainColumnScrollLock";
 import {
   GroupsOrderBy,
   type GroupsRequest,
@@ -19,73 +26,113 @@ interface ListProps {
 }
 
 const List = ({ feedType }: ListProps) => {
+  const { t } = useLocale();
   const { currentAccount } = useAccountStore();
+  const mainColumnScrollRef = useOptionalMainColumnScrollRef();
 
-  const request: GroupsRequest = {
-    filter: {
-      ...(feedType === GroupsFeedType.Member && {
-        member: currentAccount?.address
-      }),
-      ...(feedType === GroupsFeedType.Managed && {
-        managedBy: { address: currentAccount?.address }
-      })
-    },
-    orderBy: GroupsOrderBy.LatestFirst,
-    pageSize: PageSize.Fifty
-  };
+  const request: GroupsRequest = useMemo(
+    () => ({
+      filter: {
+        ...(feedType === GroupsFeedType.Member && {
+          member: currentAccount?.address
+        }),
+        ...(feedType === GroupsFeedType.Managed && {
+          managedBy: {
+            address: currentAccount?.address,
+            includeOwners: true
+          }
+        })
+      },
+      orderBy: GroupsOrderBy.LatestFirst,
+      pageSize: PageSize.Fifty
+    }),
+    [currentAccount?.address, feedType]
+  );
 
-  const { data, error, fetchMore, loading } = useGroupsQuery({
+  const { data, error, fetchMore, loading, refetch } = useGroupsQuery({
+    skip: !currentAccount?.address,
     variables: { request }
   });
 
-  const groups = data?.groups?.items;
+  const groups = withoutHiddenGroups(data?.groups?.items ?? []);
   const pageInfo = data?.groups?.pageInfo;
   const hasMore = pageInfo?.next;
 
   const handleEndReached = useCallback(async () => {
-    if (hasMore) {
-      await fetchMore({
-        variables: { request: { ...request, cursor: pageInfo?.next } }
-      });
+    if (!hasMore) {
+      return;
     }
+
+    await fetchMore({
+      variables: { request: { ...request, cursor: pageInfo?.next } }
+    });
   }, [fetchMore, hasMore, pageInfo?.next, request]);
 
-  const loadMoreRef = useLoadMoreOnIntersect(handleEndReached);
+  useMainColumnScrollLock(true, loading, {
+    hasContent: Boolean(groups?.length)
+  });
 
   if (loading) {
-    return <GroupListShimmer />;
-  }
-
-  if (!groups?.length) {
     return (
-      <EmptyState
-        hideCard
-        icon={<UserGroupIcon className="size-8" />}
-        message="No groups."
-      />
+      <div
+        className={cn("overflow-hidden rounded-control", SURFACE_INSET_CLASS)}
+      >
+        <GroupListShimmer />
+      </div>
     );
   }
 
   if (error) {
     return (
       <ErrorMessage
-        className="m-5"
+        className="px-1 py-3"
         error={error}
-        title="Failed to load groups"
+        onRetry={refetch}
+        title={t("groups.failedToLoad")}
       />
     );
   }
 
-  return (
-    <div className="virtual-divider-list-window">
-      <WindowVirtualizer>
-        {groups.map((group) => (
-          <div className="p-5" key={group.address}>
-            <SingleGroup group={group} isBig showDescription />
+  if (!groups?.length) {
+    return (
+      <EmptyState
+        hideCard
+        icon={<UserGroupIcon className="size-icon-3xl" />}
+        message={
+          <div className="space-y-3">
+            <p>{t("groups.empty")}</p>
+            <Link
+              className="inline-flex min-h-11 items-center gap-1 rounded-full border border-border-default bg-surface-raised px-4 font-semibold text-sm text-text-primary transition-colors duration-150 ease-standard hover:border-border-strong hover:bg-surface-hover dark:border-border-strong"
+              to="/community"
+            >
+              <span>{t("sidebar.popularCommunities.title")}</span>
+              <ChevronRightIcon aria-hidden className="size-icon-sm shrink-0" />
+            </Link>
           </div>
-        ))}
-        {hasMore && <span ref={loadMoreRef} />}
-      </WindowVirtualizer>
+        }
+      />
+    );
+  }
+
+  const groupRows = groups.map((group) => (
+    <div className="px-4 py-3 sm:px-5" key={group.address}>
+      <SingleGroup group={group} isBig showDescription />
+    </div>
+  ));
+
+  return (
+    <div
+      className={cn(
+        "virtual-divider-list-window overflow-hidden rounded-control",
+        SURFACE_INSET_CLASS
+      )}
+    >
+      {groupRows}
+      <ListLoadMoreFooter
+        hasMore={Boolean(hasMore)}
+        onLoadMore={handleEndReached}
+        scrollRootRef={mainColumnScrollRef ?? undefined}
+      />
     </div>
   );
 };

@@ -1,0 +1,12 @@
+fragment PostRule on PostRule {
+  id
+  type
+  address
+  executesOn
+  config {
+    ... on RawKeyValue {
+      data
+      key
+    }
+  }
+}

@@ -1,16 +1,18 @@
 import * as SliderPrimitive from "@radix-ui/react-slider";
 import { cva, type VariantProps } from "class-variance-authority";
-import { forwardRef, memo } from "react";
+import type { Ref } from "react";
+import { memo } from "react";
 import cn from "@/helpers/cn";
+import { useLocale } from "@/hooks/useLocale";
 
 const thumbVariants = cva(
-  "block bg-gray-900 focus:outline-hidden active:scale-110",
+  "block bg-text-primary active:scale-110 motion-reduce:active:scale-100",
   {
     defaultVariants: { showValueInThumb: false },
     variants: {
       showValueInThumb: {
         false: "size-5 rounded-full",
-        true: "rounded-lg px-2 py-1 font-bold text-white text-xs"
+        true: "rounded-control px-2 py-1 font-bold text-surface-raised text-xs"
       }
     }
   }
@@ -21,33 +23,40 @@ interface RangeSliderProps
     VariantProps<typeof thumbVariants> {
   className?: string;
   displayValue?: string;
+  ref?: Ref<HTMLSpanElement>;
 }
 
-const RangeSlider = forwardRef<HTMLInputElement, RangeSliderProps>(
-  ({ className = "", displayValue, showValueInThumb, ...rest }, ref) => {
-    return (
-      <SliderPrimitive.Root
-        className={cn(
-          "relative flex h-5 w-full touch-none select-none items-center",
-          className
-        )}
-        max={100}
-        ref={ref}
-        step={1}
-        {...rest}
+const RangeSlider = ({
+  className = "",
+  displayValue,
+  ref,
+  showValueInThumb,
+  ...rest
+}: RangeSliderProps) => {
+  const { t } = useLocale();
+
+  return (
+    <SliderPrimitive.Root
+      className={cn(
+        "relative flex h-5 w-full touch-none select-none items-center",
+        className
+      )}
+      max={100}
+      ref={ref}
+      step={1}
+      {...rest}
+    >
+      <SliderPrimitive.Track className="relative h-1 grow rounded-full bg-border-default">
+        <SliderPrimitive.Range className="absolute h-full rounded-full bg-brand-500" />
+      </SliderPrimitive.Track>
+      <SliderPrimitive.Thumb
+        aria-label={t("common.accessibility.slider")}
+        className={thumbVariants({ showValueInThumb })}
       >
-        <SliderPrimitive.Track className="relative h-1 grow rounded-full bg-gray-200 dark:bg-gray-800">
-          <SliderPrimitive.Range className="absolute h-full rounded-full" />
-        </SliderPrimitive.Track>
-        <SliderPrimitive.Thumb
-          aria-label="Slider"
-          className={thumbVariants({ showValueInThumb })}
-        >
-          {showValueInThumb ? displayValue || rest.value : null}
-        </SliderPrimitive.Thumb>
-      </SliderPrimitive.Root>
-    );
-  }
-);
+        {showValueInThumb ? displayValue || rest.value : null}
+      </SliderPrimitive.Thumb>
+    </SliderPrimitive.Root>
+  );
+};
 
 export default memo(RangeSlider);

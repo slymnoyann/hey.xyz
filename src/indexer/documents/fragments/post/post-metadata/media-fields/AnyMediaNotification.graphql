@@ -1,0 +1,16 @@
+fragment AnyMediaNotification on AnyMedia {
+  ... on MediaVideo {
+    item
+    cover(request: { preferTransform: { widthBased: { width: 100 } } })
+    license
+  }
+  ... on MediaImage {
+    ...MediaImageNotification
+  }
+  ... on MediaAudio {
+    artist
+    item
+    cover(request: { preferTransform: { widthBased: { width: 100 } } })
+    license
+  }
+}

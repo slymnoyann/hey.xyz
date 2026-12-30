@@ -1,0 +1,6 @@
+fragment FeedCommentThreadReferencedPost on Post {
+  ...FeedReferencedPost
+  quoteOf {
+    ...FeedReferencedPost
+  }
+}

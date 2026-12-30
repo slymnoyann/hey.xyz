@@ -1,0 +1,5 @@
+fragment FeedHighlightsAnyPost on AnyPost {
+  ... on Post {
+    ...FeedHighlightsPost
+  }
+}

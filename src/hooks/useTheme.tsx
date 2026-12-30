@@ -3,21 +3,26 @@ import {
   type ReactNode,
   useCallback,
   useContext,
-  useEffect,
+  useLayoutEffect,
   useMemo,
   useState
 } from "react";
 import { Localstorage } from "@/data/storage";
-
-type Theme = "light" | "dark";
-
-const DEFAULT_THEME: Theme = "light";
-
-const isTheme = (value: string | null): value is Theme =>
-  value === "light" || value === "dark";
+import { syncHeyBootCookies } from "@/helpers/heyBootCookies";
+import { readStorageForRender } from "@/helpers/ssr/serverStorage";
+import {
+  applyResolvedTheme,
+  DEFAULT_THEME_PREFERENCE,
+  isThemePreference,
+  type ResolvedTheme,
+  resolveThemePreference,
+  type ThemePreference
+} from "@/helpers/themePreference";
 
 interface ThemeContextValue {
-  theme: Theme;
+  preference: ThemePreference;
+  setPreference: (preference: ThemePreference) => void;
+  theme: ResolvedTheme;
   toggleTheme: () => void;
 }
 
@@ -27,23 +32,73 @@ interface ThemeProviderProps {
   children: ReactNode;
 }
 
+const readStoredPreference = (): ThemePreference => {
+  try {
+    const saved = readStorageForRender(Localstorage.Theme);
+    return isThemePreference(saved) ? saved : DEFAULT_THEME_PREFERENCE;
+  } catch {
+    return DEFAULT_THEME_PREFERENCE;
+  }
+};
+
 export const ThemeProvider = ({ children }: ThemeProviderProps) => {
-  const [theme, setTheme] = useState<Theme>(() => {
-    const saved = localStorage.getItem(Localstorage.Theme);
-    return isTheme(saved) ? saved : DEFAULT_THEME;
-  });
-
-  useEffect(() => {
-    document.documentElement.setAttribute("class", theme);
-    localStorage.setItem(Localstorage.Theme, theme);
-  }, [theme]);
-
-  const toggleTheme = useCallback(
-    () => setTheme((t) => (t === "light" ? "dark" : "light")),
-    []
+  const [preference, setPreferenceState] =
+    useState<ThemePreference>(readStoredPreference);
+  const [theme, setTheme] = useState<ResolvedTheme>(() =>
+    resolveThemePreference(readStoredPreference())
   );
 
-  const value = useMemo(() => ({ theme, toggleTheme }), [theme, toggleTheme]);
+  useLayoutEffect(() => {
+    const applyPreference = (nextPreference: ThemePreference) => {
+      const resolved = resolveThemePreference(nextPreference);
+      setTheme(resolved);
+      applyResolvedTheme(resolved);
+    };
+
+    applyPreference(preference);
+
+    try {
+      localStorage.setItem(Localstorage.Theme, preference);
+    } catch {
+      // Private / restricted WebKit modes can block storage.
+    }
+
+    syncHeyBootCookies({ themePreference: preference });
+
+    if (preference !== "system") {
+      return;
+    }
+
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const handleSystemThemeChange = () => {
+      applyPreference("system");
+    };
+
+    media.addEventListener("change", handleSystemThemeChange);
+
+    return () => {
+      media.removeEventListener("change", handleSystemThemeChange);
+    };
+  }, [preference]);
+
+  const setPreference = useCallback((next: ThemePreference) => {
+    setPreferenceState(next);
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setPreferenceState((current) => {
+      if (current === "system") {
+        return resolveThemePreference("system") === "dark" ? "light" : "dark";
+      }
+
+      return current === "light" ? "dark" : "light";
+    });
+  }, []);
+
+  const value = useMemo(
+    () => ({ preference, setPreference, theme, toggleTheme }),
+    [preference, setPreference, theme, toggleTheme]
+  );
 
   return (
     <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>

@@ -1,25 +1,37 @@
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
-import { Button, H6 } from "@/components/Shared/UI";
-import getAccount from "@/helpers//getAccount";
+import Alert from "@/components/Shared/UI/Alert";
+import Button from "@/components/Shared/UI/Button";
+import { Text } from "@/components/Shared/UI/Typography";
 import errorToast from "@/helpers/errorToast";
+import getAccount from "@/helpers/getAccount";
+import {
+  hapticSelection,
+  hapticSuccess,
+  hapticWarning
+} from "@/helpers/haptics";
+import { useLocale } from "@/hooks/useLocale";
 import useTransactionLifecycle from "@/hooks/useTransactionLifecycle";
 import { useUnassignUsernameFromAccountMutation } from "@/indexer/generated";
 import { useAccountStore } from "@/store/persisted/useAccountStore";
 import type { ApolloClientError } from "@/types/errors";
 
 const UnlinkUsername = () => {
+  const { t } = useLocale();
   const { currentAccount } = useAccountStore();
-  const [unlinking, setUnlinking] = useState<boolean>(false);
+  const [unlinking, setUnlinking] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const handleTransactionLifecycle = useTransactionLifecycle();
 
   const onCompleted = () => {
     setUnlinking(false);
-    toast.success("Unlinked");
+    hapticSuccess();
+    toast.success(t("settings.usernamePage.unlinkSuccess"));
   };
 
   const onError = useCallback((error: ApolloClientError) => {
     setUnlinking(false);
+    hapticWarning();
     errorToast(error);
   }, []);
 
@@ -53,26 +65,42 @@ const UnlinkUsername = () => {
     });
   };
 
+  const handleRequestUnlink = () => {
+    hapticSelection();
+    setShowConfirm(true);
+  };
+
   return (
-    <div className="m-5 flex flex-col gap-y-5">
+    <div className="m-4 flex flex-col gap-y-4 sm:m-5">
       <div className="flex flex-col gap-y-1.5">
-        <b>Unlink default username</b>
-        <div className="flex flex-col gap-y-1.5">
-          <H6 className="font-normal text-gray-500 dark:text-gray-200">
-            Unlinking your default username will remove it from your account,
-            preventing others from easily identifying and connecting with you
-            based on your unique online identity.
-          </H6>
-        </div>
+        <Text className="font-semibold">
+          {t("settings.usernamePage.unlinkDefaultHeading")}
+        </Text>
+        <p className="text-sm text-text-secondary">
+          {t("settings.usernamePage.unlinkDescription")}
+        </p>
       </div>
       <Button
+        className="w-full sm:w-auto"
         disabled={unlinking}
         loading={unlinking}
-        onClick={handleUnlink}
+        onClick={handleRequestUnlink}
         outline
       >
-        Un-link {getAccount(currentAccount).username}
+        {t("settings.common.unlink")} @{getAccount(currentAccount).username}
       </Button>
+      <Alert
+        confirmText={t("settings.common.unlink")}
+        description={t("settings.usernamePage.unlinkDescription")}
+        destructive
+        onClose={() => setShowConfirm(false)}
+        onConfirm={() => {
+          setShowConfirm(false);
+          void handleUnlink();
+        }}
+        show={showConfirm}
+        title={t("settings.usernamePage.unlinkDefaultHeading")}
+      />
     </div>
   );
 };

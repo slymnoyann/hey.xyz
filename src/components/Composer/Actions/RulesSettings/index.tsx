@@ -1,27 +1,22 @@
-import { AdjustmentsHorizontalIcon } from "@heroicons/react/24/outline";
-import { useState } from "react";
-import { Modal, Tooltip } from "@/components/Shared/UI";
+import LeaveStill from "@/components/Shared/UI/LeaveStill";
+import Modal from "@/components/Shared/UI/Modal";
+import { useLocale } from "@/hooks/useLocale";
 import Rules from "./Rules";
 
-const RulesSettings = () => {
-  const [showModal, setShowModal] = useState(false);
+interface RulesSettingsProps {
+  onClose: () => void;
+  show: boolean;
+}
+
+const RulesSettings = ({ onClose, show }: RulesSettingsProps) => {
+  const { t } = useLocale();
 
   return (
-    <>
-      <Tooltip content="Rules" placement="top" withDelay>
-        <button
-          aria-label="Rules"
-          className="rounded-full outline-offset-8"
-          onClick={() => setShowModal(!showModal)}
-          type="button"
-        >
-          <AdjustmentsHorizontalIcon className="size-5" />
-        </button>
-      </Tooltip>
-      <Modal onClose={() => setShowModal(false)} show={showModal} title="Rules">
-        <Rules setShowModal={setShowModal} />
-      </Modal>
-    </>
+    <Modal onClose={onClose} show={show} title={t("home.composer.rules.title")}>
+      <LeaveStill>
+        <Rules setShowModal={onClose} />
+      </LeaveStill>
+    </Modal>
   );
 };
 

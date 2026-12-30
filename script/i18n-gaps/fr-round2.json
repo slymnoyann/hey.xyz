@@ -1,0 +1,14 @@
+{
+  "account.socialPayment.breakdownTotal": "Total",
+  "group.settings.description": "Description",
+  "groups.create.descriptionLabel": "Description",
+  "home.contentFeed.images": "Images",
+  "home.feed.discussions": "Discussions",
+  "home.feed.discussionsShort": "Discussions",
+  "navbar.notifications": "Notifications",
+  "notifications.feed.mentions": "Mentions",
+  "settings.personalizePage.avatar": "Photo de profil",
+  "settings.personalizePage.bio": "Biographie",
+  "shared.avatarAlt": "Photo de profil",
+  "shared.modal.superFollow": "Super abonnement"
+}

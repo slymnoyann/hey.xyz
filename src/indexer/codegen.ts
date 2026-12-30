@@ -11,6 +11,9 @@ const config: CodegenConfig = {
       config: {
         addDocBlocks: false,
         disableDescriptions: true,
+        // Parse each document on first use instead of at module load
+        // (see src/indexer/lazyGql.ts).
+        gqlImport: "@/indexer/lazyGql#gql",
         useTypeImports: true,
         withMutationFn: false,
         withMutationOptionsType: false,

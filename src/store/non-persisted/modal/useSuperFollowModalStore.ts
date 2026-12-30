@@ -13,7 +13,12 @@ interface State {
 const { useStore: useSuperFollowModalStore } = createTrackedStore<State>(
   (set) => ({
     setShowSuperFollowModal: (showSuperFollowModal, superFollowingAccount) =>
-      set(() => ({ showSuperFollowModal, superFollowingAccount })),
+      // Closing keeps the account: the dialog still shows it on its way out.
+      set(
+        showSuperFollowModal
+          ? { showSuperFollowModal, superFollowingAccount }
+          : { showSuperFollowModal }
+      ),
     showSuperFollowModal: false,
     superFollowingAccount: undefined
   })

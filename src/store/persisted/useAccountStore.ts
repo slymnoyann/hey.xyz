@@ -7,13 +7,14 @@ interface State {
   setCurrentAccount: (currentAccount?: AccountFragment) => void;
 }
 
-const { useStore: useAccountStore } = createPersistedTrackedStore<State>(
-  (set, _get) => ({
-    currentAccount: undefined,
-    setCurrentAccount: (currentAccount?: AccountFragment) =>
-      set(() => ({ currentAccount }))
-  }),
-  { name: Localstorage.AccountStore }
-);
+const { store: accountStore, useStore: useAccountStore } =
+  createPersistedTrackedStore<State>(
+    (set, _get) => ({
+      currentAccount: undefined,
+      setCurrentAccount: (currentAccount?: AccountFragment) =>
+        set(() => ({ currentAccount }))
+    }),
+    { name: Localstorage.AccountStore }
+  );
 
-export { useAccountStore };
+export { accountStore, useAccountStore };

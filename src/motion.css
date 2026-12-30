@@ -1,0 +1,780 @@
+/*
+ * Motion recipes — the only place entry animations are defined.
+ *
+ * One easing (`--motion-ease`, an alias of `--ease-standard`) and four
+ * durations (75 / 150 / 200 / 300). A recipe is a named promise about what
+ * moves and for how long; call sites pick a recipe, never a number.
+ *
+ * Ownership is exclusive: `data-vt-active` means a view transition owns this
+ * navigation, so the route rise stands down. `data-cold-boot` means the boot
+ * splash is cross-fading over content that has already painted, so the route
+ * rise stands down there too. Never two entrance animations at once.
+ *
+ * `prefers-reduced-motion` removes the movement, not the state change: the
+ * element still becomes visible, it just arrives without travelling.
+ */
+
+/* Keep the entry short and shallow: a long travel reads as a second page load. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-distance-rise));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slide-up-bar {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-sheet-travel));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+    transform: scale(var(--motion-overlay-scale));
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes dropdown-in {
+  from {
+    opacity: 0;
+    transform: scale(var(--motion-dropdown-scale));
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ---------- Route entry ---------- */
+
+/* No fill-forwards, so the transform clears after entry and the layer is free
+   to stay mounted under an overlay. */
+.page-enter,
+.motion-route-enter {
+  animation: rise-in var(--motion-duration-base) var(--motion-ease) backwards;
+}
+
+.motion-fade-in {
+  animation: fade-in var(--motion-duration-base) var(--motion-ease) backwards;
+}
+
+/* Whisper-quiet swap when translated or original text updates in place.
+   Starts at 0.35 opacity so the card never flashes blank, and is only applied
+   after mount when the displayed copy actually changes. */
+@keyframes translation-swap-in {
+  from {
+    opacity: 0.35;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.motion-translation-swap {
+  animation: translation-swap-in var(--motion-duration-quick) var(--motion-ease)
+    both;
+}
+
+.motion-translate-control-in {
+  animation: fade-in var(--motion-duration-quick) var(--motion-ease) backwards;
+}
+
+/* A tab's content comes in from the side its name stands on, a short way
+   (`--tab-panel-from`, see useTabSwipe). Opt-in only under no-preference so
+   reduced-motion switches stay instant without spatial travel. */
+@keyframes tab-panel-in {
+  from {
+    opacity: 0.4;
+    transform: translate3d(var(--tab-panel-from, 0px), 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion-tab-panel-in {
+    animation: tab-panel-in var(--motion-duration-base) var(--motion-ease)
+      backwards;
+  }
+}
+
+.guest-bar-enter {
+  animation: slide-up-bar var(--motion-duration-slow) var(--motion-ease) 50ms
+    backwards;
+}
+
+/* ---------- Overlays ---------- */
+
+.motion-sheet {
+  animation: sheet-up var(--motion-duration-slow) var(--motion-ease) backwards;
+}
+
+.motion-overlay {
+  animation: overlay-in var(--motion-duration-base) var(--motion-ease) backwards;
+}
+
+.motion-dropdown {
+  animation: dropdown-in var(--motion-duration-base) var(--motion-ease)
+    backwards;
+}
+
+/* ---------- Feedback ---------- */
+
+.motion-press {
+  transition: transform var(--motion-duration-base) var(--motion-ease);
+}
+
+.motion-press:active {
+  transform: scale(var(--motion-press-scale));
+}
+
+.motion-field {
+  transition:
+    border-color var(--motion-duration-quick) var(--motion-ease),
+    box-shadow var(--motion-duration-quick) var(--motion-ease);
+}
+
+/* ---------- Daily HP card ---------- */
+
+/*
+ * The stamp lands once, on the claim that filled it. It is the only 300ms
+ * celebration in the app and never runs on modal reopen.
+ */
+@keyframes hp-stamp-in {
+  0% {
+    transform: scale(1.3) rotate(-4deg);
+  }
+  60% {
+    transform: scale(0.96) rotate(2deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.hp-stamp-in {
+  animation: hp-stamp-in var(--motion-duration-slow) var(--motion-ease)
+    backwards;
+}
+
+/*
+ * Confetti is deliberately outside the interaction ladder: it is the one
+ * celebratory moment and lasts exactly as long as the claim confirmation.
+ * Pieces position and travel through custom properties set per piece.
+ */
+@keyframes hp-confetti-burst {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.4);
+    animation-timing-function: cubic-bezier(0.15, 0.85, 0.3, 1);
+  }
+  6% {
+    opacity: 1;
+  }
+  /* Apex: thrown out and up fast, then gravity takes over. */
+  30% {
+    transform: translate3d(
+        calc(var(--hp-confetti-x, 0px) * 0.75),
+        calc(var(--hp-confetti-rise, 20vh) * -1),
+        0
+      )
+      scale(1);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.75, 0.6);
+  }
+  65% {
+    transform: translate3d(
+        calc(var(--hp-confetti-x, 0px) + var(--hp-confetti-sway, 0px)),
+        calc(var(--hp-confetti-fall, 320px) * 0.35),
+        0
+      )
+      scale(1);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(
+        calc(var(--hp-confetti-x, 0px) - var(--hp-confetti-sway, 0px)),
+        var(--hp-confetti-fall, 320px),
+        0
+      )
+      scale(0.9);
+  }
+}
+
+/* Paper turns over as it falls: a 3D spin around a tilted axis. */
+@keyframes hp-confetti-flutter {
+  from {
+    transform: rotateZ(var(--hp-confetti-tilt, 0deg)) rotate3d(1, 0.4, 0, 0deg);
+  }
+  to {
+    transform: rotateZ(var(--hp-confetti-tilt, 0deg))
+      rotate3d(1, 0.4, 0, var(--hp-confetti-spin, 720deg));
+  }
+}
+
+.hp-confetti-piece {
+  animation: hp-confetti-burst var(--hp-confetti-duration, 2200ms) linear
+    var(--hp-confetti-delay, 0ms) both;
+  will-change: transform, opacity;
+}
+
+.hp-confetti-flutter {
+  animation: hp-confetti-flutter var(--hp-confetti-duration, 2200ms) linear
+    var(--hp-confetti-delay, 0ms) both;
+}
+
+/* ---------- Ownership ---------- */
+
+/* A view transition is running: it animates the route, so the rise must not. */
+html[data-vt-active] .page-enter,
+html[data-vt-active] .motion-route-enter {
+  animation: none;
+}
+
+/* Content already painted under the boot splash; only the splash fades. */
+html[data-cold-boot] .page-enter,
+html[data-cold-boot] .motion-route-enter,
+html[data-cold-boot] .guest-bar-enter {
+  animation: none;
+}
+
+/*
+ * `data-cold-boot` is temporary, and clearing it would otherwise re-arm the
+ * entrance: going from `animation: none` back to a named animation starts a
+ * *new* animation. Without this marker the cold load would show the splash
+ * fade and then, ~600ms later, the whole feed column rising — two entrances
+ * for one load. Elements that arrived under the splash are marked once and
+ * stay still; only later mounts animate.
+ */
+[data-motion-settled].page-enter,
+[data-motion-settled].motion-route-enter,
+[data-motion-settled].guest-bar-enter {
+  animation: none;
+}
+
+/* Keep-alive layers stay mounted under overlays — never re-rise while hidden. */
+[hidden] .page-enter,
+[hidden].page-enter,
+[hidden] .motion-route-enter,
+[hidden].motion-route-enter {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .motion-route-enter,
+  .motion-fade-in,
+  .motion-translation-swap,
+  .motion-translate-control-in,
+  .guest-bar-enter,
+  .motion-sheet,
+  .motion-overlay,
+  .motion-dropdown,
+  .hp-stamp-in,
+  .hp-confetti-piece,
+  .hp-confetti-flutter {
+    animation: none;
+  }
+
+  .motion-press:active {
+    transform: none;
+  }
+}
+
+/*
+ * Rail icon hover motion (`[data-nav-icon]`, see NavMotionGlyph).
+ *
+ * Small, illustrative gestures in the manner of the Lens docs sidebar: each
+ * icon acts out what it stands for once (a bell rings, a page turns, a gear
+ * clicks a quarter turn), in under a second, by a few degrees or pixels, and
+ * then rests. Nothing loops while the pointer stays.
+ *
+ * Two kinds of motion, on different properties so they never fight:
+ * - held poses (`translate` / `rotate` / `scale` with a transition) ease in on
+ *   hover and ease back on leave, without overshoot;
+ * - one-shot gestures (keyframes) that start and end at rest, on a property
+ *   the held pose of that part does not use.
+ * Selectors stop at `svg [data-part]`; the filled (selected) glyph has no
+ * parts, so it moves as one piece through `[data-nav-body]`.
+ */
+[data-nav-icon] {
+  --nav-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --nav-pose-duration: 450ms;
+}
+
+[data-nav-icon] svg [data-part],
+[data-nav-icon] [data-nav-body] {
+  transition:
+    translate var(--nav-pose-duration) var(--nav-ease),
+    rotate var(--nav-pose-duration) var(--nav-ease),
+    scale var(--nav-pose-duration) var(--nav-ease),
+    opacity var(--motion-duration-base) var(--motion-ease);
+}
+
+[data-nav-icon] [data-nav-body] {
+  transform-origin: 50% 100%;
+}
+
+/* Gestures — each plays once and ends at rest. */
+@keyframes nav-tilt {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  35% {
+    rotate: -5deg;
+  }
+  70% {
+    rotate: 2.5deg;
+  }
+}
+
+@keyframes nav-swing {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  30% {
+    rotate: -15deg;
+  }
+  65% {
+    rotate: 10deg;
+  }
+}
+
+@keyframes nav-ring {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  15% {
+    rotate: -12deg;
+  }
+  35% {
+    rotate: 9deg;
+  }
+  55% {
+    rotate: -5deg;
+  }
+  75% {
+    rotate: 2deg;
+  }
+}
+
+@keyframes nav-clapper {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  18% {
+    translate: -1.2px 0;
+  }
+  40% {
+    translate: 1px 0;
+  }
+  62% {
+    translate: -0.5px 0;
+  }
+}
+
+@keyframes nav-hop {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  40% {
+    translate: 0 -2px;
+  }
+  70% {
+    translate: 0 0.3px;
+  }
+}
+
+@keyframes nav-nudge-right {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  40% {
+    translate: 2.5px 0;
+  }
+  70% {
+    translate: -0.4px 0;
+  }
+}
+
+@keyframes nav-nudge-left {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  40% {
+    translate: -2.5px 0;
+  }
+  70% {
+    translate: 0.4px 0;
+  }
+}
+
+@keyframes nav-scan {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  30% {
+    translate: 1px -0.5px;
+  }
+  65% {
+    translate: -1px 0.5px;
+  }
+}
+
+@keyframes nav-nod {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  30% {
+    rotate: 10deg;
+  }
+  65% {
+    rotate: -6deg;
+  }
+}
+
+@keyframes nav-squash {
+  0%,
+  100% {
+    scale: 1 1;
+  }
+  35% {
+    scale: 1.04 0.95;
+  }
+  70% {
+    scale: 0.99 1.02;
+  }
+}
+
+@keyframes nav-door {
+  0%,
+  100% {
+    scale: 1 1;
+  }
+  45% {
+    scale: 0.6 1;
+  }
+}
+
+@keyframes nav-stroke-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  /* Home: the roof lifts a little and the door swings open and shut. */
+  :is(.group:hover, .group:focus-visible)
+    [data-nav-icon="home"]
+    svg
+    [data-part="roof"] {
+    translate: 0 -1.5px;
+  }
+  :is(.group:hover, .group:focus-visible)
+    [data-nav-icon="home"]
+    svg
+    [data-part="door"] {
+    animation: nav-door 450ms var(--nav-ease);
+  }
+
+  /* Search: the lens tilts and looks around once. */
+  :is(.group:hover, .group:focus-visible)
+    [data-nav-icon="search"]
+    svg
+    [data-part="lens"] {
+    rotate: -10deg;
+    animation: nav-scan 700ms ease-in-out;
+  }
+
+  /* Notifications: one ring of the bell. */
+  :is(.group:hover, .group:focus-visible)
+    [data-nav-icon="notifications"]
+    svg
+    [data-part="bell"] {
+    animation: nav-ring 700ms ease-in-out;
+  }
+  :is(.group:hover, .group:focus-visible)
+    [data-nav-icon="notifications"]
+    svg
+    [data-part="clapper"] {
+    animation: nav-clapper 700ms ease-in-out 40ms;
+  }
+
+  /* Messages: the big bubble tilts up; the reply bobs in once. */
+  :is(.group:hover, .group:focus-visible)
+    [data-nav-icon="messages"]
+    svg
+    [data-part="bubble-front"] {
+    rotate: -6deg;
+    translate: 0 -1px;
+  }
+  :is(.group:hover, .group:focus-visible)
+    [data-nav-icon="messages"]
+    svg
+    [data-part="bubble-back"] {
+    animation: nav-hop 450ms var(--nav-ease) 120ms;
+  }
+
+  /* Wallet: the flap opens and a coin peeks out. */
+  :is(.group:hover, .group:focus-visible)
+    [data-nav-icon="wallet"]
+    svg
+    [data-part="flap"] {
+    rotate: -8deg;
+    translate: 0 -1.5px;
+  }
+  :is(.group:hover, .group:focus-visible)
+    [data-nav-icon="wallet"]
+    svg
+    [data-part="coin"] {
+    opacity: 1;
+    translate: 0 -4px;
+  }
+  :is(.group:hover, .group:focus-visible)
+    [data-nav-icon="wallet"]
+    svg
+    [data-part="body"] {
+    animation: nav-squash 400ms var(--nav-ease) 60ms;
+  }
+
+  /* Bridge: the arrows push past each other once. */
+  :is(.group:hover, .group:focus-visible)
+    [data-nav-icon="bridge"]
+    svg
+    [data-part="arrow-top"] {
+    animation: nav-nudge-right 600ms var(--nav-ease);
+  }
+  :is(.group:hover, .group:focus-visible)
+    [data-nav-icon="bridge"]
+    svg
+    [data-part="arrow-bottom"] {
+    animation: nav-nudge-left 600ms var(--nav-ease);
+  }
+
+  /* Stock: the trend line redraws and steps up. */
+  :is(.group:hover, .group:focus-visible)
+    [data-nav-icon="stock"]
+    svg
+    [data-part="line"] {
+    translate: 1px -1.5px;
+    animation: nav-stroke-draw 600ms var(--nav-ease) both;
+  }
+
+  /* Premium: the rosette turns a notch and the check redraws. */
+  :is(.group:hover, .group:focus-visible)
+    [data-nav-icon="premium"]
+    svg
+    [data-part="badge"] {
+    rotate: 15deg;
+  }
+  :is(.group:hover, .group:focus-visible)
+    [data-nav-icon="premium"]
+    svg
+    [data-part="check"] {
+    animation: nav-stroke-draw 450ms var(--nav-ease) 120ms both;
+  }
+
+  /* Leaderboard: the cup is raised and tipped. */
+  :is(.group:hover, .group:focus-visible)
+    [data-nav-icon="leaderboard"]
+    svg
+    [data-part="cup"] {
+    translate: 0 -2px;
+    animation: nav-tilt 450ms var(--nav-ease);
+  }
+
+  /* Connect: the plus turns a quarter, the head nods. */
+  :is(.group:hover, .group:focus-visible)
+    [data-nav-icon="connect"]
+    svg
+    [data-part="plus"] {
+    rotate: 90deg;
+  }
+  :is(.group:hover, .group:focus-visible)
+    [data-nav-icon="connect"]
+    svg
+    [data-part="head"] {
+    animation: nav-nod 600ms ease-in-out;
+  }
+
+  /* Groups: the heads bob one after another, once. */
+  :is(.group:hover, .group:focus-visible)
+    [data-nav-icon="groups"]
+    svg
+    [data-part="person-left"] {
+    animation: nav-hop 450ms var(--nav-ease);
+  }
+  :is(.group:hover, .group:focus-visible)
+    [data-nav-icon="groups"]
+    svg
+    [data-part="person-mid"] {
+    animation: nav-hop 450ms var(--nav-ease) 80ms;
+  }
+  :is(.group:hover, .group:focus-visible)
+    [data-nav-icon="groups"]
+    svg
+    [data-part="person-right"] {
+    animation: nav-hop 450ms var(--nav-ease) 160ms;
+  }
+
+  /* Bookmarks: the ribbon drops a little and sways. */
+  :is(.group:hover, .group:focus-visible)
+    [data-nav-icon="bookmarks"]
+    svg
+    [data-part="ribbon"] {
+    scale: 1 1.08;
+    animation: nav-tilt 450ms var(--nav-ease);
+  }
+
+  /* Settings: the gear clicks a quarter turn. */
+  [data-nav-icon="settings"] svg [data-part="gear"],
+  [data-nav-active][data-nav-icon="settings"] [data-nav-body] {
+    --nav-pose-duration: 700ms;
+  }
+  :is(.group:hover, .group:focus-visible)
+    [data-nav-icon="settings"]
+    svg
+    [data-part="gear"] {
+    rotate: 90deg;
+  }
+
+  /* Selected (filled) glyphs have no parts: the same idea, as one piece. */
+  :is(.group:hover, .group:focus-visible)
+    [data-nav-active]:is(
+      [data-nav-icon="home"],
+      [data-nav-icon="wallet"],
+      [data-nav-icon="stock"],
+      [data-nav-icon="leaderboard"],
+      [data-nav-icon="groups"]
+    )
+    [data-nav-body] {
+    animation: nav-hop 450ms var(--nav-ease);
+  }
+  :is(.group:hover, .group:focus-visible)
+    [data-nav-active][data-nav-icon="search"]
+    [data-nav-body] {
+    transform-origin: 50% 50%;
+    rotate: -10deg;
+  }
+  :is(.group:hover, .group:focus-visible)
+    [data-nav-active][data-nav-icon="notifications"]
+    [data-nav-body] {
+    transform-origin: 50% 10%;
+    animation: nav-ring 700ms ease-in-out;
+  }
+  :is(.group:hover, .group:focus-visible)
+    [data-nav-active]:is(
+      [data-nav-icon="bridge"],
+      [data-nav-icon="bookmarks"],
+      [data-nav-icon="messages"]
+    )
+    [data-nav-body] {
+    transform-origin: 50% 80%;
+    animation: nav-tilt 450ms var(--nav-ease);
+  }
+  :is(.group:hover, .group:focus-visible)
+    [data-nav-active][data-nav-icon="premium"]
+    [data-nav-body] {
+    transform-origin: 50% 50%;
+    rotate: 15deg;
+  }
+  :is(.group:hover, .group:focus-visible)
+    [data-nav-active][data-nav-icon="connect"]
+    [data-nav-body] {
+    transform-origin: 50% 60%;
+    animation: nav-nod 600ms ease-in-out;
+  }
+  [data-nav-active][data-nav-icon="settings"] [data-nav-body] {
+    transform-origin: 50% 50%;
+  }
+  :is(.group:hover, .group:focus-visible)
+    [data-nav-active][data-nav-icon="settings"]
+    [data-nav-body] {
+    rotate: 90deg;
+  }
+}
+
+/*
+ * Invite sheets (install, notifications) — the one entry allowed past 300ms. It covers no content the
+ * reader is waiting for, crosses a third of the screen, and uses the system
+ * sheet curve, which needs the longer tail to land softly.
+ */
+.prompt-sheet {
+  transition:
+    translate 500ms cubic-bezier(0.32, 0.72, 0, 1),
+    transform 500ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.prompt-sheet[data-closed] {
+  transform: translateY(calc(100% + 2.5rem));
+}
+
+@keyframes prompt-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-96px) scale(0.5);
+  }
+}
+.prompt-drop {
+  animation: prompt-drop 500ms var(--motion-ease-spring) 300ms backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prompt-sheet {
+    transition: none;
+  }
+  .prompt-drop {
+    animation: none;
+  }
+}

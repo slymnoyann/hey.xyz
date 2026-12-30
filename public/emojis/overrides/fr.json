@@ -1,0 +1,314 @@
+{
+  "👹": {
+    "description": "Ogre japonais",
+    "tags": ["démon", "japonais", "ogre"]
+  },
+  "👽": {
+    "description": "Extraterrestre",
+    "tags": ["alien", "espace", "extraterrestre"]
+  },
+  "🤖": {
+    "description": "Visage de robot",
+    "tags": ["android", "machine", "robot"]
+  },
+  "🤳": {
+    "description": "Selfie",
+    "tags": ["autoportrait", "photo", "selfie"]
+  },
+  "🥷": {
+    "description": "Ninja",
+    "tags": ["guerrier", "ninja", "silencieux"]
+  },
+  "🤴": {
+    "description": "Prince",
+    "tags": ["noble", "prince", "royauté"]
+  },
+  "🧙": {
+    "description": "Mage",
+    "tags": ["magicien", "mage", "sorcier"]
+  },
+  "🧛": {
+    "description": "Vampire",
+    "tags": ["dracula", "sang", "vampire"]
+  },
+  "🧟": {
+    "description": "Zombie",
+    "tags": ["mort-vivant", "zombie"]
+  },
+  "🦬": {
+    "description": "Bison",
+    "tags": ["animal", "bison", "bœuf"]
+  },
+  "🐀": {
+    "description": "Rat",
+    "tags": ["animal", "rat", "rongeur"]
+  },
+  "🐹": {
+    "description": "Hamster",
+    "tags": ["animal", "hamster", "rongeur"]
+  },
+  "🐨": {
+    "description": "Koala",
+    "tags": ["animal", "australie", "koala"]
+  },
+  "🐼": {
+    "description": "Panda",
+    "tags": ["animal", "bambou", "panda"]
+  },
+  "🦤": {
+    "description": "Dodo",
+    "tags": ["animal", "dodo", "éteint"]
+  },
+  "🐊": {
+    "description": "Crocodile",
+    "tags": ["animal", "crocodile", "reptile"]
+  },
+  "🐉": {
+    "description": "Dragon",
+    "tags": ["dragon", "fantaisie", "mythe"]
+  },
+  "🦖": {
+    "description": "Tyrannosaure",
+    "tags": ["dinosaure", "t-rex", "tyrannosaure"]
+  },
+  "🦂": {
+    "description": "Scorpion",
+    "tags": ["animal", "insecte", "scorpion"]
+  },
+  "🦠": {
+    "description": "Microbe",
+    "tags": ["bactérie", "microbe", "virus"]
+  },
+  "💐": {
+    "description": "Bouquet",
+    "tags": ["bouquet", "fleurs", "offrande"]
+  },
+  "🏵️": {
+    "description": "Rosette",
+    "tags": ["décoration", "médaille", "rosette"]
+  },
+  "🌹": {
+    "description": "Rose",
+    "tags": ["fleur", "plante", "rose"]
+  },
+  "🌺": {
+    "description": "Hibiscus",
+    "tags": ["fleur", "hibiscus", "tropical"]
+  },
+  "🌵": {
+    "description": "Cactus",
+    "tags": ["cactus", "désert", "plante"]
+  },
+  "🍈": {
+    "description": "Melon",
+    "tags": ["fruit", "melon", "pastèque"]
+  },
+  "🫒": {
+    "description": "Olive",
+    "tags": ["fruit", "olive", "olivier"]
+  },
+  "🥐": {
+    "description": "Croissant",
+    "tags": ["croissant", "pâtisserie", "viennoiserie"]
+  },
+  "🥯": {
+    "description": "Bagel",
+    "tags": ["bagel", "pain", "petit-déjeuner"]
+  },
+  "🥞": {
+    "description": "Crêpes",
+    "tags": ["crêpes", "gaufres", "pancakes"]
+  },
+  "🍔": {
+    "description": "Hamburger",
+    "tags": ["burger", "fast-food", "hamburger"]
+  },
+  "🍕": {
+    "description": "Pizza",
+    "tags": ["italien", "nourriture", "pizza"]
+  },
+  "🌭": {
+    "description": "Hot-dog",
+    "tags": ["hot-dog", "saucisse", "street food"]
+  },
+  "🥪": {
+    "description": "Sandwich",
+    "tags": ["pain", "sandwich", "snack"]
+  },
+  "🌮": {
+    "description": "Taco",
+    "tags": ["mexicain", "nourriture", "taco"]
+  },
+  "🌯": {
+    "description": "Burrito",
+    "tags": ["burrito", "mexicain", "nourriture"]
+  },
+  "🫕": {
+    "description": "Fondue",
+    "tags": ["fondue", "fromage", "nourriture"]
+  },
+  "🍝": {
+    "description": "Spaghetti",
+    "tags": ["italien", "pâtes", "spaghetti"]
+  },
+  "🍣": {
+    "description": "Sushi",
+    "tags": ["japonais", "nourriture", "sushi"]
+  },
+  "🍩": {
+    "description": "Beignet",
+    "tags": ["beignet", "donut", "sucré"]
+  },
+  "🍪": {
+    "description": "Cookie",
+    "tags": ["biscuit", "cookie", "sucré"]
+  },
+  "🧁": {
+    "description": "Cupcake",
+    "tags": ["cupcake", "gâteau", "sucré"]
+  },
+  "🏕️": {
+    "description": "Camping",
+    "tags": ["camping", "nature", "tente"]
+  },
+  "🏩": {
+    "description": "Love hôtel",
+    "tags": ["amour", "hôtel", "love hotel"]
+  },
+  "🕍": {
+    "description": "Synagogue",
+    "tags": ["judaïsme", "religion", "synagogue"]
+  },
+  "🕋": {
+    "description": "Kaaba",
+    "tags": ["islam", "kaaba", "mecque"]
+  },
+  "🚂": {
+    "description": "Locomotive",
+    "tags": ["locomotive", "train", "transport"]
+  },
+  "🚆": {
+    "description": "Train",
+    "tags": ["gare", "train", "transport"]
+  },
+  "🚝": {
+    "description": "Monorail",
+    "tags": ["monorail", "train", "transport"]
+  },
+  "🚌": {
+    "description": "Bus",
+    "tags": ["autobus", "bus", "transport"]
+  },
+  "🚎": {
+    "description": "Trolleybus",
+    "tags": ["bus", "trolleybus", "transport"]
+  },
+  "🚐": {
+    "description": "Minibus",
+    "tags": ["minibus", "transport", "van"]
+  },
+  "🚑": {
+    "description": "Ambulance",
+    "tags": ["ambulance", "hôpital", "urgence"]
+  },
+  "🚕": {
+    "description": "Taxi",
+    "tags": ["taxi", "transport", "voiture"]
+  },
+  "⛴️": {
+    "description": "Ferry",
+    "tags": ["bac", "ferry", "transport"]
+  },
+  "🪂": {
+    "description": "Parachute",
+    "tags": ["chute", "parachute", "sport"]
+  },
+  "🛰️": {
+    "description": "Satellite",
+    "tags": ["espace", "orbite", "satellite"]
+  },
+  "🌀": {
+    "description": "Cyclone",
+    "tags": ["cyclone", "ouragan", "tempête"]
+  },
+  "⚾": {
+    "description": "Baseball",
+    "tags": ["baseball", "balle", "sport"]
+  },
+  "🥎": {
+    "description": "Softball",
+    "tags": ["balle", "softball", "sport"]
+  },
+  "🎾": {
+    "description": "Tennis",
+    "tags": ["balle", "sport", "tennis"]
+  },
+  "🎳": {
+    "description": "Bowling",
+    "tags": ["bowling", "jeu", "quilles"]
+  },
+  "🏸": {
+    "description": "Badminton",
+    "tags": ["badminton", "raquette", "sport"]
+  },
+  "🪅": {
+    "description": "Piñata",
+    "tags": ["fête", "piñata", "bonbons"]
+  },
+  "👘": {
+    "description": "Kimono",
+    "tags": ["japonais", "kimono", "vêtement"]
+  },
+  "🥻": {
+    "description": "Sari",
+    "tags": ["inde", "sari", "vêtement"]
+  },
+  "👙": {
+    "description": "Bikini",
+    "tags": ["bikini", "maillot", "plage"]
+  },
+  "📻": {
+    "description": "Radio",
+    "tags": ["audio", "musique", "radio"]
+  },
+  "🎷": {
+    "description": "Saxophone",
+    "tags": ["instrument", "jazz", "saxophone"]
+  },
+  "🪕": {
+    "description": "Banjo",
+    "tags": ["banjo", "instrument", "musique"]
+  },
+  "📧": {
+    "description": "Courriel",
+    "tags": ["courriel", "e-mail", "message"]
+  },
+  "🪃": {
+    "description": "Boomerang",
+    "tags": ["australie", "boomerang", "arme"]
+  },
+  "🔬": {
+    "description": "Microscope",
+    "tags": ["laboratoire", "microscope", "science"]
+  },
+  "🚬": {
+    "description": "Cigarette",
+    "tags": ["cigarette", "fumée", "tabac"]
+  },
+  "🗿": {
+    "description": "Moai",
+    "tags": ["île de pâques", "moai", "statue"]
+  },
+  "🕉️": {
+    "description": "Om",
+    "tags": ["hindouisme", "om", "symbole"]
+  },
+  "☯️": {
+    "description": "Yin yang",
+    "tags": ["équilibre", "tao", "yin yang"]
+  },
+  "➕": {
+    "description": "Signe plus",
+    "tags": ["addition", "plus", "symbole"]
+  }
+}

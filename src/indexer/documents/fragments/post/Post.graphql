@@ -1,12 +1,15 @@
 fragment Post on Post {
   ...ReferencedPost
   root {
-    ...ReferencedPost
+    ...FeedPostSocialPaymentRoot
   }
   commentOn {
-    ...ReferencedPost
+    ...FeedCommentThreadAncestorChain
   }
   quoteOf {
-    ...ReferencedPost
+    ...QuoteEmbedPost
+    root {
+      ...FeedPostSocialPaymentRoot
+    }
   }
 }

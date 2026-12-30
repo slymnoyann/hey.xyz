@@ -1,7 +1,7 @@
 import {
   ArrowsRightLeftIcon,
+  ChartPieIcon,
   PlusIcon,
-  UsersIcon,
   XCircleIcon
 } from "@heroicons/react/24/outline";
 import { motion } from "motion/react";
@@ -9,9 +9,13 @@ import { useState } from "react";
 import { isAddress } from "viem";
 import SearchAccounts from "@/components/Shared/Account/SearchAccounts";
 import ToggleWithHelper from "@/components/Shared/ToggleWithHelper";
-import { Button, H6, Input } from "@/components/Shared/UI";
+import Button from "@/components/Shared/UI/Button";
+import Input from "@/components/Shared/UI/Input";
+import { H6 } from "@/components/Shared/UI/Typography";
 import { ADDRESS_PLACEHOLDER } from "@/data/constants";
 import splitNumber from "@/helpers/splitNumber";
+import { useLocale } from "@/hooks/useLocale";
+import { formatTranslation } from "@/i18n/formatTranslation";
 import { useCollectActionStore } from "@/store/non-persisted/post/useCollectActionStore";
 import { useAccountStore } from "@/store/persisted/useAccountStore";
 import type { CollectActionType } from "@/types/hey";
@@ -22,10 +26,14 @@ interface SplitConfigProps {
   setCollectType: (data: CollectActionType) => void;
 }
 
+const hasInvalidRecipientAddress = (address: string) =>
+  address.length > 0 && !isAddress(address);
+
 const SplitConfig = ({
   isRecipientsDuplicated,
   setCollectType
 }: SplitConfigProps) => {
+  const { t } = useLocale();
   const { currentAccount } = useAccountStore();
   const { collectAction } = useCollectActionStore((state) => state);
 
@@ -120,9 +128,9 @@ const SplitConfig = ({
   return (
     <div className="mt-5">
       <ToggleWithHelper
-        description="Set multiple recipients for the collect fee"
-        heading="Split revenue"
-        icon={<UsersIcon className="size-5" />}
+        description={t("home.composer.collect.splitDescription")}
+        heading={t("home.composer.collect.splitHeading")}
+        icon={<ChartPieIcon className="size-icon-lg" />}
         on={isToggleOn}
         setOn={toggleSplit}
       />
@@ -144,9 +152,11 @@ const SplitConfig = ({
                 key={index}
               >
                 <SearchAccounts
-                  error={
-                    recipient.address.length > 0 &&
-                    !isAddress(recipient.address)
+                  error={hasInvalidRecipientAddress(recipient.address)}
+                  errorMessage={
+                    hasInvalidRecipientAddress(recipient.address)
+                      ? t("common.errors.invalidAddress")
+                      : undefined
                   }
                   hideDropdown={isAddress(recipient.address)}
                   onAccountSelected={(account) =>
@@ -155,7 +165,10 @@ const SplitConfig = ({
                   onChange={(event) =>
                     updateRecipient(index, event.target.value)
                   }
-                  placeholder={`${ADDRESS_PLACEHOLDER} or wagmi`}
+                  placeholder={formatTranslation(
+                    t("home.composer.collect.recipientAddressPlaceholder"),
+                    { address: ADDRESS_PLACEHOLDER }
+                  )}
                   value={recipient.address}
                 />
                 <div className="w-1/3">
@@ -176,10 +189,11 @@ const SplitConfig = ({
                   />
                 </div>
                 <button
+                  className="relative inline-flex before:absolute before:-inset-3 before:content-['']"
                   onClick={() => handleRemoveRecipient(index)}
                   type="button"
                 >
-                  <XCircleIcon className="size-5" />
+                  <XCircleIcon className="size-icon-lg" />
                 </button>
               </H6>
             ))}
@@ -189,7 +203,7 @@ const SplitConfig = ({
               <div />
             ) : (
               <Button
-                icon={<PlusIcon className="size-3" />}
+                icon={<PlusIcon className="size-icon-2xs" />}
                 onClick={() => {
                   if (!collectAction.payToCollect) return;
                   setCollectType({
@@ -202,30 +216,33 @@ const SplitConfig = ({
                 outline
                 size="sm"
               >
-                Add recipient
+                {t("home.composer.collect.addRecipient")}
               </Button>
             )}
             <Button
-              icon={<ArrowsRightLeftIcon className="size-3" />}
+              icon={<ArrowsRightLeftIcon className="size-icon-2xs" />}
               onClick={handleSplitEvenly}
               outline
               size="sm"
             >
-              Split evenly
+              {t("home.composer.collect.splitEvenly")}
             </Button>
           </div>
           {splitTotal > 100 ? (
-            <H6 className="text-red-500">
-              Splits cannot exceed 100%. Total: <span>{splitTotal}</span>%
+            <H6 className="text-danger-text" role="alert">
+              {t("home.composer.collect.splitExceeds")}{" "}
+              <span>{splitTotal}</span>%
             </H6>
           ) : null}
           {splitTotal < 100 ? (
-            <H6 className="text-red-500">
-              Splits cannot be less than 100%. Total: <span>{splitTotal}</span>%
+            <H6 className="text-danger-text" role="alert">
+              {t("home.composer.collect.splitBelow")} <span>{splitTotal}</span>%
             </H6>
           ) : null}
           {isRecipientsDuplicated ? (
-            <H6 className="text-red-500">Duplicate recipient address found</H6>
+            <H6 className="text-danger-text" role="alert">
+              {t("home.composer.collect.duplicateRecipient")}
+            </H6>
           ) : null}
         </motion.div>
       ) : null}

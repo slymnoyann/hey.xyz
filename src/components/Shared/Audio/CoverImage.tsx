@@ -1,13 +1,15 @@
 import { PhotoIcon } from "@heroicons/react/24/outline";
 import type { ChangeEvent, Ref } from "react";
 import { useCallback, useState } from "react";
-import { Image, Spinner } from "@/components/Shared/UI";
+import Image from "@/components/Shared/UI/Image";
+import Spinner from "@/components/Shared/UI/Spinner";
 import { TRANSFORMS } from "@/data/constants";
 import imageKit from "@/helpers//imageKit";
 import sanitizeDStorageUrl from "@/helpers//sanitizeDStorageUrl";
 import cn from "@/helpers/cn";
 import errorToast from "@/helpers/errorToast";
 import { uploadFileToIPFS } from "@/helpers/uploadToIPFS";
+import { useLocale } from "@/hooks/useLocale";
 import type { ApolloClientError } from "@/types/errors";
 
 interface CoverImageProps {
@@ -23,6 +25,7 @@ const CoverImage = ({
   isNew = false,
   setCover
 }: CoverImageProps) => {
+  const { t } = useLocale();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const onError = useCallback((error: ApolloClientError) => {
@@ -52,11 +55,16 @@ const CoverImage = ({
 
   return (
     <div className="group relative flex-none overflow-hidden">
-      <button className="flex focus:outline-hidden" type="button">
+      <button
+        aria-label={t("shared.audio.addCover")}
+        className="flex outline-hidden"
+        type="button"
+      >
         <Image
           alt={`attachment-audio-cover-${cover}`}
-          className="size-24 rounded-xl object-cover md:size-40 md:rounded-none"
+          className="size-24 rounded-control object-cover md:size-40 md:rounded-none"
           draggable={false}
+          height={160}
           onError={({ currentTarget }) => {
             currentTarget.src = cover ? sanitizeDStorageUrl(cover) : cover;
           }}
@@ -66,21 +74,22 @@ const CoverImage = ({
               ? imageKit(sanitizeDStorageUrl(cover), TRANSFORMS.ATTACHMENT)
               : cover
           }
+          width={160}
         />
       </button>
       {isNew && (
         <label
           className={cn(
             { invisible: cover, visible: isSubmitting && !cover },
-            "absolute top-0 grid size-24 cursor-pointer place-items-center bg-gray-100 backdrop-blur-lg group-hover:visible md:size-40 dark:bg-gray-900"
+            "absolute top-0 grid size-24 cursor-pointer place-items-center bg-surface-inset backdrop-blur-lg group-hover:visible group-active:visible md:size-40"
           )}
         >
           {isSubmitting && !cover ? (
             <Spinner size="sm" />
           ) : (
             <div className="flex flex-col items-center text-sm opacity-60">
-              <PhotoIcon className="size-5" />
-              <span>Add cover</span>
+              <PhotoIcon className="size-icon-lg" />
+              <span>{t("shared.audio.addCover")}</span>
             </div>
           )}
           <input

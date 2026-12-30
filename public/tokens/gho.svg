@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="32" height="32" role="img" aria-label="GHO">
+  <clipPath id="a"><circle cx="50" cy="50" r="50" /></clipPath>
+  <g clip-path="url(#a)">
+    <path fill="#28D358" d="M0 0h100v100H0z" />
+    <path fill="#fff" d="M88.7 43.6A39.2 39.2 0 1 0 50 88.9C63 88.9 72.5 83.6 78.8 73V100h9.9V54.2H78.6a28.9 28.9 0 1 1-.2-10.6z" />
+    <circle cx="39.6" cy="43.6" r="8.15" fill="#fff" />
+    <circle cx="60.2" cy="43.6" r="8.15" fill="#fff" />
+  </g>
+</svg>

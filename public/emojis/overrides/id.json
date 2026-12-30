@@ -1,0 +1,610 @@
+{
+  "👽": {
+    "description": "Makhluk asing",
+    "tags": ["alien", "luar angkasa", "makhluk asing"]
+  },
+  "🤖": {
+    "description": "Wajah robot",
+    "tags": ["android", "mesin", "robot"]
+  },
+  "🤳": {
+    "description": "Swafoto",
+    "tags": ["foto", "selfie", "swafoto"]
+  },
+  "👨‍🦰": {
+    "description": "Pria: rambut merah",
+    "tags": ["merah", "pria", "rambut"]
+  },
+  "👨‍🦱": {
+    "description": "Pria: rambut keriting",
+    "tags": ["keriting", "pria", "rambut"]
+  },
+  "👨‍🦳": {
+    "description": "Pria: rambut putih",
+    "tags": ["pria", "putih", "rambut"]
+  },
+  "👨‍🦲": {
+    "description": "Pria: botak",
+    "tags": ["botak", "pria", "rambut"]
+  },
+  "👩‍🦰": {
+    "description": "Wanita: rambut merah",
+    "tags": ["merah", "rambut", "wanita"]
+  },
+  "🧑‍🦰": {
+    "description": "Orang: rambut merah",
+    "tags": ["merah", "orang", "rambut"]
+  },
+  "👩‍🦱": {
+    "description": "Wanita: rambut keriting",
+    "tags": ["keriting", "rambut", "wanita"]
+  },
+  "🧑‍🦱": {
+    "description": "Orang: rambut keriting",
+    "tags": ["keriting", "orang", "rambut"]
+  },
+  "👩‍🦳": {
+    "description": "Wanita: rambut putih",
+    "tags": ["putih", "rambut", "wanita"]
+  },
+  "🧑‍🦳": {
+    "description": "Orang: rambut putih",
+    "tags": ["orang", "putih", "rambut"]
+  },
+  "👩‍🦲": {
+    "description": "Wanita: botak",
+    "tags": ["botak", "rambut", "wanita"]
+  },
+  "🧑‍🦲": {
+    "description": "Orang: botak",
+    "tags": ["botak", "orang", "rambut"]
+  },
+  "🧑‍✈️": {
+    "description": "Pilot",
+    "tags": ["aviasi", "pilot", "pesawat"]
+  },
+  "🧑‍🚀": {
+    "description": "Astronot",
+    "tags": ["antariksa", "astronot", "luar angkasa"]
+  },
+  "🥷": {
+    "description": "Ninja",
+    "tags": ["ninja", "pendekar", "siluman"]
+  },
+  "👩‍❤️‍💋‍👨": {
+    "description": "Cium: wanita, pria",
+    "tags": ["cium", "pasangan", "pria", "wanita"]
+  },
+  "👨‍❤️‍💋‍👨": {
+    "description": "Cium: pria, pria",
+    "tags": ["cium", "pasangan", "pria"]
+  },
+  "👩‍❤️‍💋‍👩": {
+    "description": "Cium: wanita, wanita",
+    "tags": ["cium", "pasangan", "wanita"]
+  },
+  "👩‍❤️‍👨": {
+    "description": "Pasangan dengan hati: wanita, pria",
+    "tags": ["hati", "pasangan", "pria", "wanita"]
+  },
+  "👨‍❤️‍👨": {
+    "description": "Pasangan dengan hati: pria, pria",
+    "tags": ["hati", "pasangan", "pria"]
+  },
+  "👩‍❤️‍👩": {
+    "description": "Pasangan dengan hati: wanita, wanita",
+    "tags": ["hati", "pasangan", "wanita"]
+  },
+  "👨‍👩‍👦": {
+    "description": "Keluarga: pria, wanita, anak laki-laki",
+    "tags": ["anak laki-laki", "keluarga", "pria", "wanita"]
+  },
+  "👨‍👩‍👧": {
+    "description": "Keluarga: pria, wanita, anak perempuan",
+    "tags": ["anak perempuan", "keluarga", "pria", "wanita"]
+  },
+  "👨‍👩‍👧‍👦": {
+    "description": "Keluarga: pria, wanita, anak perempuan, anak laki-laki",
+    "tags": ["anak laki-laki", "anak perempuan", "keluarga", "pria", "wanita"]
+  },
+  "👨‍👩‍👦‍👦": {
+    "description": "Keluarga: pria, wanita, dua anak laki-laki",
+    "tags": ["anak laki-laki", "keluarga", "pria", "wanita"]
+  },
+  "👨‍👩‍👧‍👧": {
+    "description": "Keluarga: pria, wanita, dua anak perempuan",
+    "tags": ["anak perempuan", "keluarga", "pria", "wanita"]
+  },
+  "👨‍👨‍👦": {
+    "description": "Keluarga: pria, pria, anak laki-laki",
+    "tags": ["anak laki-laki", "keluarga", "pria"]
+  },
+  "👨‍👨‍👧": {
+    "description": "Keluarga: pria, pria, anak perempuan",
+    "tags": ["anak perempuan", "keluarga", "pria"]
+  },
+  "👨‍👨‍👧‍👦": {
+    "description": "Keluarga: pria, pria, anak perempuan, anak laki-laki",
+    "tags": ["anak laki-laki", "anak perempuan", "keluarga", "pria"]
+  },
+  "👨‍👨‍👦‍👦": {
+    "description": "Keluarga: pria, pria, dua anak laki-laki",
+    "tags": ["anak laki-laki", "keluarga", "pria"]
+  },
+  "👨‍👨‍👧‍👧": {
+    "description": "Keluarga: pria, pria, dua anak perempuan",
+    "tags": ["anak perempuan", "keluarga", "pria"]
+  },
+  "👩‍👩‍👦": {
+    "description": "Keluarga: wanita, wanita, anak laki-laki",
+    "tags": ["anak laki-laki", "keluarga", "wanita"]
+  },
+  "👩‍👩‍👧": {
+    "description": "Keluarga: wanita, wanita, anak perempuan",
+    "tags": ["anak perempuan", "keluarga", "wanita"]
+  },
+  "👩‍👩‍👧‍👦": {
+    "description": "Keluarga: wanita, wanita, anak perempuan, anak laki-laki",
+    "tags": ["anak laki-laki", "anak perempuan", "keluarga", "wanita"]
+  },
+  "👩‍👩‍👦‍👦": {
+    "description": "Keluarga: wanita, wanita, dua anak laki-laki",
+    "tags": ["anak laki-laki", "keluarga", "wanita"]
+  },
+  "👩‍👩‍👧‍👧": {
+    "description": "Keluarga: wanita, wanita, dua anak perempuan",
+    "tags": ["anak perempuan", "keluarga", "wanita"]
+  },
+  "👨‍👦": {
+    "description": "Keluarga: pria, anak laki-laki",
+    "tags": ["anak laki-laki", "keluarga", "pria"]
+  },
+  "👨‍👦‍👦": {
+    "description": "Keluarga: pria, dua anak laki-laki",
+    "tags": ["anak laki-laki", "keluarga", "pria"]
+  },
+  "👨‍👧": {
+    "description": "Keluarga: pria, anak perempuan",
+    "tags": ["anak perempuan", "keluarga", "pria"]
+  },
+  "👨‍👧‍👦": {
+    "description": "Keluarga: pria, anak perempuan, anak laki-laki",
+    "tags": ["anak laki-laki", "anak perempuan", "keluarga", "pria"]
+  },
+  "👨‍👧‍👧": {
+    "description": "Keluarga: pria, dua anak perempuan",
+    "tags": ["anak perempuan", "keluarga", "pria"]
+  },
+  "👩‍👦": {
+    "description": "Keluarga: wanita, anak laki-laki",
+    "tags": ["anak laki-laki", "keluarga", "wanita"]
+  },
+  "👩‍👦‍👦": {
+    "description": "Keluarga: wanita, dua anak laki-laki",
+    "tags": ["anak laki-laki", "keluarga", "wanita"]
+  },
+  "👩‍👧": {
+    "description": "Keluarga: wanita, anak perempuan",
+    "tags": ["anak perempuan", "keluarga", "wanita"]
+  },
+  "👩‍👧‍👦": {
+    "description": "Keluarga: wanita, anak perempuan, anak laki-laki",
+    "tags": ["anak laki-laki", "anak perempuan", "keluarga", "wanita"]
+  },
+  "👩‍👧‍👧": {
+    "description": "Keluarga: wanita, dua anak perempuan",
+    "tags": ["anak perempuan", "keluarga", "wanita"]
+  },
+  "🦧": {
+    "description": "Orangutan",
+    "tags": ["hewan", "monyet", "orangutan"]
+  },
+  "🦄": {
+    "description": "Unicorn",
+    "tags": ["fantasi", "kuda", "unicorn"]
+  },
+  "🦓": {
+    "description": "Zebra",
+    "tags": ["hewan", "safari", "zebra"]
+  },
+  "🦬": {
+    "description": "Bison",
+    "tags": ["bison", "hewan", "sapi"]
+  },
+  "🦙": {
+    "description": "Llama",
+    "tags": ["alpaca", "hewan", "llama"]
+  },
+  "🐹": {
+    "description": "Hamster",
+    "tags": ["hamster", "hewan", "peliharaan"]
+  },
+  "🐨": {
+    "description": "Koala",
+    "tags": ["australia", "hewan", "koala"]
+  },
+  "🐼": {
+    "description": "Panda",
+    "tags": ["bambu", "hewan", "panda"]
+  },
+  "🦤": {
+    "description": "Dodo",
+    "tags": ["dodo", "hewan", "punah"]
+  },
+  "🦩": {
+    "description": "Flamingo",
+    "tags": ["burung", "flamingo", "hewan"]
+  },
+  "🦕": {
+    "description": "Sauropod",
+    "tags": ["dinosaurus", "hewan", "sauropod"]
+  },
+  "🦖": {
+    "description": "Tiranosaurus",
+    "tags": ["dinosaurus", "hewan", "t-rex"]
+  },
+  "🌷": {
+    "description": "Tulip",
+    "tags": ["bunga", "tanaman", "tulip"]
+  },
+  "🍈": {
+    "description": "Melon",
+    "tags": ["buah", "melon", "semangka"]
+  },
+  "🍋": {
+    "description": "Lemon",
+    "tags": ["asam", "buah", "lemon"]
+  },
+  "🥐": {
+    "description": "Croissant",
+    "tags": ["croissant", "makanan", "roti"]
+  },
+  "🥨": {
+    "description": "Pretzel",
+    "tags": ["makanan", "pretzel", "roti"]
+  },
+  "🥯": {
+    "description": "Bagel",
+    "tags": ["bagel", "makanan", "roti"]
+  },
+  "🍔": {
+    "description": "Hamburger",
+    "tags": ["burger", "hamburger", "makanan"]
+  },
+  "🍕": {
+    "description": "Pizza",
+    "tags": ["italia", "makanan", "pizza"]
+  },
+  "🌭": {
+    "description": "Hot dog",
+    "tags": ["hot dog", "makanan", "sosis"]
+  },
+  "🌮": {
+    "description": "Taco",
+    "tags": ["makanan", "meksiko", "taco"]
+  },
+  "🌯": {
+    "description": "Burrito",
+    "tags": ["burrito", "makanan", "meksiko"]
+  },
+  "🫔": {
+    "description": "Tamale",
+    "tags": ["makanan", "meksiko", "tamale"]
+  },
+  "🧆": {
+    "description": "Falafel",
+    "tags": ["falafel", "kacang", "makanan"]
+  },
+  "🫕": {
+    "description": "Fondue",
+    "tags": ["fondue", "keju", "makanan"]
+  },
+  "🍿": {
+    "description": "Popcorn",
+    "tags": ["bioskop", "makanan", "popcorn"]
+  },
+  "🍢": {
+    "description": "Oden",
+    "tags": ["jepang", "makanan", "oden"]
+  },
+  "🍣": {
+    "description": "Sushi",
+    "tags": ["jepang", "makanan", "sushi"]
+  },
+  "🍡": {
+    "description": "Dango",
+    "tags": ["dango", "jepang", "makanan"]
+  },
+  "🥟": {
+    "description": "Pangsit",
+    "tags": ["dumpling", "makanan", "pangsit"]
+  },
+  "🦞": {
+    "description": "Lobster",
+    "tags": ["hewan laut", "lobster", "makanan"]
+  },
+  "🍶": {
+    "description": "Sake",
+    "tags": ["jepang", "minuman", "sake"]
+  },
+  "🏺": {
+    "description": "Amfora",
+    "tags": ["amfora", "kuno", "vas"]
+  },
+  "🏦": {
+    "description": "Bank",
+    "tags": ["bank", "keuangan", "uang"]
+  },
+  "🏨": {
+    "description": "Hotel",
+    "tags": ["hotel", "penginapan", "perjalanan"]
+  },
+  "🎢": {
+    "description": "Roller coaster",
+    "tags": ["permainan", "roller coaster", "taman hiburan"]
+  },
+  "🚈": {
+    "description": "Kereta ringan",
+    "tags": ["kereta", "ringan", "transportasi"]
+  },
+  "🚌": {
+    "description": "Bus",
+    "tags": ["bus", "transportasi", "kendaraan"]
+  },
+  "🚐": {
+    "description": "Minibus",
+    "tags": ["minibus", "transportasi", "van"]
+  },
+  "⏱️": {
+    "description": "Stopwatch",
+    "tags": ["stopwatch", "waktu", "timer"]
+  },
+  "🌪️": {
+    "description": "Tornado",
+    "tags": ["angin", "badai", "tornado"]
+  },
+  "🎃": {
+    "description": "Jack-o-lantern",
+    "tags": ["halloween", "jack-o-lantern", "labu"]
+  },
+  "🎉": {
+    "description": "Party popper",
+    "tags": ["perayaan", "party popper", "pesta"]
+  },
+  "🎳": {
+    "description": "Bowling",
+    "tags": ["bowling", "olahraga", "permainan"]
+  },
+  "🥍": {
+    "description": "Lacrosse",
+    "tags": ["lacrosse", "olahraga", "tongkat"]
+  },
+  "🏓": {
+    "description": "Ping pong",
+    "tags": ["olahraga", "ping pong", "tenis meja"]
+  },
+  "🪀": {
+    "description": "Yo-yo",
+    "tags": ["mainan", "yo-yo"]
+  },
+  "🎮": {
+    "description": "Permainan video",
+    "tags": ["game", "permainan", "video game"]
+  },
+  "🕹️": {
+    "description": "Joystick",
+    "tags": ["joystick", "kontrol", "permainan"]
+  },
+  "🃏": {
+    "description": "Joker",
+    "tags": ["joker", "kartu", "permainan"]
+  },
+  "👘": {
+    "description": "Kimono",
+    "tags": ["jepang", "kimono", "pakaian"]
+  },
+  "🥻": {
+    "description": "Sari",
+    "tags": ["india", "pakaian", "sari"]
+  },
+  "👙": {
+    "description": "Bikini",
+    "tags": ["bikini", "pakaian", "pantai"]
+  },
+  "🎧": {
+    "description": "Headphone",
+    "tags": ["audio", "headphone", "musik"]
+  },
+  "📻": {
+    "description": "Radio",
+    "tags": ["audio", "musik", "radio"]
+  },
+  "🪕": {
+    "description": "Banjo",
+    "tags": ["alat musik", "banjo", "musik"]
+  },
+  "🥁": {
+    "description": "Drum",
+    "tags": ["drum", "musik", "perkusi"]
+  },
+  "📟": {
+    "description": "Pager",
+    "tags": ["pager", "telekomunikasi", "pesan"]
+  },
+  "🖨️": {
+    "description": "Printer",
+    "tags": ["cetak", "komputer", "printer"]
+  },
+  "⌨️": {
+    "description": "Keyboard",
+    "tags": ["keyboard", "komputer", "papan ketik"]
+  },
+  "🖲️": {
+    "description": "Trackball",
+    "tags": ["komputer", "mouse", "trackball"]
+  },
+  "📀": {
+    "description": "DVD",
+    "tags": ["cakera", "dvd", "media"]
+  },
+  "🏷️": {
+    "description": "Label",
+    "tags": ["label", "nama", "tag"]
+  },
+  "📝": {
+    "description": "Memo",
+    "tags": ["catatan", "memo", "nota"]
+  },
+  "🧲": {
+    "description": "Magnet",
+    "tags": ["magnet", "magnetik", "sains"]
+  },
+  "⚗️": {
+    "description": "Alembic",
+    "tags": ["alembic", "kimia", "sains"]
+  },
+  "🧬": {
+    "description": "DNA",
+    "tags": ["biologi", "dna", "genetik"]
+  },
+  "🛗": {
+    "description": "Lift",
+    "tags": ["elevator", "lift", "naik"]
+  },
+  "🚽": {
+    "description": "Toilet",
+    "tags": ["kamar mandi", "toilet", "wc"]
+  },
+  "🚿": {
+    "description": "Shower",
+    "tags": ["kamar mandi", "mandi", "shower"]
+  },
+  "🛁": {
+    "description": "Bathtub",
+    "tags": ["bathtub", "kamar mandi", "mandi"]
+  },
+  "🗿": {
+    "description": "Moai",
+    "tags": ["moai", "patung", "pulau paskah"]
+  },
+  "☣️": {
+    "description": "Biohazard",
+    "tags": ["bahaya", "biohazard", "kimia"]
+  },
+  "🕉️": {
+    "description": "Om",
+    "tags": ["agama", "hindu", "om"]
+  },
+  "☯️": {
+    "description": "Yin yang",
+    "tags": ["keseimbangan", "yin yang"]
+  },
+  "🕎": {
+    "description": "Menorah",
+    "tags": ["agama", "menorah", "yahudi"]
+  },
+  "♈": {
+    "description": "Zodiak Aries",
+    "tags": ["aries", "horoskop", "zodiak"]
+  },
+  "♉": {
+    "description": "Zodiak Taurus",
+    "tags": ["horoskop", "taurus", "zodiak"]
+  },
+  "♊": {
+    "description": "Zodiak Gemini",
+    "tags": ["gemini", "horoskop", "zodiak"]
+  },
+  "♋": {
+    "description": "Zodiak Cancer",
+    "tags": ["cancer", "horoskop", "zodiak"]
+  },
+  "♌": {
+    "description": "Zodiak Leo",
+    "tags": ["horoskop", "leo", "zodiak"]
+  },
+  "♍": {
+    "description": "Zodiak Virgo",
+    "tags": ["horoskop", "virgo", "zodiak"]
+  },
+  "♎": {
+    "description": "Zodiak Libra",
+    "tags": ["horoskop", "libra", "zodiak"]
+  },
+  "♏": {
+    "description": "Zodiak Scorpio",
+    "tags": ["horoskop", "scorpio", "zodiak"]
+  },
+  "♑": {
+    "description": "Zodiak Capricorn",
+    "tags": ["capricorn", "horoskop", "zodiak"]
+  },
+  "♒": {
+    "description": "Zodiak Aquarius",
+    "tags": ["aquarius", "horoskop", "zodiak"]
+  },
+  "♓": {
+    "description": "Zodiak Pisces",
+    "tags": ["horoskop", "pisces", "zodiak"]
+  },
+  "⛎": {
+    "description": "Zodiak Ophiuchus",
+    "tags": ["horoskop", "ophiuchus", "zodiak"]
+  },
+  "⚜️": {
+    "description": "Fleur-de-lis",
+    "tags": ["fleur-de-lis", "louisiana", "simbol"]
+  },
+  "#️⃣": {
+    "description": "Tombol: #",
+    "tags": ["hash", "tombol", "angka"]
+  },
+  "*️⃣": {
+    "description": "Tombol: *",
+    "tags": ["bintang", "tombol"]
+  },
+  "0️⃣": {
+    "description": "Tombol: 0",
+    "tags": ["0", "nol", "tombol"]
+  },
+  "1️⃣": {
+    "description": "Tombol: 1",
+    "tags": ["1", "satu", "tombol"]
+  },
+  "2️⃣": {
+    "description": "Tombol: 2",
+    "tags": ["2", "dua", "tombol"]
+  },
+  "3️⃣": {
+    "description": "Tombol: 3",
+    "tags": ["3", "tiga", "tombol"]
+  },
+  "4️⃣": {
+    "description": "Tombol: 4",
+    "tags": ["4", "empat", "tombol"]
+  },
+  "5️⃣": {
+    "description": "Tombol: 5",
+    "tags": ["5", "lima", "tombol"]
+  },
+  "6️⃣": {
+    "description": "Tombol: 6",
+    "tags": ["6", "enam", "tombol"]
+  },
+  "7️⃣": {
+    "description": "Tombol: 7",
+    "tags": ["7", "tujuh", "tombol"]
+  },
+  "8️⃣": {
+    "description": "Tombol: 8",
+    "tags": ["8", "delapan", "tombol"]
+  },
+  "9️⃣": {
+    "description": "Tombol: 9",
+    "tags": ["9", "sembilan", "tombol"]
+  },
+  "🔟": {
+    "description": "Tombol: 10",
+    "tags": ["10", "sepuluh", "tombol"]
+  }
+}

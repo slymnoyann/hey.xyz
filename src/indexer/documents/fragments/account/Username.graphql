@@ -1,4 +1,5 @@
 fragment Username on Username {
+  id
   namespace
   localName
   linkedTo

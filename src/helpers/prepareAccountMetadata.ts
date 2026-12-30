@@ -2,8 +2,20 @@ import type {
   AccountOptions,
   MetadataAttribute
 } from "@lens-protocol/metadata";
-import { MetadataAttributeType } from "@lens-protocol/metadata";
+import { MetadataAttributeType as LensAttributeType } from "@lens-protocol/metadata";
 import trimify from "@/helpers//trimify";
+import { MetadataAttributeType as GraphqlAttributeType } from "@/indexer/generated";
+
+const GRAPHQL_TO_LENS_ATTRIBUTE_TYPE: Record<
+  GraphqlAttributeType,
+  LensAttributeType
+> = {
+  [GraphqlAttributeType.Boolean]: LensAttributeType.BOOLEAN,
+  [GraphqlAttributeType.Date]: LensAttributeType.DATE,
+  [GraphqlAttributeType.Json]: LensAttributeType.JSON,
+  [GraphqlAttributeType.Number]: LensAttributeType.NUMBER,
+  [GraphqlAttributeType.String]: LensAttributeType.STRING
+};
 
 type ExistingAttribute = {
   key: string;
@@ -31,18 +43,31 @@ interface PrepareAccountMetadataInput {
   coverPicture?: string | undefined;
 }
 
+const isValidMetadataUri = (uri: string | null | undefined): uri is string => {
+  if (!uri || typeof uri !== "string") {
+    return false;
+  }
+  const t = uri.trim();
+  return t.length >= 6;
+};
+
 const prepareAccountMetadata = (
   current: HasMetadata,
   input: PrepareAccountMetadataInput
 ): AccountOptions => {
   const { name, bio, picture, coverPicture, attributes: attrs } = input;
 
-  const prevAttrs: MetadataAttribute[] =
-    current.metadata?.attributes?.map(({ key, type, value }) => ({
-      key,
-      type: (MetadataAttributeType as any)[type],
-      value
-    })) ?? [];
+  const prevAttrs =
+    current.metadata?.attributes?.map(
+      ({ key, type, value }) =>
+        ({
+          key,
+          type:
+            GRAPHQL_TO_LENS_ATTRIBUTE_TYPE[type as GraphqlAttributeType] ??
+            LensAttributeType.STRING,
+          value
+        }) as MetadataAttribute
+    ) ?? [];
 
   const keysToDelete = new Set(
     Object.entries(attrs)
@@ -54,12 +79,18 @@ const prepareAccountMetadata = (
     .filter(([, v]) => v !== undefined)
     .map(([key, value]) => ({
       key,
-      type: MetadataAttributeType.STRING,
+      type: LensAttributeType.STRING,
       value: value as string
     }));
 
-  const finalName = name || current.metadata?.name || undefined;
-  const finalBio = bio || current.metadata?.bio || undefined;
+  // A field the form sent empty was cleared on purpose; only one it did not
+  // send at all keeps the saved value.
+  const finalName =
+    name === undefined
+      ? current.metadata?.name || undefined
+      : name || undefined;
+  const finalBio =
+    bio === undefined ? current.metadata?.bio || undefined : bio || undefined;
 
   const mergedByKey = new Map<string, MetadataAttribute>(
     prevAttrs.filter((a) => !keysToDelete.has(a.key)).map((a) => [a.key, a])
@@ -70,17 +101,22 @@ const prepareAccountMetadata = (
   }
   const mergedAttrs = Array.from(mergedByKey.values());
 
-  const prepared: AccountOptions = {
+  const nextPicture = picture ?? current.metadata?.picture ?? undefined;
+  const nextCover = coverPicture ?? current.metadata?.coverPicture ?? undefined;
+
+  const attrsOut = mergedAttrs.filter(
+    (a) => a.key !== "" && Boolean(trimify(a.value))
+  );
+
+  return {
     ...(finalName ? { name: finalName } : {}),
     ...(finalBio ? { bio: finalBio } : {}),
-    attributes: mergedAttrs.filter(
-      (a) => a.key !== "" && Boolean(trimify(a.value))
-    ),
-    coverPicture: coverPicture ?? current.metadata?.coverPicture ?? undefined,
-    picture: picture ?? current.metadata?.picture ?? undefined
+    ...(attrsOut.length > 0 ? { attributes: attrsOut } : {}),
+    ...(isValidMetadataUri(nextCover)
+      ? { coverPicture: nextCover.trim() }
+      : {}),
+    ...(isValidMetadataUri(nextPicture) ? { picture: nextPicture.trim() } : {})
   };
-
-  return prepared;
 };
 
 export default prepareAccountMetadata;

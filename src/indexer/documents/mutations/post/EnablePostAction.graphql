@@ -1,0 +1,16 @@
+mutation EnablePostAction($request: EnablePostActionRequest!) {
+  enablePostAction(request: $request) {
+    ... on EnablePostActionResponse {
+      hash
+    }
+    ... on SelfFundedTransactionRequest {
+      ...SelfFundedTransactionRequest
+    }
+    ... on SponsoredTransactionRequest {
+      ...SponsoredTransactionRequest
+    }
+    ... on TransactionWillFail {
+      ...TransactionWillFail
+    }
+  }
+}

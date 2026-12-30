@@ -13,7 +13,12 @@ interface State {
 const { useStore: useSuperJoinModalStore } = createTrackedStore<State>(
   (set) => ({
     setShowSuperJoinModal: (showSuperJoinModal, superJoiningGroup) =>
-      set(() => ({ showSuperJoinModal, superJoiningGroup })),
+      // Closing keeps the community: the dialog still shows it on its way out.
+      set(
+        showSuperJoinModal
+          ? { showSuperJoinModal, superJoiningGroup }
+          : { showSuperJoinModal }
+      ),
     showSuperJoinModal: false,
     superJoiningGroup: undefined
   })

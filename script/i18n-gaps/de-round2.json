@@ -1,0 +1,12 @@
+{
+  "common.datetime.accountJoined": "MMMM yyyy",
+  "common.datetime.collectEnd": "D. MMM yyyy, HH:mm",
+  "common.datetime.fullPost": "HH:mm · D. MMM yyyy",
+  "common.datetime.premiumExpiry": "D. MMMM yyyy",
+  "common.datetime.session": "D. MMM yyyy - HH:mm:ss",
+  "footer.support": "Hilfe",
+  "notifications.feed.likes": "Gefällt mir",
+  "post.stats.likesTitle": "Gefällt mir",
+  "post.stats.repostsTitle": "Weiterleitungen",
+  "sidebar.premium.upgradeLabel": "Upgraden"
+}

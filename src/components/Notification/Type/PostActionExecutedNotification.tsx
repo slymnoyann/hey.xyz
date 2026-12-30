@@ -1,11 +1,11 @@
-import { ShoppingBagIcon } from "@heroicons/react/24/outline";
-import plur from "plur";
-import { NotificationAccountAvatar } from "@/components/Notification/Account";
-import AggregatedNotificationTitle from "@/components/Notification/AggregatedNotificationTitle";
-import { TipIcon } from "@/components/Shared/Icons/TipIcon";
-import Markup from "@/components/Shared/Markup";
-import PostLink from "@/components/Shared/Post/PostLink";
-import getPostData from "@/helpers//getPostData";
+import NotificationOwnPost from "@/components/Notification/NotificationOwnPost";
+import NotificationPicture from "@/components/Notification/NotificationPicture";
+import NotificationRow from "@/components/Notification/NotificationRow";
+import NotificationSentence from "@/components/Notification/NotificationSentence";
+import { formatPayableAmountLabel } from "@/helpers/formatPayableAmountLabel";
+import { getNotificationTimestamp } from "@/helpers/getNotificationTimestamp";
+import { uniqueAccounts } from "@/helpers/notifications/uniqueAccounts";
+import { isPollVoteExecutedAction } from "@/helpers/pollActionDetect";
 import type { PostActionExecutedNotificationFragment } from "@/indexer/generated";
 
 interface PostActionExecutedNotificationProps {
@@ -15,72 +15,86 @@ interface PostActionExecutedNotificationProps {
 const PostActionExecutedNotification = ({
   notification
 }: PostActionExecutedNotificationProps) => {
-  const post = notification.post;
-  const { metadata } = post;
-  const filteredContent = getPostData(metadata)?.content || "";
-  const actions = notification.actions;
-  const firstAccount =
-    actions[0]?.__typename === "SimpleCollectPostActionExecuted"
-      ? actions[0].executedBy
-      : actions[0].__typename === "TippingPostActionExecuted"
-        ? actions[0].executedBy
-        : undefined;
-  const length = actions.length - 1;
-  const moreThanOneAccount = length > 1;
-  const type =
-    actions[0]?.__typename === "SimpleCollectPostActionExecuted"
-      ? "collected"
-      : actions[0].__typename === "TippingPostActionExecuted"
-        ? "tipped"
-        : undefined;
+  const { actions, post } = notification;
+  const about = {
+    aside: <NotificationPicture post={post} />,
+    preview: <NotificationOwnPost post={post} />,
+    timestamp: getNotificationTimestamp(notification)
+  };
+  const voters = uniqueAccounts(
+    actions
+      .filter(isPollVoteExecutedAction)
+      .flatMap((action) => ("executedBy" in action ? [action.executedBy] : []))
+  );
 
-  const text = moreThanOneAccount
-    ? `and ${length} ${plur("other", length)} ${type} your`
-    : `${type} your`;
+  if (voters.length > 0) {
+    return (
+      <NotificationRow
+        {...about}
+        accounts={voters}
+        kind="vote"
+        title={
+          <NotificationSentence
+            accounts={voters}
+            many="notifications.votedInYourPollMany"
+            one="notifications.votedInYourPoll"
+          />
+        }
+      />
+    );
+  }
+
+  const [action] = actions;
+
+  if (action?.__typename === "SimpleCollectPostActionExecuted") {
+    const collectors = uniqueAccounts(
+      actions.flatMap((item) =>
+        item.__typename === "SimpleCollectPostActionExecuted"
+          ? [item.executedBy]
+          : []
+      )
+    );
+
+    return (
+      <NotificationRow
+        {...about}
+        accounts={collectors}
+        kind="collect"
+        title={
+          <NotificationSentence
+            accounts={collectors}
+            many="notifications.collectedYourMany"
+            one="notifications.collectedYour"
+          />
+        }
+      />
+    );
+  }
+
+  if (action?.__typename !== "TippingPostActionExecuted") {
+    return null;
+  }
+
+  const accounts = [action.executedBy];
+  const tip = formatPayableAmountLabel(action.tipAmount);
 
   return (
-    <div className="space-y-2">
-      <div className="flex items-center space-x-3">
-        {type === "collected" && <ShoppingBagIcon className="size-6" />}
-        {type === "tipped" && <TipIcon className="size-6" />}
-        <div className="flex items-center space-x-1">
-          {actions.slice(0, 10).map((action, index: number) => {
-            const account =
-              action.__typename === "SimpleCollectPostActionExecuted"
-                ? action.executedBy
-                : action.__typename === "TippingPostActionExecuted"
-                  ? action.executedBy
-                  : undefined;
-
-            if (!account) {
-              return null;
-            }
-
-            return (
-              <div key={index}>
-                <NotificationAccountAvatar account={account} />
-              </div>
-            );
-          })}
-        </div>
-      </div>
-      <div className="ml-9">
-        {firstAccount && (
-          <AggregatedNotificationTitle
-            firstAccount={firstAccount}
-            linkToType={`/posts/${notification.post.slug}`}
-            text={text}
-            type="Post"
-          />
-        )}
-        <PostLink
-          className="linkify mt-2 line-clamp-2 text-gray-500 dark:text-gray-200"
-          post={post}
-        >
-          <Markup mentions={post.mentions}>{filteredContent}</Markup>
-        </PostLink>
-      </div>
-    </div>
+    <NotificationRow
+      {...about}
+      accounts={accounts}
+      kind="tip"
+      title={
+        <NotificationSentence
+          accounts={accounts}
+          one={
+            tip
+              ? "notifications.tippedYourWithAmount"
+              : "notifications.tippedYour"
+          }
+          values={tip ?? undefined}
+        />
+      }
+    />
   );
 };
 

@@ -3,7 +3,8 @@ import type { Dispatch, SetStateAction } from "react";
 import { isAddress } from "viem";
 import LicensePicker from "@/components/Composer/LicensePicker";
 import ToggleWithHelper from "@/components/Shared/ToggleWithHelper";
-import { Button } from "@/components/Shared/UI";
+import Button from "@/components/Shared/UI/Button";
+import { useLocale } from "@/hooks/useLocale";
 import { useCollectActionStore } from "@/store/non-persisted/post/useCollectActionStore";
 import { usePostLicenseStore } from "@/store/non-persisted/post/usePostLicenseStore";
 import type { CollectActionType } from "@/types/hey";
@@ -19,6 +20,7 @@ interface CollectFormProps {
 }
 
 const CollectForm = ({ setShowModal }: CollectFormProps) => {
+  const { t } = useLocale();
   const { collectAction, setCollectAction, reset } = useCollectActionStore();
   const { setLicense } = usePostLicenseStore();
 
@@ -60,8 +62,8 @@ const CollectForm = ({ setShowModal }: CollectFormProps) => {
     <>
       <div className="p-5">
         <ToggleWithHelper
-          description="This post can be collected"
-          heading="Enable Collect"
+          description={t("home.composer.collect.enableDescription")}
+          heading={t("home.composer.collect.enableHeading")}
           on={collectAction.enabled || false}
           setOn={toggleCollect}
         />
@@ -99,7 +101,9 @@ const CollectForm = ({ setShowModal }: CollectFormProps) => {
       )}
       <div className="flex space-x-2 p-5">
         <Button className="ml-auto" onClick={handleClose} outline>
-          {collectAction.enabled ? "Reset" : "Cancel"}
+          {collectAction.enabled
+            ? t("home.composer.reset")
+            : t("home.composer.cancel")}
         </Button>
         <Button
           disabled={
@@ -111,7 +115,7 @@ const CollectForm = ({ setShowModal }: CollectFormProps) => {
           }
           onClick={() => setShowModal(false)}
         >
-          Save
+          {t("home.composer.save")}
         </Button>
       </div>
     </>

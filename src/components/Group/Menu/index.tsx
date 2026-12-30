@@ -1,12 +1,24 @@
-import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
-import { CogIcon, EllipsisVerticalIcon } from "@heroicons/react/24/outline";
-import { Fragment, useState } from "react";
+import { Menu, MenuButton, MenuItem } from "@headlessui/react";
+import {
+  Cog6ToothIcon,
+  EllipsisHorizontalIcon
+} from "@heroicons/react/24/outline";
+import { Fragment, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
-import MenuTransition from "@/components/Shared/MenuTransition";
-import { Modal } from "@/components/Shared/UI";
+import OverflowMenuItems from "@/components/Shared/OverflowMenuItems";
+import Modal from "@/components/Shared/UI/Modal";
 import cn from "@/helpers/cn";
+import { hapticSelection } from "@/helpers/haptics";
+import isSameAddress from "@/helpers/isSameAddress";
+import {
+  profileActionMenuClassName,
+  profileOverflowMenuItemClassName
+} from "@/helpers/profileActionStyles";
 import stopEventPropagation from "@/helpers/stopEventPropagation";
+import { SURFACE_FLOAT_DROPDOWN_CLASS } from "@/helpers/surfaceLayers";
+import { useLocale } from "@/hooks/useLocale";
 import type { GroupFragment } from "@/indexer/generated";
+import { PageSize, useAdminsForQuery } from "@/indexer/generated";
 import { useAccountStore } from "@/store/persisted/useAccountStore";
 import Banned from "./Banned";
 import BannedList from "./Banned/List";
@@ -16,56 +28,94 @@ interface GroupMenuProps {
 }
 
 const GroupMenu = ({ group }: GroupMenuProps) => {
+  const { t } = useLocale();
   const [showBannedModal, setShowBannedModal] = useState(false);
   const navigate = useNavigate();
   const { currentAccount } = useAccountStore();
 
-  if (currentAccount?.address !== group.owner) {
+  const { data: admins } = useAdminsForQuery({
+    skip: !currentAccount?.address || !group.address,
+    variables: {
+      request: {
+        address: group.address,
+        pageSize: PageSize.Fifty
+      }
+    }
+  });
+
+  const { isOwner, canManageMembers } = useMemo(() => {
+    const owner = isSameAddress(group.owner, currentAccount?.address);
+    const isGroupAdmin = Boolean(
+      admins?.adminsFor.items.some((item) =>
+        isSameAddress(item.account.address, currentAccount?.address)
+      )
+    );
+
+    return {
+      canManageMembers: owner || isGroupAdmin,
+      isOwner: owner
+    };
+  }, [admins?.adminsFor.items, currentAccount?.address, group.owner]);
+
+  if (!canManageMembers) {
     return null;
   }
 
   return (
     <>
       <Menu as="div" className="relative">
-        <MenuButton as={Fragment}>
-          <button
-            aria-label="More"
-            className="rounded-full p-1.5 hover:bg-gray-300/20"
-            onClick={stopEventPropagation}
-            type="button"
-          >
-            <EllipsisVerticalIcon className="size-5 text-gray-500 dark:text-gray-200" />
-          </button>
-        </MenuButton>
-        <MenuTransition>
-          <MenuItems
-            anchor="bottom end"
-            className="mt-2 w-48 origin-top-right rounded-xl border border-gray-200 bg-white shadow-xs focus:outline-hidden dark:border-gray-800 dark:bg-gray-900"
-            static
-          >
-            <MenuItem
-              as="div"
-              className={({ focus }) =>
-                cn(
-                  { "dropdown-active": focus },
-                  "m-2 block cursor-pointer rounded-lg px-2 py-1.5 text-sm"
-                )
-              }
-              onClick={() => navigate(`/g/${group.address}/settings`)}
+        {({ close, open }) => (
+          <>
+            <MenuButton as={Fragment}>
+              <button
+                aria-label={t("group.menu.more")}
+                className={profileActionMenuClassName}
+                onClick={(event) => {
+                  stopEventPropagation(event);
+                  hapticSelection();
+                }}
+                type="button"
+              >
+                <EllipsisHorizontalIcon className="size-icon-lg text-text-secondary" />
+              </button>
+            </MenuButton>
+            <OverflowMenuItems
+              close={close}
+              dropdownClassName={cn(
+                "mt-2 w-48 origin-top-right rounded-control border border-border-default focus:outline-hidden",
+                SURFACE_FLOAT_DROPDOWN_CLASS
+              )}
+              open={open}
             >
-              <div className="flex items-center space-x-2">
-                <CogIcon className="size-4" />
-                <div>Group settings</div>
-              </div>
-            </MenuItem>
-            <Banned setShowModal={setShowBannedModal} />
-          </MenuItems>
-        </MenuTransition>
+              {isOwner ? (
+                <MenuItem
+                  as="div"
+                  className={({ focus }) =>
+                    cn(
+                      { "dropdown-active": focus },
+                      profileOverflowMenuItemClassName
+                    )
+                  }
+                  onClick={() => {
+                    hapticSelection();
+                    navigate(`/g/${group.address}/settings`);
+                  }}
+                >
+                  <div className="flex items-center space-x-2">
+                    <Cog6ToothIcon className="size-icon-sm" />
+                    <div>{t("group.menu.settings")}</div>
+                  </div>
+                </MenuItem>
+              ) : null}
+              <Banned setShowModal={setShowBannedModal} />
+            </OverflowMenuItems>
+          </>
+        )}
       </Menu>
       <Modal
         onClose={() => setShowBannedModal(false)}
         show={showBannedModal}
-        title="Banned Accounts"
+        title={t("group.menu.bannedAccounts")}
       >
         <BannedList group={group} />
       </Modal>

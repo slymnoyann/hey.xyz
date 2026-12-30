@@ -1,0 +1,2 @@
+export const MIN_VISIBLE_FEED_ITEMS = 18;
+export const MAX_BACKFILL_ATTEMPTS_PER_CYCLE = 15;

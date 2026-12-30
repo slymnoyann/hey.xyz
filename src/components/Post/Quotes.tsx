@@ -1,82 +1,132 @@
 import { ChatBubbleBottomCenterTextIcon } from "@heroicons/react/24/outline";
-import { useCallback } from "react";
-import { WindowVirtualizer } from "virtua";
+import { useCallback, useMemo } from "react";
 import BackButton from "@/components/Shared/BackButton";
-import PostsShimmer from "@/components/Shared/Shimmer/PostsShimmer";
+import ListLoadMoreFooter from "@/components/Shared/ListLoadMoreFooter";
+import MobileScrollLinkedPageHeader from "@/components/Shared/MobileScrollLinkedPageHeader";
+import PageBreadcrumbs, {
+  type PageBreadcrumbItem
+} from "@/components/Shared/PageBreadcrumbs";
+import PostsLoading from "@/components/Shared/PostsLoading";
+import Card from "@/components/Shared/UI/Card";
+import EmptyState from "@/components/Shared/UI/EmptyState";
+import ErrorMessage from "@/components/Shared/UI/ErrorMessage";
 import {
-  Card,
-  CardHeader,
-  EmptyState,
-  ErrorMessage
-} from "@/components/Shared/UI";
-import useLoadMoreOnIntersect from "@/hooks/useLoadMoreOnIntersect";
+  buildThreadVisibilityContext,
+  filterVisibleThreadReferences
+} from "@/helpers/filterVisibleThreadReferences";
+import { useLocale } from "@/hooks/useLocale";
+import useMainColumnScrollLock from "@/hooks/useMainColumnScrollLock";
 import {
+  type AnyPostFragment,
   PageSize,
   type PostFragment,
   type PostReferencesRequest,
   PostReferenceType,
   usePostReferencesQuery
 } from "@/indexer/generated";
+import { POST_PAGE_CARD_CLASS } from "./postPageLayout";
 import SinglePost from "./SinglePost";
 
 interface QuotesProps {
+  breadcrumbItems?: PageBreadcrumbItem[];
+  onTitleClick: () => void;
   post: PostFragment;
 }
 
-const Quotes = ({ post }: QuotesProps) => {
+const Quotes = ({ breadcrumbItems = [], onTitleClick, post }: QuotesProps) => {
+  const { t } = useLocale();
+
   const request: PostReferencesRequest = {
     pageSize: PageSize.Fifty,
     referencedPost: post.id,
     referenceTypes: [PostReferenceType.QuoteOf]
   };
 
-  const { data, error, fetchMore, loading } = usePostReferencesQuery({
+  const { data, error, fetchMore, loading, refetch } = usePostReferencesQuery({
+    fetchPolicy: "cache-and-network",
+    nextFetchPolicy: "cache-first",
     skip: !post.id,
     variables: { request }
   });
 
-  const quotes = data?.postReferences?.items ?? [];
+  const quoteRows = (data?.postReferences?.items ?? []) as AnyPostFragment[];
   const pageInfo = data?.postReferences?.pageInfo;
   const hasMore = pageInfo?.next;
 
+  const threadVisibilityContext = useMemo(
+    () => buildThreadVisibilityContext(post),
+    [post]
+  );
+
+  const quotes = useMemo(
+    () => filterVisibleThreadReferences(quoteRows, threadVisibilityContext),
+    [quoteRows, threadVisibilityContext]
+  );
+
   const handleEndReached = useCallback(async () => {
-    if (hasMore) {
-      await fetchMore({
-        variables: { request: { ...request, cursor: pageInfo?.next } }
-      });
+    if (!hasMore || !pageInfo?.next) {
+      return;
     }
+
+    await fetchMore({
+      variables: { request: { ...request, cursor: pageInfo.next } }
+    });
   }, [fetchMore, hasMore, pageInfo?.next, request]);
 
-  const loadMoreRef = useLoadMoreOnIntersect(handleEndReached);
-
-  if (error) {
-    return <ErrorMessage error={error} title="Failed to load comment feed" />;
-  }
+  useMainColumnScrollLock(Boolean(post.id), loading, {
+    hasContent: quotes.length > 0
+  });
 
   return (
-    <Card>
-      <CardHeader icon={<BackButton />} title="Quotes" />
-      {loading ? (
-        <PostsShimmer hideCard />
-      ) : error ? (
-        <ErrorMessage error={error} title="Failed to load comment feed" />
-      ) : quotes.length ? (
-        <div className="virtual-divider-list-window">
-          <WindowVirtualizer>
-            {quotes.map((quote) => (
-              <SinglePost key={quote.id} post={quote} showType={false} />
+    <>
+      <MobileScrollLinkedPageHeader
+        flatTop
+        icon={<BackButton />}
+        onTitleClick={onTitleClick}
+        title={t("post.quotes.title")}
+        titleAs="h1"
+        titleClickAriaLabel={t("post.page.scrollToTop")}
+      />
+      <Card className={POST_PAGE_CARD_CLASS}>
+        <PageBreadcrumbs items={breadcrumbItems} />
+        {error && quotes.length === 0 ? (
+          <div className="p-5">
+            <ErrorMessage
+              error={error}
+              onRetry={refetch}
+              title={t("post.quotes.failedToLoad")}
+            />
+          </div>
+        ) : loading && quotes.length === 0 ? (
+          <PostsLoading hideCard />
+        ) : quotes.length ? (
+          <div className="virtual-divider-list-window">
+            {quotes.map((quote, index) => (
+              <SinglePost
+                className={
+                  !hasMore && index === quotes.length - 1
+                    ? "border-b-0"
+                    : undefined
+                }
+                key={quote.id}
+                post={quote}
+                showType={false}
+              />
             ))}
-            {hasMore && <span ref={loadMoreRef} />}
-          </WindowVirtualizer>
-        </div>
-      ) : (
-        <EmptyState
-          hideCard
-          icon={<ChatBubbleBottomCenterTextIcon className="size-8" />}
-          message="Be the first one to quote!"
-        />
-      )}
-    </Card>
+            <ListLoadMoreFooter
+              hasMore={Boolean(hasMore)}
+              onLoadMore={handleEndReached}
+            />
+          </div>
+        ) : (
+          <EmptyState
+            hideCard
+            icon={<ChatBubbleBottomCenterTextIcon className="size-icon-3xl" />}
+            message={t("post.quotes.empty")}
+          />
+        )}
+      </Card>
+    </>
   );
 };
 

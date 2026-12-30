@@ -1,129 +1,109 @@
 import { memo } from "react";
 import { Link } from "react-router";
+import DocBody from "@/components/Pages/DocBody";
+import DocSurface from "@/components/Pages/DocSurface";
 import PageHeader from "@/components/Pages/PageHeader";
 import PageLayout from "@/components/Shared/PageLayout";
-import { H4 } from "@/components/Shared/UI";
+import { H4 } from "@/components/Shared/UI/Typography";
+import { buildMarketingPageJsonLd } from "@/helpers/seo/buildJsonLd";
+import { resolveMarketingPageDescription } from "@/helpers/seo/resolveMarketingMetaDescription";
+import { useLocale } from "@/hooks/useLocale";
+import usePageContent from "@/hooks/usePageContent";
+import { getInitialLocale } from "@/i18n/getInitialLocale";
+import { guidelinesContent } from "@/i18n/locales/pages/guidelines";
+
+// The route chunk owns this module: start the locale fetch as soon as it
+// evaluates so the fallback waits only on the network, not on chunk order.
+// `load` never rejects (failures cache English), so Suspense cannot loop.
+void guidelinesContent.load(getInitialLocale());
 
 const Guidelines = () => {
+  const { locale } = useLocale();
+  const content = usePageContent(guidelinesContent, locale);
+  const { sections } = content;
+
+  const description = resolveMarketingPageDescription(locale, "guidelines");
+
   return (
-    <PageLayout title="Community Guidelines">
-      <PageHeader title="Community Guidelines" />
-      <div className="relative">
-        <div className="flex justify-center">
-          <div className="relative mx-auto rounded-lg">
-            <div className="!p-8 max-w-none text-gray-500 dark:text-gray-200">
-              <div className="space-y-5">
-                <p className="leading-7">
-                  To protect all users on Hey and to prevent spam, we put some
-                  rules in place. Please read them carefully and remember them
-                  whenever you post something on Hey or change your account.
-                </p>
-              </div>
-              {/* Safety begins */}
-              <H4 className="mt-8 mb-5">Safety</H4>
-              <div className="space-y-5">
-                <p className="leading-7">
-                  You are not allowed to display, share, or promote any of the
-                  following:
-                </p>
-                <ul className="list-inside list-disc space-y-2">
-                  <li>Violence</li>
-                  <li>Abuse</li>
-                  <li>Harassment</li>
-                  <li>Hateful speech</li>
-                  <li>
-                    Harmful content (including self-harm and suicidal content)
-                  </li>
-                  <li>Illegal/unlawful content</li>
-                </ul>
-              </div>
-              {/* Safety ends */}
-              {/* Nudity begins */}
-              <H4 className="mt-8 mb-5">Nudity</H4>
-              <div className="space-y-5">
-                <p className="leading-7">
-                  Hey is not a place to display, share or promote any form of
-                  the following types of content:
-                </p>
-                <ul className="list-inside list-disc space-y-2">
-                  <li>Nudity</li>
-                  <li>Sexual content</li>
-                </ul>
-                <p className="leading-7">
-                  Please try to keep Hey family-friendly (especially considering
-                  all images, videos, audio, and links).
-                </p>
-              </div>
-              {/* Nudity ends */}
-              {/* Spam begins */}
-              <H4 className="mt-8 mb-5">Spam</H4>
-              <div className="space-y-5">
-                <p className="leading-7">
-                  You are not allowed to use Hey as a platform to
-                </p>
-                <ul className="list-inside list-disc space-y-2">
-                  <li>Manipulate other users</li>
-                  <li>Create a large number of accounts.</li>
-                  <li>
-                    Share excessive amounts of content of any type ("Spam")
-                  </li>
-                  <li>Airdrop farming</li>
-                </ul>
-                <p className="leading-7">
-                  If your account is suspended, you are not allowed to create
-                  any new accounts.
-                </p>
-              </div>
-              {/* Spam ends */}
-              {/* Impersonation begins */}
-              <H4 className="mt-8 mb-5">Impersonation</H4>
-              <div className="space-y-5">
-                <p className="leading-7">
-                  You are not allowed to impersonate other people on Hey.
-                </p>
-                <p className="leading-7">
-                  We understand that some of you like to create Accounts with
-                  the names of popular persons as a parody. If you do something
-                  like this, please use the "About me" section on your Account
-                  to inform other users that your Account is a parody account.
-                  You must do this in a way that can be easily seen and
-                  understood by other users.
-                </p>
-                <H4 className="mt-8 mb-5">Suspension</H4>
-                <p className="leading-7">
-                  Account suspension applies only to Hey and not to Lens.
-                  Decisions to suspend an account are made by the Hey team and
-                  are not automated.
-                </p>
-                <p className="leading-7">
-                  We reserve the right to take down any account that violates
-                  these guidelines, with or without prior notice.
-                </p>
-                <p className="font-bold leading-7">
-                  This is a Hey-specific decision / feature and not a
-                  protocol-level decision / feature.
-                </p>
-              </div>
-              {/* Impersonation ends */}
-              {/* Copyright and Trademarks begins */}
-              <H4 className="mt-8 mb-5">Copyright and Trademarks</H4>
-              <p className="leading-7">
-                You are not allowed to violate any intellectual property rights,
-                including copyright and trademark, of others.
-              </p>
-              {/* Copyright and Trademarks ends */}
-              {/* Feedback begins */}
-              <H4 className="mt-8 mb-5">Feedback</H4>
-              <p className="linkify leading-7">
-                If you have any feedback on these rules or if you have any
-                questions, please{" "}
-                <Link to="mailto:support@hey.xyz">contact us</Link>.
-              </p>
-              {/* Feedback ends */}
-            </div>
+    <PageLayout
+      description={description}
+      jsonLd={buildMarketingPageJsonLd(
+        "/guidelines",
+        content.pageTitle,
+        description
+      )}
+      title={content.pageTitle}
+    >
+      <DocSurface>
+        <PageHeader title={content.title} variant="document" />
+        <DocBody>
+          <div className="space-y-5">
+            <p className="leading-relaxed">{content.intro}</p>
           </div>
-        </div>
-      </div>
+
+          <H4 className="mt-8 mb-5">{sections.safety.heading}</H4>
+          <div className="space-y-5">
+            <p className="leading-relaxed">{sections.safety.intro}</p>
+            <ul className="list-inside list-disc space-y-2">
+              {sections.safety.listItems.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+
+          <H4 className="mt-8 mb-5">{sections.nudity.heading}</H4>
+          <div className="space-y-5">
+            <p className="leading-relaxed">{sections.nudity.intro}</p>
+            <ul className="list-inside list-disc space-y-2">
+              {sections.nudity.listItems.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+            <p className="leading-relaxed">{sections.nudity.outro}</p>
+          </div>
+
+          <H4 className="mt-8 mb-5">{sections.spam.heading}</H4>
+          <div className="space-y-5">
+            <p className="leading-relaxed">{sections.spam.intro}</p>
+            <ul className="list-inside list-disc space-y-2">
+              {sections.spam.listItems.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+            <p className="leading-relaxed">{sections.spam.outro}</p>
+          </div>
+
+          <H4 className="mt-8 mb-5">{sections.impersonation.heading}</H4>
+          <div className="space-y-5">
+            <p className="leading-relaxed">{sections.impersonation.p1}</p>
+            <p className="leading-relaxed">{sections.impersonation.p2}</p>
+            <H4 className="mt-8 mb-5">
+              {sections.impersonation.suspension.heading}
+            </H4>
+            <p className="leading-relaxed">
+              {sections.impersonation.suspension.p1}
+            </p>
+            <p className="leading-relaxed">
+              {sections.impersonation.suspension.p2}
+            </p>
+            <p className="font-bold leading-relaxed">
+              {sections.impersonation.suspension.bold}
+            </p>
+          </div>
+
+          <H4 className="mt-8 mb-5">{sections.copyright.heading}</H4>
+          <p className="leading-relaxed">{sections.copyright.text}</p>
+
+          <H4 className="mt-8 mb-5">{sections.feedback.heading}</H4>
+          <p className="linkify leading-relaxed">
+            {sections.feedback.beforeLink}
+            <Link to="mailto:support@hey.xyz">
+              {sections.feedback.contactUs}
+            </Link>
+            .
+          </p>
+        </DocBody>
+      </DocSurface>
     </PageLayout>
   );
 };

@@ -1,0 +1,6 @@
+fragment NotificationAccount on Account {
+  ...AccountLite
+  operations {
+    ...LoggedInAccountOperations
+  }
+}

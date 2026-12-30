@@ -1,0 +1,5 @@
+fragment HighlightsRankPostOperations on LoggedInPostOperations {
+  id
+  hasReported
+  isNotInterested
+}

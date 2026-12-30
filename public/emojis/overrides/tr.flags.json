@@ -1,0 +1,1046 @@
+{
+  "🇦🇨": {
+    "description": "Ascension Adası bayrağı",
+    "tags": ["bayrak", "ascension", "ada"]
+  },
+  "🇦🇩": {
+    "description": "Andorra bayrağı",
+    "tags": ["bayrak", "andorra"]
+  },
+  "🇦🇪": {
+    "description": "Birleşik Arap Emirlikleri bayrağı",
+    "tags": ["bayrak", "bae", "emirates", "dubai"]
+  },
+  "🇦🇫": {
+    "description": "Afganistan bayrağı",
+    "tags": ["bayrak", "afganistan", "afghanistan"]
+  },
+  "🇦🇬": {
+    "description": "Antigua ve Barbuda bayrağı",
+    "tags": ["bayrak", "antigua", "barbuda", "karayipler"]
+  },
+  "🇦🇮": {
+    "description": "Anguilla bayrağı",
+    "tags": ["bayrak", "anguilla", "karayipler"]
+  },
+  "🇦🇱": {
+    "description": "Arnavutluk bayrağı",
+    "tags": ["bayrak", "arnavutluk", "albania"]
+  },
+  "🇦🇲": {
+    "description": "Ermenistan bayrağı",
+    "tags": ["bayrak", "ermenistan", "armenia"]
+  },
+  "🇦🇴": {
+    "description": "Angola bayrağı",
+    "tags": ["bayrak", "angola", "afrika"]
+  },
+  "🇦🇶": {
+    "description": "Antarktika bayrağı",
+    "tags": ["bayrak", "antarktika", "antarctica", "güney kutbu"]
+  },
+  "🇦🇷": {
+    "description": "Arjantin bayrağı",
+    "tags": ["bayrak", "arjantin", "argentina"]
+  },
+  "🇦🇸": {
+    "description": "Amerikan Samoası bayrağı",
+    "tags": ["bayrak", "samoa", "amerika", "pasifik"]
+  },
+  "🇦🇹": {
+    "description": "Avusturya bayrağı",
+    "tags": ["bayrak", "avusturya", "austria"]
+  },
+  "🇦🇺": {
+    "description": "Avustralya bayrağı",
+    "tags": ["bayrak", "avustralya", "australia"]
+  },
+  "🇦🇼": {
+    "description": "Aruba bayrağı",
+    "tags": ["bayrak", "aruba", "karayipler"]
+  },
+  "🇦🇽": {
+    "description": "Åland Adaları bayrağı",
+    "tags": ["bayrak", "aland", "finlandiya"]
+  },
+  "🇦🇿": {
+    "description": "Azerbaycan bayrağı",
+    "tags": ["bayrak", "azerbaycan", "azerbaijan"]
+  },
+  "🇧🇦": {
+    "description": "Bosna-Hersek bayrağı",
+    "tags": ["bayrak", "bosna", "hersek", "bosnia"]
+  },
+  "🇧🇧": {
+    "description": "Barbados bayrağı",
+    "tags": ["bayrak", "barbados", "karayipler"]
+  },
+  "🇧🇩": {
+    "description": "Bangladeş bayrağı",
+    "tags": ["bayrak", "bangladeş", "bangladesh"]
+  },
+  "🇧🇪": {
+    "description": "Belçika bayrağı",
+    "tags": ["bayrak", "belçika", "belgium"]
+  },
+  "🇧🇫": {
+    "description": "Burkina Faso bayrağı",
+    "tags": ["bayrak", "burkina faso", "afrika"]
+  },
+  "🇧🇬": {
+    "description": "Bulgaristan bayrağı",
+    "tags": ["bayrak", "bulgaristan", "bulgaria"]
+  },
+  "🇧🇭": {
+    "description": "Bahreyn bayrağı",
+    "tags": ["bayrak", "bahreyn", "bahrain"]
+  },
+  "🇧🇮": {
+    "description": "Burundi bayrağı",
+    "tags": ["bayrak", "burundi", "afrika"]
+  },
+  "🇧🇯": {
+    "description": "Benin bayrağı",
+    "tags": ["bayrak", "benin", "afrika"]
+  },
+  "🇧🇱": {
+    "description": "Saint Barthélemy bayrağı",
+    "tags": ["bayrak", "saint barthelemy", "karayipler"]
+  },
+  "🇧🇲": {
+    "description": "Bermuda bayrağı",
+    "tags": ["bayrak", "bermuda", "atlantik"]
+  },
+  "🇧🇳": {
+    "description": "Brunei bayrağı",
+    "tags": ["bayrak", "brunei", "asya"]
+  },
+  "🇧🇴": {
+    "description": "Bolivya bayrağı",
+    "tags": ["bayrak", "bolivya", "bolivia"]
+  },
+  "🇧🇶": {
+    "description": "Karayip Hollandası bayrağı",
+    "tags": ["bayrak", "karayip hollanda", "hollanda", "caribbean"]
+  },
+  "🇧🇷": {
+    "description": "Brezilya bayrağı",
+    "tags": ["bayrak", "brezilya", "brazil"]
+  },
+  "🇧🇸": {
+    "description": "Bahamalar bayrağı",
+    "tags": ["bayrak", "bahama", "bahamas", "karayipler"]
+  },
+  "🇧🇹": {
+    "description": "Bhutan bayrağı",
+    "tags": ["bayrak", "bhutan", "asya"]
+  },
+  "🇧🇻": {
+    "description": "Bouvet Adası bayrağı",
+    "tags": ["bayrak", "bouvet", "ada"]
+  },
+  "🇧🇼": {
+    "description": "Botsvana bayrağı",
+    "tags": ["bayrak", "botsvana", "botswana", "afrika"]
+  },
+  "🇧🇾": {
+    "description": "Belarus bayrağı",
+    "tags": ["bayrak", "belarus", "beyaz rusya"]
+  },
+  "🇧🇿": {
+    "description": "Belize bayrağı",
+    "tags": ["bayrak", "belize", "orta amerika"]
+  },
+  "🇨🇦": {
+    "description": "Kanada bayrağı",
+    "tags": ["bayrak", "kanada", "canada"]
+  },
+  "🇨🇨": {
+    "description": "Cocos (Keeling) Adaları bayrağı",
+    "tags": ["bayrak", "cocos", "keeling", "ada"]
+  },
+  "🇨🇩": {
+    "description": "Kongo - Kinşasa bayrağı",
+    "tags": ["bayrak", "kongo", "kinşasa", "demokratik kongo", "afrika"]
+  },
+  "🇨🇫": {
+    "description": "Orta Afrika Cumhuriyeti bayrağı",
+    "tags": ["bayrak", "orta afrika", "afrika"]
+  },
+  "🇨🇬": {
+    "description": "Kongo - Brazavil bayrağı",
+    "tags": ["bayrak", "kongo", "brazavil", "afrika"]
+  },
+  "🇨🇭": {
+    "description": "İsviçre bayrağı",
+    "tags": ["bayrak", "isviçre", "switzerland"]
+  },
+  "🇨🇮": {
+    "description": "Fildişi Sahili bayrağı",
+    "tags": ["bayrak", "fildişi sahili", "cote divoire", "afrika"]
+  },
+  "🇨🇰": {
+    "description": "Cook Adaları bayrağı",
+    "tags": ["bayrak", "cook", "ada", "pasifik"]
+  },
+  "🇨🇱": {
+    "description": "Şili bayrağı",
+    "tags": ["bayrak", "şili", "chile"]
+  },
+  "🇨🇲": {
+    "description": "Kamerun bayrağı",
+    "tags": ["bayrak", "kamerun", "cameroon", "afrika"]
+  },
+  "🇨🇳": {
+    "description": "Çin bayrağı",
+    "tags": ["bayrak", "çin", "china"]
+  },
+  "🇨🇴": {
+    "description": "Kolombiya bayrağı",
+    "tags": ["bayrak", "kolombiya", "colombia"]
+  },
+  "🇨🇵": {
+    "description": "Clipperton Adası bayrağı",
+    "tags": ["bayrak", "clipperton", "ada"]
+  },
+  "🇨🇷": {
+    "description": "Kosta Rika bayrağı",
+    "tags": ["bayrak", "kosta rika", "costa rica"]
+  },
+  "🇨🇺": {
+    "description": "Küba bayrağı",
+    "tags": ["bayrak", "küba", "cuba"]
+  },
+  "🇨🇻": {
+    "description": "Yeşil Burun Adaları bayrağı",
+    "tags": ["bayrak", "yeşil burun", "cape verde", "afrika"]
+  },
+  "🇨🇼": {
+    "description": "Curaçao bayrağı",
+    "tags": ["bayrak", "curacao", "karayipler"]
+  },
+  "🇨🇽": {
+    "description": "Christmas Adası bayrağı",
+    "tags": ["bayrak", "christmas", "noel adası"]
+  },
+  "🇨🇾": {
+    "description": "Kıbrıs bayrağı",
+    "tags": ["bayrak", "kıbrıs", "cyprus"]
+  },
+  "🇨🇿": {
+    "description": "Çekya bayrağı",
+    "tags": ["bayrak", "çekya", "çek cumhuriyeti", "czechia"]
+  },
+  "🇩🇪": {
+    "description": "Almanya bayrağı",
+    "tags": ["bayrak", "almanya", "germany"]
+  },
+  "🇩🇬": {
+    "description": "Diego Garcia bayrağı",
+    "tags": ["bayrak", "diego garcia", "hint okyanusu"]
+  },
+  "🇩🇯": {
+    "description": "Cibuti bayrağı",
+    "tags": ["bayrak", "cibuti", "djibouti", "afrika"]
+  },
+  "🇩🇰": {
+    "description": "Danimarka bayrağı",
+    "tags": ["bayrak", "danimarka", "denmark"]
+  },
+  "🇩🇲": {
+    "description": "Dominika bayrağı",
+    "tags": ["bayrak", "dominika", "dominica", "karayipler"]
+  },
+  "🇩🇴": {
+    "description": "Dominik Cumhuriyeti bayrağı",
+    "tags": ["bayrak", "dominik", "dominican republic", "karayipler"]
+  },
+  "🇩🇿": {
+    "description": "Cezayir bayrağı",
+    "tags": ["bayrak", "cezayir", "algeria", "afrika"]
+  },
+  "🇪🇦": {
+    "description": "Ceuta ve Melilla bayrağı",
+    "tags": ["bayrak", "ceuta", "melilla", "ispanya"]
+  },
+  "🇪🇨": {
+    "description": "Ekvador bayrağı",
+    "tags": ["bayrak", "ekvador", "ecuador"]
+  },
+  "🇪🇪": {
+    "description": "Estonya bayrağı",
+    "tags": ["bayrak", "estonya", "estonia"]
+  },
+  "🇪🇬": {
+    "description": "Mısır bayrağı",
+    "tags": ["bayrak", "mısır", "egypt"]
+  },
+  "🇪🇭": {
+    "description": "Batı Sahra bayrağı",
+    "tags": ["bayrak", "batı sahra", "western sahara", "afrika"]
+  },
+  "🇪🇷": {
+    "description": "Eritre bayrağı",
+    "tags": ["bayrak", "eritre", "eritrea", "afrika"]
+  },
+  "🇪🇸": {
+    "description": "İspanya bayrağı",
+    "tags": ["bayrak", "ispanya", "spain"]
+  },
+  "🇪🇹": {
+    "description": "Etiyopya bayrağı",
+    "tags": ["bayrak", "etiyopya", "ethiopia", "afrika"]
+  },
+  "🇪🇺": {
+    "description": "Avrupa Birliği bayrağı",
+    "tags": ["bayrak", "avrupa birliği", "ab", "european union"]
+  },
+  "🇫🇮": {
+    "description": "Finlandiya bayrağı",
+    "tags": ["bayrak", "finlandiya", "finland"]
+  },
+  "🇫🇯": {
+    "description": "Fiji bayrağı",
+    "tags": ["bayrak", "fiji", "pasifik"]
+  },
+  "🇫🇰": {
+    "description": "Falkland Adaları bayrağı",
+    "tags": ["bayrak", "falkland", "malvinas", "atlantik"]
+  },
+  "🇫🇲": {
+    "description": "Mikronezya bayrağı",
+    "tags": ["bayrak", "mikronezya", "micronesia", "pasifik"]
+  },
+  "🇫🇴": {
+    "description": "Faroe Adaları bayrağı",
+    "tags": ["bayrak", "faroe", "danimarka"]
+  },
+  "🇫🇷": {
+    "description": "Fransa bayrağı",
+    "tags": ["bayrak", "fransa", "france"]
+  },
+  "🇬🇦": {
+    "description": "Gabon bayrağı",
+    "tags": ["bayrak", "gabon", "afrika"]
+  },
+  "🇬🇧": {
+    "description": "Birleşik Krallık bayrağı",
+    "tags": ["bayrak", "birleşik krallık", "ingiltere", "uk", "united kingdom"]
+  },
+  "🇬🇩": {
+    "description": "Grenada bayrağı",
+    "tags": ["bayrak", "grenada", "karayipler"]
+  },
+  "🇬🇪": {
+    "description": "Gürcistan bayrağı",
+    "tags": ["bayrak", "gürcistan", "georgia"]
+  },
+  "🇬🇫": {
+    "description": "Fransız Guyanası bayrağı",
+    "tags": ["bayrak", "fransız guyanası", "guyana", "fransa"]
+  },
+  "🇬🇬": {
+    "description": "Guernsey bayrağı",
+    "tags": ["bayrak", "guernsey", "manş adaları"]
+  },
+  "🇬🇭": {
+    "description": "Gana bayrağı",
+    "tags": ["bayrak", "gana", "ghana", "afrika"]
+  },
+  "🇬🇮": {
+    "description": "Cebelitarık bayrağı",
+    "tags": ["bayrak", "cebelitarık", "gibraltar"]
+  },
+  "🇬🇱": {
+    "description": "Grönland bayrağı",
+    "tags": ["bayrak", "grönland", "greenland", "danimarka"]
+  },
+  "🇬🇲": {
+    "description": "Gambiya bayrağı",
+    "tags": ["bayrak", "gambiya", "gambia", "afrika"]
+  },
+  "🇬🇳": {
+    "description": "Gine bayrağı",
+    "tags": ["bayrak", "gine", "guinea", "afrika"]
+  },
+  "🇬🇵": {
+    "description": "Guadeloupe bayrağı",
+    "tags": ["bayrak", "guadeloupe", "fransa", "karayipler"]
+  },
+  "🇬🇶": {
+    "description": "Ekvator Ginesi bayrağı",
+    "tags": ["bayrak", "ekvator ginesi", "equatorial guinea", "afrika"]
+  },
+  "🇬🇷": {
+    "description": "Yunanistan bayrağı",
+    "tags": ["bayrak", "yunanistan", "greece"]
+  },
+  "🇬🇸": {
+    "description": "Güney Georgia ve Güney Sandwich Adaları bayrağı",
+    "tags": ["bayrak", "güney georgia", "sandwich", "atlantik"]
+  },
+  "🇬🇹": {
+    "description": "Guatemala bayrağı",
+    "tags": ["bayrak", "guatemala", "orta amerika"]
+  },
+  "🇬🇺": {
+    "description": "Guam bayrağı",
+    "tags": ["bayrak", "guam", "pasifik"]
+  },
+  "🇬🇼": {
+    "description": "Gine-Bissau bayrağı",
+    "tags": ["bayrak", "gine bissau", "guinea bissau", "afrika"]
+  },
+  "🇬🇾": {
+    "description": "Guyana bayrağı",
+    "tags": ["bayrak", "guyana", "güney amerika"]
+  },
+  "🇭🇰": {
+    "description": "Hong Kong ÖİB Çin bayrağı",
+    "tags": ["bayrak", "hong kong", "çin"]
+  },
+  "🇭🇲": {
+    "description": "Heard Adası ve McDonald Adaları bayrağı",
+    "tags": ["bayrak", "heard", "mcdonald", "avustralya"]
+  },
+  "🇭🇳": {
+    "description": "Honduras bayrağı",
+    "tags": ["bayrak", "honduras", "orta amerika"]
+  },
+  "🇭🇷": {
+    "description": "Hırvatistan bayrağı",
+    "tags": ["bayrak", "hırvatistan", "croatia"]
+  },
+  "🇭🇹": {
+    "description": "Haiti bayrağı",
+    "tags": ["bayrak", "haiti", "karayipler"]
+  },
+  "🇭🇺": {
+    "description": "Macaristan bayrağı",
+    "tags": ["bayrak", "macaristan", "hungary"]
+  },
+  "🇮🇨": {
+    "description": "Kanarya Adaları bayrağı",
+    "tags": ["bayrak", "kanarya", "ispanya"]
+  },
+  "🇮🇩": {
+    "description": "Endonezya bayrağı",
+    "tags": ["bayrak", "endonezya", "indonesia"]
+  },
+  "🇮🇪": {
+    "description": "İrlanda bayrağı",
+    "tags": ["bayrak", "irlanda", "ireland"]
+  },
+  "🇮🇱": {
+    "description": "İsrail bayrağı",
+    "tags": ["bayrak", "israil", "israel"]
+  },
+  "🇮🇲": {
+    "description": "Man Adası bayrağı",
+    "tags": ["bayrak", "man adası", "isle of man"]
+  },
+  "🇮🇳": {
+    "description": "Hindistan bayrağı",
+    "tags": ["bayrak", "hindistan", "india"]
+  },
+  "🇮🇴": {
+    "description": "Britanya Hint Okyanusu Toprakları bayrağı",
+    "tags": ["bayrak", "hint okyanusu", "britanya"]
+  },
+  "🇮🇶": {
+    "description": "Irak bayrağı",
+    "tags": ["bayrak", "irak", "iraq"]
+  },
+  "🇮🇷": {
+    "description": "İran bayrağı",
+    "tags": ["bayrak", "iran"]
+  },
+  "🇮🇸": {
+    "description": "İzlanda bayrağı",
+    "tags": ["bayrak", "izlanda", "iceland"]
+  },
+  "🇮🇹": {
+    "description": "İtalya bayrağı",
+    "tags": ["bayrak", "italya", "italy"]
+  },
+  "🇯🇪": {
+    "description": "Jersey bayrağı",
+    "tags": ["bayrak", "jersey", "manş adaları"]
+  },
+  "🇯🇲": {
+    "description": "Jamaika bayrağı",
+    "tags": ["bayrak", "jamaika", "jamaica", "karayipler"]
+  },
+  "🇯🇴": {
+    "description": "Ürdün bayrağı",
+    "tags": ["bayrak", "ürdün", "jordan"]
+  },
+  "🇯🇵": {
+    "description": "Japonya bayrağı",
+    "tags": ["bayrak", "japonya", "japan"]
+  },
+  "🇰🇪": {
+    "description": "Kenya bayrağı",
+    "tags": ["bayrak", "kenya", "afrika"]
+  },
+  "🇰🇬": {
+    "description": "Kırgızistan bayrağı",
+    "tags": ["bayrak", "kırgızistan", "kyrgyzstan"]
+  },
+  "🇰🇭": {
+    "description": "Kamboçya bayrağı",
+    "tags": ["bayrak", "kamboçya", "cambodia"]
+  },
+  "🇰🇮": {
+    "description": "Kiribati bayrağı",
+    "tags": ["bayrak", "kiribati", "pasifik"]
+  },
+  "🇰🇲": {
+    "description": "Komorlar bayrağı",
+    "tags": ["bayrak", "komor", "comoros", "afrika"]
+  },
+  "🇰🇳": {
+    "description": "Saint Kitts ve Nevis bayrağı",
+    "tags": ["bayrak", "saint kitts", "nevis", "karayipler"]
+  },
+  "🇰🇵": {
+    "description": "Kuzey Kore bayrağı",
+    "tags": ["bayrak", "kuzey kore", "north korea"]
+  },
+  "🇰🇷": {
+    "description": "Güney Kore bayrağı",
+    "tags": ["bayrak", "güney kore", "south korea"]
+  },
+  "🇰🇼": {
+    "description": "Kuveyt bayrağı",
+    "tags": ["bayrak", "kuveyt", "kuwait"]
+  },
+  "🇰🇾": {
+    "description": "Cayman Adaları bayrağı",
+    "tags": ["bayrak", "cayman", "karayipler"]
+  },
+  "🇰🇿": {
+    "description": "Kazakistan bayrağı",
+    "tags": ["bayrak", "kazakistan", "kazakhstan"]
+  },
+  "🇱🇦": {
+    "description": "Laos bayrağı",
+    "tags": ["bayrak", "laos", "asya"]
+  },
+  "🇱🇧": {
+    "description": "Lübnan bayrağı",
+    "tags": ["bayrak", "lübnan", "lebanon"]
+  },
+  "🇱🇨": {
+    "description": "Saint Lucia bayrağı",
+    "tags": ["bayrak", "saint lucia", "karayipler"]
+  },
+  "🇱🇮": {
+    "description": "Lihtenştayn bayrağı",
+    "tags": ["bayrak", "lihtenştayn", "liechtenstein"]
+  },
+  "🇱🇰": {
+    "description": "Sri Lanka bayrağı",
+    "tags": ["bayrak", "sri lanka", "asya"]
+  },
+  "🇱🇷": {
+    "description": "Liberya bayrağı",
+    "tags": ["bayrak", "liberya", "liberia", "afrika"]
+  },
+  "🇱🇸": {
+    "description": "Lesotho bayrağı",
+    "tags": ["bayrak", "lesotho", "afrika"]
+  },
+  "🇱🇹": {
+    "description": "Litvanya bayrağı",
+    "tags": ["bayrak", "litvanya", "lithuania"]
+  },
+  "🇱🇺": {
+    "description": "Lüksemburg bayrağı",
+    "tags": ["bayrak", "lüksemburg", "luxembourg"]
+  },
+  "🇱🇻": {
+    "description": "Letonya bayrağı",
+    "tags": ["bayrak", "letonya", "latvia"]
+  },
+  "🇱🇾": {
+    "description": "Libya bayrağı",
+    "tags": ["bayrak", "libya", "afrika"]
+  },
+  "🇲🇦": {
+    "description": "Fas bayrağı",
+    "tags": ["bayrak", "fas", "morocco", "afrika"]
+  },
+  "🇲🇨": {
+    "description": "Monako bayrağı",
+    "tags": ["bayrak", "monako", "monaco"]
+  },
+  "🇲🇩": {
+    "description": "Moldova bayrağı",
+    "tags": ["bayrak", "moldova"]
+  },
+  "🇲🇪": {
+    "description": "Karadağ bayrağı",
+    "tags": ["bayrak", "karadağ", "montenegro"]
+  },
+  "🇲🇫": {
+    "description": "Saint Martin bayrağı",
+    "tags": ["bayrak", "saint martin", "fransa", "karayipler"]
+  },
+  "🇲🇬": {
+    "description": "Madagaskar bayrağı",
+    "tags": ["bayrak", "madagaskar", "madagascar", "afrika"]
+  },
+  "🇲🇭": {
+    "description": "Marshall Adaları bayrağı",
+    "tags": ["bayrak", "marshall", "pasifik"]
+  },
+  "🇲🇰": {
+    "description": "Kuzey Makedonya bayrağı",
+    "tags": ["bayrak", "kuzey makedonya", "makedonya", "north macedonia"]
+  },
+  "🇲🇱": {
+    "description": "Mali bayrağı",
+    "tags": ["bayrak", "mali", "afrika"]
+  },
+  "🇲🇲": {
+    "description": "Myanmar (Burma) bayrağı",
+    "tags": ["bayrak", "myanmar", "burma", "asya"]
+  },
+  "🇲🇳": {
+    "description": "Moğolistan bayrağı",
+    "tags": ["bayrak", "moğolistan", "mongolia"]
+  },
+  "🇲🇴": {
+    "description": "Makao ÖİB Çin bayrağı",
+    "tags": ["bayrak", "makao", "macao", "çin"]
+  },
+  "🇲🇵": {
+    "description": "Kuzey Mariana Adaları bayrağı",
+    "tags": ["bayrak", "kuzey mariana", "pasifik"]
+  },
+  "🇲🇶": {
+    "description": "Martinik bayrağı",
+    "tags": ["bayrak", "martinik", "martinique", "fransa", "karayipler"]
+  },
+  "🇲🇷": {
+    "description": "Moritanya bayrağı",
+    "tags": ["bayrak", "moritanya", "mauritania", "afrika"]
+  },
+  "🇲🇸": {
+    "description": "Montserrat bayrağı",
+    "tags": ["bayrak", "montserrat", "karayipler"]
+  },
+  "🇲🇹": {
+    "description": "Malta bayrağı",
+    "tags": ["bayrak", "malta"]
+  },
+  "🇲🇺": {
+    "description": "Mauritius bayrağı",
+    "tags": ["bayrak", "mauritius", "afrika"]
+  },
+  "🇲🇻": {
+    "description": "Maldivler bayrağı",
+    "tags": ["bayrak", "maldiv", "maldives"]
+  },
+  "🇲🇼": {
+    "description": "Malavi bayrağı",
+    "tags": ["bayrak", "malavi", "malawi", "afrika"]
+  },
+  "🇲🇽": {
+    "description": "Meksika bayrağı",
+    "tags": ["bayrak", "meksika", "mexico"]
+  },
+  "🇲🇾": {
+    "description": "Malezya bayrağı",
+    "tags": ["bayrak", "malezya", "malaysia"]
+  },
+  "🇲🇿": {
+    "description": "Mozambik bayrağı",
+    "tags": ["bayrak", "mozambik", "mozambique", "afrika"]
+  },
+  "🇳🇦": {
+    "description": "Namibya bayrağı",
+    "tags": ["bayrak", "namibya", "namibia", "afrika"]
+  },
+  "🇳🇨": {
+    "description": "Yeni Kaledonya bayrağı",
+    "tags": ["bayrak", "yeni kaledonya", "new caledonia", "pasifik"]
+  },
+  "🇳🇪": {
+    "description": "Nijer bayrağı",
+    "tags": ["bayrak", "nijer", "niger", "afrika"]
+  },
+  "🇳🇫": {
+    "description": "Norfolk Adası bayrağı",
+    "tags": ["bayrak", "norfolk", "avustralya"]
+  },
+  "🇳🇬": {
+    "description": "Nijerya bayrağı",
+    "tags": ["bayrak", "nijerya", "nigeria", "afrika"]
+  },
+  "🇳🇮": {
+    "description": "Nikaragua bayrağı",
+    "tags": ["bayrak", "nikaragua", "nicaragua", "orta amerika"]
+  },
+  "🇳🇱": {
+    "description": "Hollanda bayrağı",
+    "tags": ["bayrak", "hollanda", "netherlands"]
+  },
+  "🇳🇴": {
+    "description": "Norveç bayrağı",
+    "tags": ["bayrak", "norveç", "norway"]
+  },
+  "🇳🇵": {
+    "description": "Nepal bayrağı",
+    "tags": ["bayrak", "nepal", "asya"]
+  },
+  "🇳🇷": {
+    "description": "Nauru bayrağı",
+    "tags": ["bayrak", "nauru", "pasifik"]
+  },
+  "🇳🇺": {
+    "description": "Niue bayrağı",
+    "tags": ["bayrak", "niue", "pasifik"]
+  },
+  "🇳🇿": {
+    "description": "Yeni Zelanda bayrağı",
+    "tags": ["bayrak", "yeni zelanda", "new zealand"]
+  },
+  "🇴🇲": {
+    "description": "Umman bayrağı",
+    "tags": ["bayrak", "umman", "oman"]
+  },
+  "🇵🇦": {
+    "description": "Panama bayrağı",
+    "tags": ["bayrak", "panama", "orta amerika"]
+  },
+  "🇵🇪": {
+    "description": "Peru bayrağı",
+    "tags": ["bayrak", "peru", "güney amerika"]
+  },
+  "🇵🇫": {
+    "description": "Fransız Polinezyası bayrağı",
+    "tags": ["bayrak", "fransız polinezyası", "tahiti", "pasifik"]
+  },
+  "🇵🇬": {
+    "description": "Papua Yeni Gine bayrağı",
+    "tags": ["bayrak", "papua yeni gine", "pasifik"]
+  },
+  "🇵🇭": {
+    "description": "Filipinler bayrağı",
+    "tags": ["bayrak", "filipin", "philippines"]
+  },
+  "🇵🇰": {
+    "description": "Pakistan bayrağı",
+    "tags": ["bayrak", "pakistan"]
+  },
+  "🇵🇱": {
+    "description": "Polonya bayrağı",
+    "tags": ["bayrak", "polonya", "poland"]
+  },
+  "🇵🇲": {
+    "description": "Saint Pierre ve Miquelon bayrağı",
+    "tags": ["bayrak", "saint pierre", "miquelon", "fransa"]
+  },
+  "🇵🇳": {
+    "description": "Pitcairn Adaları bayrağı",
+    "tags": ["bayrak", "pitcairn", "pasifik"]
+  },
+  "🇵🇷": {
+    "description": "Porto Riko bayrağı",
+    "tags": ["bayrak", "porto riko", "puerto rico", "karayipler"]
+  },
+  "🇵🇸": {
+    "description": "Filistin Toprakları bayrağı",
+    "tags": ["bayrak", "filistin", "palestine"]
+  },
+  "🇵🇹": {
+    "description": "Portekiz bayrağı",
+    "tags": ["bayrak", "portekiz", "portugal"]
+  },
+  "🇵🇼": {
+    "description": "Palau bayrağı",
+    "tags": ["bayrak", "palau", "pasifik"]
+  },
+  "🇵🇾": {
+    "description": "Paraguay bayrağı",
+    "tags": ["bayrak", "paraguay", "güney amerika"]
+  },
+  "🇶🇦": {
+    "description": "Katar bayrağı",
+    "tags": ["bayrak", "katar", "qatar"]
+  },
+  "🇷🇪": {
+    "description": "Réunion bayrağı",
+    "tags": ["bayrak", "reunion", "fransa"]
+  },
+  "🇷🇴": {
+    "description": "Romanya bayrağı",
+    "tags": ["bayrak", "romanya", "romania"]
+  },
+  "🇷🇸": {
+    "description": "Sırbistan bayrağı",
+    "tags": ["bayrak", "sırbistan", "serbia"]
+  },
+  "🇷🇺": {
+    "description": "Rusya bayrağı",
+    "tags": ["bayrak", "rusya", "russia"]
+  },
+  "🇷🇼": {
+    "description": "Ruanda bayrağı",
+    "tags": ["bayrak", "ruanda", "rwanda", "afrika"]
+  },
+  "🇸🇦": {
+    "description": "Suudi Arabistan bayrağı",
+    "tags": ["bayrak", "suudi arabistan", "saudi arabia"]
+  },
+  "🇸🇧": {
+    "description": "Solomon Adaları bayrağı",
+    "tags": ["bayrak", "solomon", "pasifik"]
+  },
+  "🇸🇨": {
+    "description": "Seyşeller bayrağı",
+    "tags": ["bayrak", "seyşel", "seychelles", "afrika"]
+  },
+  "🇸🇩": {
+    "description": "Sudan bayrağı",
+    "tags": ["bayrak", "sudan", "afrika"]
+  },
+  "🇸🇪": {
+    "description": "İsveç bayrağı",
+    "tags": ["bayrak", "isveç", "sweden"]
+  },
+  "🇸🇬": {
+    "description": "Singapur bayrağı",
+    "tags": ["bayrak", "singapur", "singapore"]
+  },
+  "🇸🇭": {
+    "description": "Saint Helena bayrağı",
+    "tags": ["bayrak", "saint helena", "atlantik"]
+  },
+  "🇸🇮": {
+    "description": "Slovenya bayrağı",
+    "tags": ["bayrak", "slovenya", "slovenia"]
+  },
+  "🇸🇯": {
+    "description": "Svalbard ve Jan Mayen bayrağı",
+    "tags": ["bayrak", "svalbard", "jan mayen", "norveç"]
+  },
+  "🇸🇰": {
+    "description": "Slovakya bayrağı",
+    "tags": ["bayrak", "slovakya", "slovakia"]
+  },
+  "🇸🇱": {
+    "description": "Sierra Leone bayrağı",
+    "tags": ["bayrak", "sierra leone", "afrika"]
+  },
+  "🇸🇲": {
+    "description": "San Marino bayrağı",
+    "tags": ["bayrak", "san marino"]
+  },
+  "🇸🇳": {
+    "description": "Senegal bayrağı",
+    "tags": ["bayrak", "senegal", "afrika"]
+  },
+  "🇸🇴": {
+    "description": "Somali bayrağı",
+    "tags": ["bayrak", "somali", "somalia", "afrika"]
+  },
+  "🇸🇷": {
+    "description": "Surinam bayrağı",
+    "tags": ["bayrak", "surinam", "suriname", "güney amerika"]
+  },
+  "🇸🇸": {
+    "description": "Güney Sudan bayrağı",
+    "tags": ["bayrak", "güney sudan", "south sudan", "afrika"]
+  },
+  "🇸🇹": {
+    "description": "São Tomé ve Príncipe bayrağı",
+    "tags": ["bayrak", "sao tome", "principe", "afrika"]
+  },
+  "🇸🇻": {
+    "description": "El Salvador bayrağı",
+    "tags": ["bayrak", "el salvador", "orta amerika"]
+  },
+  "🇸🇽": {
+    "description": "Sint Maarten bayrağı",
+    "tags": ["bayrak", "sint maarten", "hollanda", "karayipler"]
+  },
+  "🇸🇾": {
+    "description": "Suriye bayrağı",
+    "tags": ["bayrak", "suriye", "syria"]
+  },
+  "🇸🇿": {
+    "description": "Eswatini bayrağı",
+    "tags": ["bayrak", "eswatini", "svaziland", "afrika"]
+  },
+  "🇹🇦": {
+    "description": "Tristan da Cunha bayrağı",
+    "tags": ["bayrak", "tristan da cunha", "atlantik"]
+  },
+  "🇹🇨": {
+    "description": "Turks ve Caicos Adaları bayrağı",
+    "tags": ["bayrak", "turks", "caicos", "karayipler"]
+  },
+  "🇹🇩": {
+    "description": "Çad bayrağı",
+    "tags": ["bayrak", "çad", "chad", "afrika"]
+  },
+  "🇹🇫": {
+    "description": "Fransız Güney Toprakları bayrağı",
+    "tags": ["bayrak", "fransız güney toprakları", "fransa"]
+  },
+  "🇹🇬": {
+    "description": "Togo bayrağı",
+    "tags": ["bayrak", "togo", "afrika"]
+  },
+  "🇹🇭": {
+    "description": "Tayland bayrağı",
+    "tags": ["bayrak", "tayland", "thailand"]
+  },
+  "🇹🇯": {
+    "description": "Tacikistan bayrağı",
+    "tags": ["bayrak", "tacikistan", "tajikistan"]
+  },
+  "🇹🇰": {
+    "description": "Tokelau bayrağı",
+    "tags": ["bayrak", "tokelau", "pasifik"]
+  },
+  "🇹🇱": {
+    "description": "Timor-Leste bayrağı",
+    "tags": ["bayrak", "timor leste", "doğu timor"]
+  },
+  "🇹🇲": {
+    "description": "Türkmenistan bayrağı",
+    "tags": ["bayrak", "türkmenistan", "turkmenistan"]
+  },
+  "🇹🇳": {
+    "description": "Tunus bayrağı",
+    "tags": ["bayrak", "tunus", "tunisia", "afrika"]
+  },
+  "🇹🇴": {
+    "description": "Tonga bayrağı",
+    "tags": ["bayrak", "tonga", "pasifik"]
+  },
+  "🇹🇷": {
+    "description": "Türkiye bayrağı",
+    "tags": ["bayrak", "türkiye", "turkey"]
+  },
+  "🇹🇹": {
+    "description": "Trinidad ve Tobago bayrağı",
+    "tags": ["bayrak", "trinidad", "tobago", "karayipler"]
+  },
+  "🇹🇻": {
+    "description": "Tuvalu bayrağı",
+    "tags": ["bayrak", "tuvalu", "pasifik"]
+  },
+  "🇹🇼": {
+    "description": "Tayvan bayrağı",
+    "tags": ["bayrak", "tayvan", "taiwan"]
+  },
+  "🇹🇿": {
+    "description": "Tanzanya bayrağı",
+    "tags": ["bayrak", "tanzanya", "tanzania", "afrika"]
+  },
+  "🇺🇦": {
+    "description": "Ukrayna bayrağı",
+    "tags": ["bayrak", "ukrayna", "ukraine"]
+  },
+  "🇺🇬": {
+    "description": "Uganda bayrağı",
+    "tags": ["bayrak", "uganda", "afrika"]
+  },
+  "🇺🇲": {
+    "description": "ABD Dış Adaları bayrağı",
+    "tags": ["bayrak", "abd dış adalar", "amerika"]
+  },
+  "🇺🇳": {
+    "description": "Birleşmiş Milletler bayrağı",
+    "tags": ["bayrak", "birleşmiş milletler", "bm", "united nations"]
+  },
+  "🇺🇸": {
+    "description": "Amerika Birleşik Devletleri bayrağı",
+    "tags": ["bayrak", "amerika", "abd", "usa", "united states"]
+  },
+  "🇺🇾": {
+    "description": "Uruguay bayrağı",
+    "tags": ["bayrak", "uruguay", "güney amerika"]
+  },
+  "🇺🇿": {
+    "description": "Özbekistan bayrağı",
+    "tags": ["bayrak", "özbekistan", "uzbekistan"]
+  },
+  "🇻🇦": {
+    "description": "Vatikan bayrağı",
+    "tags": ["bayrak", "vatikan", "vatican"]
+  },
+  "🇻🇨": {
+    "description": "Saint Vincent ve Grenadinler bayrağı",
+    "tags": ["bayrak", "saint vincent", "grenadinler", "karayipler"]
+  },
+  "🇻🇪": {
+    "description": "Venezuela bayrağı",
+    "tags": ["bayrak", "venezuela", "güney amerika"]
+  },
+  "🇻🇬": {
+    "description": "Britanya Virjin Adaları bayrağı",
+    "tags": ["bayrak", "britanya virjin adaları", "karayipler"]
+  },
+  "🇻🇮": {
+    "description": "ABD Virjin Adaları bayrağı",
+    "tags": ["bayrak", "abd virjin adaları", "karayipler"]
+  },
+  "🇻🇳": {
+    "description": "Vietnam bayrağı",
+    "tags": ["bayrak", "vietnam", "asya"]
+  },
+  "🇻🇺": {
+    "description": "Vanuatu bayrağı",
+    "tags": ["bayrak", "vanuatu", "pasifik"]
+  },
+  "🇼🇫": {
+    "description": "Wallis ve Futuna bayrağı",
+    "tags": ["bayrak", "wallis", "futuna", "pasifik"]
+  },
+  "🇼🇸": {
+    "description": "Samoa bayrağı",
+    "tags": ["bayrak", "samoa", "pasifik"]
+  },
+  "🇽🇰": {
+    "description": "Kosova bayrağı",
+    "tags": ["bayrak", "kosova", "kosovo"]
+  },
+  "🇾🇪": {
+    "description": "Yemen bayrağı",
+    "tags": ["bayrak", "yemen"]
+  },
+  "🇾🇹": {
+    "description": "Mayotte bayrağı",
+    "tags": ["bayrak", "mayotte", "fransa", "afrika"]
+  },
+  "🇿🇦": {
+    "description": "Güney Afrika bayrağı",
+    "tags": ["bayrak", "güney afrika", "south africa"]
+  },
+  "🇿🇲": {
+    "description": "Zambiya bayrağı",
+    "tags": ["bayrak", "zambiya", "zambia", "afrika"]
+  },
+  "🇿🇼": {
+    "description": "Zimbabve bayrağı",
+    "tags": ["bayrak", "zimbabve", "zimbabwe", "afrika"]
+  },
+  "🏴󠁧󠁢󠁥󠁮󠁧󠁿": {
+    "description": "İngiltere bayrağı",
+    "tags": ["bayrak", "ingiltere", "england"]
+  },
+  "🏴󠁧󠁢󠁳󠁣󠁴󠁿": {
+    "description": "İskoçya bayrağı",
+    "tags": ["bayrak", "iskoçya", "scotland"]
+  },
+  "🏴󠁧󠁢󠁷󠁬󠁳󠁿": {
+    "description": "Galler bayrağı",
+    "tags": ["bayrak", "galler", "wales"]
+  }
+}

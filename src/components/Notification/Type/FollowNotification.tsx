@@ -1,8 +1,9 @@
-import { UserPlusIcon } from "@heroicons/react/24/outline";
-import plur from "plur";
-import { NotificationAccountAvatar } from "@/components/Notification/Account";
-import AggregatedNotificationTitle from "@/components/Notification/AggregatedNotificationTitle";
-import getAccount from "@/helpers//getAccount";
+import NotificationRow from "@/components/Notification/NotificationRow";
+import NotificationSentence from "@/components/Notification/NotificationSentence";
+import Follow from "@/components/Shared/Account/Follow";
+import { FOLLOW_BUTTON_HEIGHT_CLASS } from "@/components/Shared/Account/FollowUnfollowButton";
+import { getNotificationTimestamp } from "@/helpers/getNotificationTimestamp";
+import { uniqueAccounts } from "@/helpers/notifications/uniqueAccounts";
 import type { FollowNotificationFragment } from "@/indexer/generated";
 import { useAccountStore } from "@/store/persisted/useAccountStore";
 
@@ -12,37 +13,40 @@ interface FollowNotificationProps {
 
 const FollowNotification = ({ notification }: FollowNotificationProps) => {
   const { currentAccount } = useAccountStore();
-  const followers = notification.followers;
-  const firstAccount = followers?.[0];
-  const length = followers.length - 1;
-  const moreThanOneAccount = length > 1;
+  const accounts = uniqueAccounts(
+    (notification.followers ?? []).map(({ account }) => account)
+  );
 
-  const text = moreThanOneAccount
-    ? `and ${length} ${plur("other", length)} followed`
-    : "followed";
-  const type = "you";
+  if (accounts.length === 0 || !currentAccount) {
+    return null;
+  }
+
+  // Several at once open as a list, each with a button of their own.
+  const [only] = accounts.length === 1 ? accounts : [];
 
   return (
-    <div className="space-y-2 p-5">
-      <div className="flex items-center space-x-3">
-        <UserPlusIcon className="size-6" />
-        <div className="flex items-center space-x-1">
-          {followers.slice(0, 10).map((follower) => (
-            <div key={follower.account.address}>
-              <NotificationAccountAvatar account={follower.account} />
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="ml-9">
-        <AggregatedNotificationTitle
-          firstAccount={firstAccount.account}
-          linkToType={getAccount(currentAccount).link}
-          text={text}
-          type={type}
+    <NotificationRow
+      accounts={accounts}
+      action={
+        only && !only.operations?.isFollowedByMe ? (
+          <Follow
+            account={only}
+            buttonClassName={FOLLOW_BUTTON_HEIGHT_CLASS}
+            onFollow={() => undefined}
+            small
+          />
+        ) : null
+      }
+      kind="follow"
+      timestamp={getNotificationTimestamp(notification)}
+      title={
+        <NotificationSentence
+          accounts={accounts}
+          many="notifications.followedMany"
+          one="notifications.followed"
         />
-      </div>
-    </div>
+      }
+    />
   );
 };
 

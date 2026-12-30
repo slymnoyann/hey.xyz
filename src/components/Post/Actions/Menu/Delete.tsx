@@ -1,7 +1,9 @@
 import { MenuItem } from "@headlessui/react";
 import { TrashIcon } from "@heroicons/react/24/outline";
 import cn from "@/helpers/cn";
+import { profileOverflowMenuItemClassName } from "@/helpers/profileActionStyles";
 import stopEventPropagation from "@/helpers/stopEventPropagation";
+import { useLocale } from "@/hooks/useLocale";
 import type { PostFragment } from "@/indexer/generated";
 import { useDeletePostAlertStore } from "@/store/non-persisted/alert/useDeletePostAlertStore";
 
@@ -10,6 +12,7 @@ interface DeleteProps {
 }
 
 const Delete = ({ post }: DeleteProps) => {
+  const { t } = useLocale();
   const { setShowPostDeleteAlert } = useDeletePostAlertStore();
 
   return (
@@ -18,7 +21,8 @@ const Delete = ({ post }: DeleteProps) => {
       className={({ focus }) =>
         cn(
           { "dropdown-active": focus },
-          "m-2 block cursor-pointer rounded-lg px-2 py-1.5 text-red-500 text-sm"
+          profileOverflowMenuItemClassName,
+          "text-danger-text"
         )
       }
       onClick={(event) => {
@@ -27,10 +31,8 @@ const Delete = ({ post }: DeleteProps) => {
         setShowPostDeleteAlert(true, post);
       }}
     >
-      <div className="flex items-center space-x-2">
-        <TrashIcon className="size-4" />
-        <div>Delete</div>
-      </div>
+      <TrashIcon className="size-icon-sm shrink-0" />
+      <div>{t("post.menu.delete")}</div>
     </MenuItem>
   );
 };

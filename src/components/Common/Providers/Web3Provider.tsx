@@ -1,37 +1,59 @@
-import { familyAccountsConnector } from "family";
-import type { ReactNode } from "react";
-import { http } from "viem";
-import { base } from "viem/chains";
-import { createConfig, WagmiProvider } from "wagmi";
+import { createConfig } from "wagmi";
 import { injected, walletConnect } from "wagmi/connectors";
 import {
-  BASE_RPC_URL,
-  CHAIN,
+  ACROSS_WAGMI_CHAINS,
+  buildAcrossWagmiTransports
+} from "@/data/acrossChains";
+import {
+  SITE_URL,
+  STATIC_IMAGES_URL,
   WALLETCONNECT_PROJECT_ID
 } from "@/data/constants";
-import getRpc from "@/helpers/getRpc";
+import {
+  resolveWalletRedirect,
+  setUpMobileWalletConnect
+} from "@/helpers/mobileWalletConnect";
+import { isMobileWalletDevice } from "@/helpers/walletConnectionDevice";
 
-const connectors = [
-  familyAccountsConnector(),
-  walletConnect({ projectId: WALLETCONNECT_PROJECT_ID }),
-  injected()
-];
-
-const config = createConfig({
-  chains: [CHAIN, base],
-  connectors,
-  transports: {
-    [CHAIN.id]: getRpc(),
-    [base.id]: http(BASE_RPC_URL, { batch: { batchSize: 30 } })
-  }
+/**
+ * The app's only wagmi config: WalletConnect + injected. Loaded on demand
+ * (`preloadWeb3Provider`) so the WalletConnect chunk stays off the cold path.
+ */
+export const wagmiConfig = createConfig({
+  chains: ACROSS_WAGMI_CHAINS,
+  connectors: [
+    walletConnect({
+      metadata: {
+        description:
+          "Hey.xyz is a decentralized and permissionless social media app built with Lens",
+        icons: [`${STATIC_IMAGES_URL}/og/cover.png`],
+        name: "Hey",
+        redirect:
+          typeof navigator === "undefined"
+            ? undefined
+            : resolveWalletRedirect(navigator.userAgent),
+        url: SITE_URL
+      },
+      projectId: WALLETCONNECT_PROJECT_ID,
+      telemetryEnabled: false
+    }),
+    injected()
+  ],
+  transports: buildAcrossWagmiTransports()
 });
 
-interface Web3ProviderProps {
-  children: ReactNode;
+if (isMobileWalletDevice()) {
+  const connector = wagmiConfig.connectors.find(
+    ({ id }) => id === "walletConnect"
+  );
+
+  void connector
+    ?.getProvider()
+    .then((provider) => {
+      setUpMobileWalletConnect(
+        provider as Parameters<typeof setUpMobileWalletConnect>[0],
+        { isConnecting: () => wagmiConfig.state.status === "connecting" }
+      );
+    })
+    .catch(() => {});
 }
-
-const Web3Provider = ({ children }: Web3ProviderProps) => {
-  return <WagmiProvider config={config}>{children}</WagmiProvider>;
-};
-
-export default Web3Provider;

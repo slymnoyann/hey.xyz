@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="ETH">
+  <circle cx="16" cy="16" r="16" fill="#627EEA" />
+  <g fill="#fff" transform="translate(6.965 1.28) scale(0.0706)">
+    <path d="M127.9611 0 125.1661 9.5v275.668l2.795 2.79 127.962-75.638z" opacity=".6" />
+    <path d="M127.962 0 0 212.32l127.962 75.639V154.158z" />
+    <path d="M127.962 312.185l-1.575 1.92v98.199l1.575 4.601L256 237.83z" opacity=".6" />
+    <path d="M127.962 416.905v-104.72L0 237.83z" />
+    <path d="M127.962 287.959l127.962-75.638-127.962-58.163z" opacity=".2" />
+    <path d="M0 212.32l127.962 75.639V154.158z" opacity=".6" />
+  </g>
+</svg>

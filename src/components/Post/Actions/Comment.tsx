@@ -1,53 +1,127 @@
 import { ChatBubbleLeftIcon } from "@heroicons/react/24/outline";
-import { AnimateNumber } from "motion-plus-react";
+import { ChatBubbleLeftIcon as ChatBubbleLeftIconSolid } from "@heroicons/react/24/solid";
+import type { MouseEvent } from "react";
 import { memo } from "react";
-import { useNavigate } from "react-router";
-import { Tooltip } from "@/components/Shared/UI";
-import humanize from "@/helpers/humanize";
+import PostActionControl from "@/components/Post/Actions/PostActionControl";
+import {
+  getPostActionChipGlyphFrameClassName,
+  getPostActionChipPillClassName,
+  getPostActionChromeToneClassName,
+  type PostActionChrome,
+  postActionActiveCountClassName,
+  resolvePostActionIconClassName
+} from "@/components/Post/Actions/postActionStyles";
+import Tooltip from "@/components/Shared/UI/Tooltip";
+import { buildPostAuthIntent } from "@/helpers/buildGuestAuthIntent";
+import { hapticPress } from "@/helpers/haptics";
+import { playIconMotion } from "@/helpers/iconMotion";
+import { trackCommentFromFeed } from "@/helpers/navScrollMetrics";
+import { openLoginModal } from "@/helpers/openLoginModal";
+import { formatPostActionDisplayCountFull } from "@/helpers/postActionCountCap";
+import { useLocale } from "@/hooks/useLocale";
+import { usePostShareStats } from "@/hooks/usePostShareStats";
 import type { PostFragment } from "@/indexer/generated";
+import { useNewPostModalStore } from "@/store/non-persisted/modal/useNewPostModalStore";
+import { usePostStore } from "@/store/non-persisted/post/usePostStore";
+import { useAccountStore } from "@/store/persisted/useAccountStore";
 
 interface CommentProps {
+  chrome?: PostActionChrome;
+  onCommentClick?: (post: PostFragment) => void;
   post: PostFragment;
   showCount: boolean;
 }
 
-const Comment = ({ post, showCount }: CommentProps) => {
-  const navigate = useNavigate();
-  const count = post.stats.comments;
-  const iconClassName = showCount
-    ? "w-[17px] sm:w-[20px]"
-    : "w-[15px] sm:w-[18px]";
+const Comment = ({
+  chrome = "default",
+  onCommentClick,
+  post,
+  showCount
+}: CommentProps) => {
+  const { t } = useLocale();
+  const { openCommentModal } = useNewPostModalStore();
+  const { setQuotedPost } = usePostStore();
+  const { currentAccount } = useAccountStore();
+  const { comments: count, commentsPending } = usePostShareStats(post);
+  const visibleCount = commentsPending ? 0 : count;
+  const hasVisibleCount = !showCount && visibleCount > 0;
+  const hasCommented =
+    post.operations?.hasCommented?.optimistic ||
+    post.operations?.hasCommented?.onChain;
+  const iconClassName = resolvePostActionIconClassName(chrome, showCount);
 
   return (
-    <div className="flex items-center space-x-1 text-gray-500 dark:text-gray-200">
-      <button
-        aria-label="Comment"
-        className="rounded-full p-1.5 outline-offset-2 hover:bg-gray-300/20"
-        onClick={() => {
-          umami.track("open_post");
-          navigate(`/posts/${post.slug}`);
-        }}
-        type="button"
-      >
+    <PostActionControl
+      chrome={chrome}
+      className={getPostActionChromeToneClassName(
+        chrome,
+        "comment",
+        hasCommented
+      )}
+      count={visibleCount}
+      countClassName={hasCommented ? postActionActiveCountClassName : undefined}
+      showInlineCount={!showCount}
+    >
+      {(countNode) => (
         <Tooltip
-          content={count > 0 ? `${humanize(count)} Comments` : "Comment"}
+          content={
+            commentsPending
+              ? t("post.actions.comment")
+              : count > 0
+                ? t("post.actions.commentsCount").replace(
+                    "{count}",
+                    formatPostActionDisplayCountFull(count)
+                  )
+                : t("post.actions.comment")
+          }
           placement="top"
           withDelay
         >
-          <ChatBubbleLeftIcon className={iconClassName} />
+          <button
+            aria-label={t("post.actions.comment")}
+            aria-pressed={hasCommented}
+            className={getPostActionChipPillClassName(chrome, hasVisibleCount)}
+            data-prefetch-composer={currentAccount ? "" : undefined}
+            onClick={(event: MouseEvent<HTMLButtonElement>) => {
+              event.stopPropagation();
+              playIconMotion(event.currentTarget.querySelector("svg"), "nod");
+              if (onCommentClick) {
+                hapticPress();
+                onCommentClick(post);
+                return;
+              }
+              umami.track("open_comment_composer");
+              if (!currentAccount) {
+                openLoginModal(buildPostAuthIntent(post, "comment"));
+                return;
+              }
+              hapticPress();
+              setQuotedPost(undefined);
+              trackCommentFromFeed("modal");
+              openCommentModal(post);
+            }}
+            type="button"
+          >
+            <span
+              className={getPostActionChipGlyphFrameClassName(
+                chrome,
+                "comment"
+              )}
+            >
+              {hasCommented ? (
+                <ChatBubbleLeftIconSolid
+                  aria-hidden
+                  className={iconClassName}
+                />
+              ) : (
+                <ChatBubbleLeftIcon aria-hidden className={iconClassName} />
+              )}
+            </span>
+            {countNode}
+          </button>
         </Tooltip>
-      </button>
-      {count > 0 && !showCount ? (
-        <AnimateNumber
-          className="w-3 text-[11px] sm:text-xs"
-          format={{ notation: "compact" }}
-          key={`comment-count-${post.id}`}
-          transition={{ type: "tween" }}
-        >
-          {count}
-        </AnimateNumber>
-      ) : null}
-    </div>
+      )}
+    </PostActionControl>
   );
 };
 

@@ -1,0 +1,140 @@
+<!doctype html>
+<!-- Kept by firebase-messaging-sw.js. Change OFFLINE_CACHE there after an edit. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#f2f2f7">
+    <title>Hey</title>
+    <style>
+      body {
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100dvh;
+        padding: 24px;
+        margin: 0;
+        font: 400 16px/1.4 system-ui, sans-serif;
+        color: #1a1a1f;
+        text-align: center;
+        background: #f2f2f7;
+      }
+      h1 { margin: 0 0 8px; font-size: 20px; }
+      p { margin: 0 0 24px; color: #5c5c68; }
+      button {
+        min-height: 44px;
+        padding: 0 24px;
+        font: inherit;
+        font-weight: 600;
+        color: #fff;
+        background: #1a1a1f;
+        border: 0;
+        border-radius: 999px;
+      }
+      .dark body { color: #f2f2f4; background: #0f0f12; }
+      .dark p { color: #b4b4be; }
+      .dark button { color: #131316; background: #f2f2f4; }
+    </style>
+  </head>
+  <body>
+    <h1 id="title"></h1>
+    <p id="text"></p>
+    <button id="retry" type="button"></button>
+    <script>
+      const TEXT = {
+        "de": [
+          "Du bist offline",
+          "Prüfe deine Verbindung und versuche es erneut.",
+          "Erneut versuchen"
+        ],
+        "en": [
+          "You're offline",
+          "Check your connection and try again.",
+          "Try again"
+        ],
+        "es": [
+          "Estás sin conexión",
+          "Comprueba tu conexión e inténtalo de nuevo.",
+          "Reintentar"
+        ],
+        "fr": [
+          "Vous êtes hors ligne",
+          "Vérifiez votre connexion et réessayez.",
+          "Réessayer"
+        ],
+        "id": [
+          "Anda sedang offline",
+          "Periksa koneksi Anda lalu coba lagi.",
+          "Coba lagi"
+        ],
+        "ja": [
+          "オフラインです",
+          "接続を確認して、もう一度お試しください。",
+          "再試行"
+        ],
+        "ms": [
+          "Anda di luar talian",
+          "Semak sambungan anda dan cuba lagi.",
+          "Cuba lagi"
+        ],
+        "ru": [
+          "Нет подключения",
+          "Проверьте соединение и попробуйте снова.",
+          "Повторить"
+        ],
+        "ta": [
+          "நீங்கள் ஆஃப்லைனில் உள்ளீர்கள்",
+          "இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.",
+          "மீண்டும் முயல்க"
+        ],
+        "tr": [
+          "İnternet bağlantın yok",
+          "Bağlantını kontrol edip tekrar dene.",
+          "Tekrar dene"
+        ],
+        "uk": [
+          "Немає з’єднання",
+          "Перевірте з’єднання та спробуйте ще раз.",
+          "Спробувати ще раз"
+        ],
+        "vi": [
+          "Bạn đang ngoại tuyến",
+          "Hãy kiểm tra kết nối rồi thử lại.",
+          "Thử lại"
+        ],
+        "zh": [
+          "你已离线",
+          "请检查网络连接后重试。",
+          "重试"
+        ]
+      };
+      let theme = "system";
+      let locale = null;
+      try {
+        theme = localStorage.getItem("theme") || "system";
+        locale = localStorage.getItem("locale");
+      } catch {}
+      if (!TEXT[locale]) {
+        const tags = (navigator.languages || []).map((tag) => tag.toLowerCase().split("-")[0]);
+        locale = tags.find((tag) => TEXT[tag]) || "en";
+      }
+      const root = document.documentElement;
+      root.lang = locale;
+      if (theme === "dark" || (theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)) {
+        root.className = "dark";
+        root.style.colorScheme = "dark";
+        document.querySelector('meta[name="theme-color"]').content = "#0f0f12";
+      }
+      const [title, text, retry] = TEXT[locale];
+      document.getElementById("title").textContent = title;
+      document.getElementById("text").textContent = text;
+      const button = document.getElementById("retry");
+      button.textContent = retry;
+      button.onclick = () => location.reload();
+      addEventListener("online", () => location.reload());
+    </script>
+  </body>
+</html>

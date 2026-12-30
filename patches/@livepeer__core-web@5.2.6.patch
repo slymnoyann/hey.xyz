@@ -1,0 +1,70 @@
+diff --git a/dist/browser/index.cjs b/dist/browser/index.cjs
+index 3b1b9b2d46f7828945c5f5fd69394727f59145f9..2ad01acdac8955e4a422102b62ba1e2f6563deb0 100644
+--- a/dist/browser/index.cjs
++++ b/dist/browser/index.cjs
+@@ -939,7 +939,10 @@ var addEventListeners = (element, store) => {
+       const videoUrl = parentElement?.currentSrc ?? sourceElement?.currentSrc;
+       if (videoUrl) {
+         try {
+-          const response = await fetch(videoUrl);
++          // HEAD, not GET: only the status is read. A GET downloaded the whole
++          // file (10 MB per try for an MP4) every time the element errored,
++          // and the player retries, so one broken video cost ~40 MB.
++          const response = await fetch(videoUrl, { method: "HEAD" });
+           if (response.status === 404) {
+             console.warn("Video not found");
+             return store.getState().__controlsFunctions?.onError?.(
+@@ -999,9 +1002,15 @@ var addEventListeners = (element, store) => {
+     element.addEventListener("ended", onEnded);
+     parentElementOrElement?.addEventListener("mouseout", onMouseUpdate);
+     parentElementOrElement?.addEventListener("mousemove", onMouseUpdate);
+-    parentElementOrElement?.addEventListener("touchstart", onTouchUpdate);
+-    parentElementOrElement?.addEventListener("touchend", onTouchUpdate);
+-    parentElementOrElement?.addEventListener("touchmove", onTouchUpdate);
++    parentElementOrElement?.addEventListener("touchstart", onTouchUpdate, {
++      passive: true
++    });
++    parentElementOrElement?.addEventListener("touchend", onTouchUpdate, {
++      passive: true
++    });
++    parentElementOrElement?.addEventListener("touchmove", onTouchUpdate, {
++      passive: true
++    });
+     if (typeof window !== "undefined") {
+       window?.addEventListener?.("resize", onResize);
+     }
+diff --git a/dist/browser/index.js b/dist/browser/index.js
+index 718c10460b034a4efcd254ef0df534d5e871af89..4aa274e13e0e2f256fd84e07732bff07c9edce39 100644
+--- a/dist/browser/index.js
++++ b/dist/browser/index.js
+@@ -906,7 +906,10 @@ var addEventListeners = (element, store) => {
+       const videoUrl = parentElement?.currentSrc ?? sourceElement?.currentSrc;
+       if (videoUrl) {
+         try {
+-          const response = await fetch(videoUrl);
++          // HEAD, not GET: only the status is read. A GET downloaded the whole
++          // file (10 MB per try for an MP4) every time the element errored,
++          // and the player retries, so one broken video cost ~40 MB.
++          const response = await fetch(videoUrl, { method: "HEAD" });
+           if (response.status === 404) {
+             console.warn("Video not found");
+             return store.getState().__controlsFunctions?.onError?.(
+@@ -966,9 +969,15 @@ var addEventListeners = (element, store) => {
+     element.addEventListener("ended", onEnded);
+     parentElementOrElement?.addEventListener("mouseout", onMouseUpdate);
+     parentElementOrElement?.addEventListener("mousemove", onMouseUpdate);
+-    parentElementOrElement?.addEventListener("touchstart", onTouchUpdate);
+-    parentElementOrElement?.addEventListener("touchend", onTouchUpdate);
+-    parentElementOrElement?.addEventListener("touchmove", onTouchUpdate);
++    parentElementOrElement?.addEventListener("touchstart", onTouchUpdate, {
++      passive: true
++    });
++    parentElementOrElement?.addEventListener("touchend", onTouchUpdate, {
++      passive: true
++    });
++    parentElementOrElement?.addEventListener("touchmove", onTouchUpdate, {
++      passive: true
++    });
+     if (typeof window !== "undefined") {
+       window?.addEventListener?.("resize", onResize);
+     }

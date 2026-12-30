@@ -1,13 +1,15 @@
-import type { FallbackTransport } from "viem";
-import { fallback, http } from "viem";
-import { RPCS } from "@/data/rpcs";
+import type { HttpTransport, HttpTransportConfig } from "viem";
+import { http } from "viem";
+import { PRIMARY_LENS_RPC_URL } from "@/data/rpcs";
 
-const BATCH_SIZE = 10;
+const BATCH_SIZE = 50;
+const BATCH_WAIT_MS = 16;
 
-const getRpc = (): FallbackTransport => {
-  return fallback(
-    RPCS.map((rpc) => http(rpc, { batch: { batchSize: BATCH_SIZE } }))
-  );
+const httpBatchOptions: HttpTransportConfig = {
+  batch: { batchSize: BATCH_SIZE, wait: BATCH_WAIT_MS }
 };
+
+const getRpc = (): HttpTransport =>
+  http(PRIMARY_LENS_RPC_URL, httpBatchOptions);
 
 export default getRpc;

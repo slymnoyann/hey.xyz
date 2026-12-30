@@ -1,0 +1,46 @@
+query PostsAuthorFeedKeys($request: PostsRequest!) {
+  posts(request: $request) {
+    items {
+      ... on Post {
+        id
+        slug
+        timestamp
+        author {
+          address
+        }
+        feed {
+          ...PostFeedInfo
+        }
+        commentOn {
+          id
+        }
+        quoteOf {
+          id
+          root {
+            id
+          }
+        }
+        root {
+          id
+          author {
+            address
+          }
+        }
+      }
+      ... on Repost {
+        id
+        slug
+        timestamp
+        repostOf {
+          id
+          feed {
+            ...PostFeedInfo
+          }
+        }
+      }
+    }
+    pageInfo {
+      ...PaginatedResultInfo
+    }
+  }
+}

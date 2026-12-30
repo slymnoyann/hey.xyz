@@ -1,7 +1,9 @@
 import { MenuItem } from "@headlessui/react";
-import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
+import { FlagIcon } from "@heroicons/react/24/outline";
 import cn from "@/helpers/cn";
+import { profileOverflowMenuItemClassName } from "@/helpers/profileActionStyles";
 import stopEventPropagation from "@/helpers/stopEventPropagation";
+import { useLocale } from "@/hooks/useLocale";
 import type { PostFragment } from "@/indexer/generated";
 import { useReportPostModalStore } from "@/store/non-persisted/modal/useReportPostModalStore";
 
@@ -10,6 +12,7 @@ interface ReportProps {
 }
 
 const Report = ({ post }: ReportProps) => {
+  const { t } = useLocale();
   const { setShowReportPostModal } = useReportPostModalStore();
 
   return (
@@ -18,7 +21,8 @@ const Report = ({ post }: ReportProps) => {
       className={({ focus }) =>
         cn(
           { "dropdown-active": focus },
-          "m-2 block cursor-pointer rounded-lg px-2 py-1.5 text-red-500 text-sm"
+          profileOverflowMenuItemClassName,
+          "text-danger-text"
         )
       }
       onClick={(event) => {
@@ -27,10 +31,8 @@ const Report = ({ post }: ReportProps) => {
         setShowReportPostModal(true, post.id);
       }}
     >
-      <div className="flex items-center space-x-2">
-        <ExclamationTriangleIcon className="size-4" />
-        <div>Report post</div>
-      </div>
+      <FlagIcon className="size-icon-sm shrink-0" />
+      <div>{t("post.menu.report")}</div>
     </MenuItem>
   );
 };

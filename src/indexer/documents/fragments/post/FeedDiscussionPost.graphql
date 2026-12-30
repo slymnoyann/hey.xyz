@@ -1,0 +1,30 @@
+fragment FeedDiscussionPost on Post {
+  ...FeedReferencedPost
+  quoteOf {
+    ...FeedReferencedPost
+    root {
+      ...FeedReferencedPost
+      actions {
+        ... on UnknownPostAction {
+          __typename
+          address
+        }
+      }
+    }
+  }
+  root {
+    ...FeedReferencedPost
+    quoteOf {
+      ...FeedReferencedPost
+    }
+    actions {
+      ... on UnknownPostAction {
+        __typename
+        address
+      }
+    }
+  }
+  commentOn {
+    ...FeedCommentThreadAncestorChain
+  }
+}

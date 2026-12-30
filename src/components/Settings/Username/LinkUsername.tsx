@@ -2,10 +2,20 @@ import { AtSymbolIcon } from "@heroicons/react/24/outline";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
 import LazySmallSingleAccount from "@/components/Shared/Account/LazySmallSingleAccount";
-import Loader from "@/components/Shared/Loader";
+import Skeleton from "@/components/Shared/Skeleton";
 import Slug from "@/components/Shared/Slug";
-import { Button, EmptyState, H6 } from "@/components/Shared/UI";
+import Alert from "@/components/Shared/UI/Alert";
+import Button from "@/components/Shared/UI/Button";
+import EmptyState from "@/components/Shared/UI/EmptyState";
+import { Text } from "@/components/Shared/UI/Typography";
+import { HEY_USERNAME_NAMESPACE } from "@/data/constants";
 import errorToast from "@/helpers/errorToast";
+import {
+  hapticSelection,
+  hapticSuccess,
+  hapticWarning
+} from "@/helpers/haptics";
+import { useLocale } from "@/hooks/useLocale";
 import useTransactionLifecycle from "@/hooks/useTransactionLifecycle";
 import {
   useAssignUsernameToAccountMutation,
@@ -15,17 +25,21 @@ import { useAccountStore } from "@/store/persisted/useAccountStore";
 import type { ApolloClientError } from "@/types/errors";
 
 const LinkUsername = () => {
+  const { t } = useLocale();
   const { currentAccount } = useAccountStore();
   const [linkingUsername, setLinkingUsername] = useState<null | string>(null);
+  const [pendingLink, setPendingLink] = useState<null | string>(null);
   const handleTransactionLifecycle = useTransactionLifecycle();
 
   const onCompleted = () => {
     setLinkingUsername(null);
-    toast.success("Linked");
+    hapticSuccess();
+    toast.success(t("settings.usernamePage.linkSuccess"));
   };
 
   const onError = useCallback((error: ApolloClientError) => {
     setLinkingUsername(null);
+    hapticWarning();
     errorToast(error);
   }, []);
 
@@ -33,7 +47,7 @@ const LinkUsername = () => {
     variables: {
       request: {
         filter: {
-          namespace: "0x1aA55B9042f08f45825dC4b651B64c9F98Af4615",
+          namespace: HEY_USERNAME_NAMESPACE,
           owner: currentAccount?.address
         }
       }
@@ -60,14 +74,6 @@ const LinkUsername = () => {
       return;
     }
 
-    const confirmation = confirm(
-      "Are you sure you want to link this username to your account?"
-    );
-
-    if (!confirmation) {
-      return;
-    }
-
     setLinkingUsername(localName);
     umami.track("link_username");
 
@@ -76,8 +82,40 @@ const LinkUsername = () => {
     });
   };
 
+  const handleRequestLink = (localName: string) => {
+    hapticSelection();
+    setPendingLink(localName);
+  };
+
+  const handleConfirmLink = () => {
+    const localName = pendingLink;
+    setPendingLink(null);
+
+    if (!localName) {
+      return;
+    }
+
+    void handleLink(localName);
+  };
+
   if (loading) {
-    return <Loader className="my-10" />;
+    return (
+      <div aria-busy="true" className="m-4 flex flex-col gap-y-4 sm:m-5">
+        <div className="space-y-1.5">
+          <Skeleton className="h-4 w-36 rounded" />
+          <Skeleton className="h-3.5 w-64 max-w-full rounded" />
+        </div>
+        {Array.from({ length: 2 }, (_, index) => (
+          <div
+            className="flex min-h-11 items-center justify-between gap-3"
+            key={`username-skeleton-${index}`}
+          >
+            <Skeleton className="h-4 w-32 rounded" />
+            <Skeleton className="h-9 w-20 rounded-full" />
+          </div>
+        ))}
+      </div>
+    );
   }
 
   const usernames = data?.usernames.items;
@@ -86,33 +124,33 @@ const LinkUsername = () => {
     return (
       <EmptyState
         hideCard
-        icon={<AtSymbolIcon className="size-8" />}
-        message="No usernames found to link!"
+        icon={<AtSymbolIcon className="size-icon-3xl" />}
+        message={t("settings.usernamePage.noUsernames")}
       />
     );
   }
 
   return (
-    <div className="m-5 flex flex-col gap-y-5">
+    <div className="m-4 flex flex-col gap-y-4 sm:m-5">
       <div className="flex flex-col gap-y-1.5">
-        <b>Link a username</b>
-        <H6 className="font-normal text-gray-500 dark:text-gray-200">
-          Link a username to your account to showcase it publicly, allowing
-          others to easily identify and connect with you based on your unique
-          online identity.
-        </H6>
+        <Text className="font-semibold">
+          {t("settings.usernamePage.linkHeading")}
+        </Text>
+        <p className="text-sm text-text-secondary">
+          {t("settings.usernamePage.linkDescription")}
+        </p>
       </div>
       {usernames?.map((username) => (
         <div
-          className="flex flex-wrap items-center justify-between gap-3"
+          className="flex min-h-11 flex-wrap items-center justify-between gap-3"
           key={username.value}
         >
-          <div className="flex items-center space-x-2">
+          <div className="flex min-w-0 items-center gap-2">
             <Slug className="font-bold" slug={username.value} />
             {username.linkedTo ? (
-              <div className="flex items-center space-x-2">
+              <div className="flex items-center gap-2 text-sm text-text-secondary">
                 <span>·</span>
-                <div>Linked to</div>
+                <div>{t("settings.usernamePage.linkedTo")}</div>
                 <LazySmallSingleAccount address={username.linkedTo} />
               </div>
             ) : null}
@@ -121,14 +159,22 @@ const LinkUsername = () => {
             <Button
               disabled={linkingUsername === username.localName}
               loading={linkingUsername === username.localName}
-              onClick={() => handleLink(username.localName)}
+              onClick={() => handleRequestLink(username.localName)}
               outline
             >
-              Link
+              {t("settings.usernamePage.link")}
             </Button>
           )}
         </div>
       ))}
+      <Alert
+        confirmText={t("settings.usernamePage.link")}
+        description={t("settings.usernamePage.linkConfirm")}
+        onClose={() => setPendingLink(null)}
+        onConfirm={handleConfirmLink}
+        show={pendingLink !== null}
+        title={t("settings.usernamePage.linkHeading")}
+      />
     </div>
   );
 };

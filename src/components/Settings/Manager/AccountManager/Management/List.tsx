@@ -1,36 +1,26 @@
 import { UsersIcon } from "@heroicons/react/24/outline";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
-import { WindowVirtualizer } from "virtua";
+import { useCallback, useEffect } from "react";
 import { useAccount } from "wagmi";
 import SingleAccount from "@/components/Shared/Account/SingleAccount";
-import Loader from "@/components/Shared/Loader";
-import { Button, EmptyState, ErrorMessage } from "@/components/Shared/UI";
-import errorToast from "@/helpers/errorToast";
-import useLoadMoreOnIntersect from "@/hooks/useLoadMoreOnIntersect";
+import ListLoadMoreFooter from "@/components/Shared/ListLoadMoreFooter";
+import SingleAccountShimmer from "@/components/Shared/Shimmer/SingleAccountShimmer";
+import EmptyState from "@/components/Shared/UI/EmptyState";
+import ErrorMessage from "@/components/Shared/UI/ErrorMessage";
+import { useLocale } from "@/hooks/useLocale";
 import {
   type AccountsAvailableRequest,
   type LastLoggedInAccountRequest,
   ManagedAccountsVisibility,
-  useAccountsAvailableQuery,
-  useHideManagedAccountMutation,
-  useUnhideManagedAccountMutation
+  useAccountsAvailableQuery
 } from "@/indexer/generated";
 
-interface ListProps {
-  managed?: boolean;
-}
-
-const List = ({ managed = false }: ListProps) => {
+const List = () => {
+  const { t } = useLocale();
   const { address } = useAccount();
-  const [updatingAccount, setUpdatingAccount] = useState<string | null>(null);
-  const refetchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const lastLoggedInAccountRequest: LastLoggedInAccountRequest = { address };
   const accountsAvailableRequest: AccountsAvailableRequest = {
-    hiddenFilter: managed
-      ? ManagedAccountsVisibility.NoneHidden
-      : ManagedAccountsVisibility.HiddenOnly,
+    hiddenFilter: ManagedAccountsVisibility.All,
     managedBy: address
   };
 
@@ -42,22 +32,9 @@ const List = ({ managed = false }: ListProps) => {
       }
     });
 
-  const [hideManagedAccount, { loading: hiding }] =
-    useHideManagedAccountMutation();
-  const [unhideManagedAccount, { loading: unhiding }] =
-    useUnhideManagedAccountMutation();
-
   useEffect(() => {
     refetch();
-  }, [managed, refetch]);
-
-  useEffect(() => {
-    return () => {
-      if (refetchTimeoutRef.current) {
-        clearTimeout(refetchTimeoutRef.current);
-      }
-    };
-  }, []);
+  }, [refetch]);
 
   const accountsAvailable = data?.accountsAvailable.items;
   const pageInfo = data?.accountsAvailable?.pageInfo;
@@ -83,21 +60,23 @@ const List = ({ managed = false }: ListProps) => {
     lastLoggedInAccountRequest
   ]);
 
-  const loadMoreRef = useLoadMoreOnIntersect(handleEndReached);
-
   if (loading) {
-    return <Loader className="my-10" />;
+    return (
+      <div aria-busy="true" className="divide-y divide-border-default">
+        {Array.from({ length: 3 }, (_, index) => (
+          <div className="py-2.5" key={`managed-account-skeleton-${index}`}>
+            <SingleAccountShimmer />
+          </div>
+        ))}
+      </div>
+    );
   }
 
   if (error) {
     return (
       <ErrorMessage
         error={error}
-        title={
-          managed
-            ? "Failed to load managed accounts"
-            : "Failed to load un-managed accounts"
-        }
+        title={t("settings.managerPage.failedLoadManaged")}
       />
     );
   }
@@ -106,46 +85,17 @@ const List = ({ managed = false }: ListProps) => {
     return (
       <EmptyState
         hideCard
-        icon={<UsersIcon className="size-8" />}
-        message={
-          managed
-            ? "You are not managing any accounts!"
-            : "You are not un-managing any accounts!"
-        }
+        icon={<UsersIcon className="size-icon-3xl" />}
+        message={t("settings.managerPage.emptyManaged")}
       />
     );
   }
 
-  const handleToggleManagement = async (account: string) => {
-    setUpdatingAccount(account);
-
-    try {
-      if (managed) {
-        await hideManagedAccount({ variables: { request: { account } } });
-        toast.success("Account is now un-managed");
-      } else {
-        await unhideManagedAccount({ variables: { request: { account } } });
-        toast.success("Account is now managed");
-      }
-      if (refetchTimeoutRef.current) {
-        clearTimeout(refetchTimeoutRef.current);
-      }
-      refetchTimeoutRef.current = setTimeout(() => {
-        refetchTimeoutRef.current = null;
-        refetch();
-      }, 500);
-    } catch (error) {
-      errorToast(error);
-    } finally {
-      setUpdatingAccount(null);
-    }
-  };
-
   return (
-    <WindowVirtualizer>
+    <>
       {accountsAvailable.map((accountAvailable) => (
         <div
-          className="flex items-center justify-between py-2"
+          className="flex min-h-11 items-center justify-between gap-3 py-2.5"
           key={accountAvailable.account.address}
         >
           <SingleAccount
@@ -153,26 +103,13 @@ const List = ({ managed = false }: ListProps) => {
             hideFollowButton
             hideUnfollowButton
           />
-          {address !== accountAvailable.account.owner && (
-            <Button
-              disabled={hiding || unhiding}
-              loading={
-                (hiding || unhiding) &&
-                updatingAccount === accountAvailable.account.address
-              }
-              onClick={() =>
-                handleToggleManagement(accountAvailable.account.address)
-              }
-              outline
-              size="sm"
-            >
-              {managed ? "Un-manage" : "Manage"}
-            </Button>
-          )}
         </div>
       ))}
-      {hasMore && <span ref={loadMoreRef} />}
-    </WindowVirtualizer>
+      <ListLoadMoreFooter
+        hasMore={Boolean(hasMore)}
+        onLoadMore={handleEndReached}
+      />
+    </>
   );
 };
 

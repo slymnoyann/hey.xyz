@@ -1,0 +1,8 @@
+fragment FounderGroup on Group {
+  address
+  owner
+  metadata {
+    name
+    icon(request: { preferTransform: { widthBased: { width: 100 } } })
+  }
+}

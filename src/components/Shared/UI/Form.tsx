@@ -1,15 +1,19 @@
-import { zodResolver } from "@hookform/resolvers/zod";
 import type { ComponentProps } from "react";
 import type {
   FieldValues,
+  SubmitErrorHandler,
   SubmitHandler,
   UseFormProps,
   UseFormReturn
 } from "react-hook-form";
-import { FormProvider, useForm, useFormContext } from "react-hook-form";
+import { FormProvider, useForm } from "react-hook-form";
 import type { TypeOf, ZodSchema, ZodType } from "zod";
 import cn from "@/helpers/cn";
-import { H6 } from "./Typography";
+import focusFirstFormError from "@/helpers/focusFirstFormError";
+import { zodResolver } from "@/helpers/zodResolver";
+import { FieldError } from "./FieldError";
+
+export { FieldError };
 
 interface UseZodFormProps<T extends ZodSchema<FieldValues>>
   extends UseFormProps<TypeOf<T>> {
@@ -26,28 +30,6 @@ export const useZodForm = <T extends ZodType<any>>({
   });
 };
 
-interface FieldErrorProps {
-  name?: string;
-}
-
-export const FieldError = ({ name }: FieldErrorProps) => {
-  const {
-    formState: { errors }
-  } = useFormContext();
-
-  if (!name) {
-    return null;
-  }
-
-  const error = errors[name];
-
-  if (!error) {
-    return null;
-  }
-
-  return <H6 className="mt-2 text-red-500">{error.message as string}</H6>;
-};
-
 interface FormProps<T extends FieldValues = Record<string, unknown>>
   extends Omit<ComponentProps<"form">, "onSubmit"> {
   className?: string;
@@ -61,9 +43,13 @@ export const Form = <T extends FieldValues>({
   form,
   onSubmit
 }: FormProps<T>) => {
+  const handleInvalid: SubmitErrorHandler<T> = (errors) => {
+    focusFirstFormError(errors);
+  };
+
   return (
     <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)}>
+      <form onSubmit={form.handleSubmit(onSubmit, handleInvalid)}>
         <fieldset
           className={cn("flex flex-col", className)}
           disabled={form.formState.isSubmitting}

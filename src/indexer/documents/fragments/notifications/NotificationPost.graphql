@@ -1,0 +1,26 @@
+fragment NotificationPost on Post {
+  id
+  slug
+  isDeleted
+  timestamp
+  app {
+    address
+  }
+  author {
+    ...AccountLite
+  }
+  metadata {
+    ...NotificationPostMetadata
+  }
+  mentions {
+    ...PostMention
+  }
+  commentOn {
+    __typename
+    id
+  }
+  quoteOf {
+    __typename
+    id
+  }
+}

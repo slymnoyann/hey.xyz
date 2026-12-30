@@ -1,75 +1,124 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { STATIC_ASSETS_URL } from "@/data/constants";
+import { mergeCustomEmojis } from "@/helpers/emojis/customEmojis";
+import {
+  EMOJI_COMPOSER_AUTOCOMPLETE_LIMIT,
+  EMOJI_QUERY_STALE_MS
+} from "@/helpers/emojis/emojiConstants";
+import { filterEmojisByQuery } from "@/helpers/emojis/emojiSearch";
+import { parseShortcodeEmojis } from "@/helpers/emojis/shortcodeEmojis";
+import { useLocale } from "@/hooks/useLocale";
+import { DEFAULT_LOCALE } from "@/i18n/config";
+import type { Locale } from "@/i18n/types";
 import type { Emoji } from "@/types/misc";
 
 const GET_EMOJIS_QUERY_KEY = "getEmojis";
-const DEFAULT_MAX_EMOJI_COUNT = 5;
+
+/** Picker data (categories, tags, search) vs. the small autocomplete payload. */
+export type EmojiSource = "full" | "shortcodes";
+
+const getEmojiDataUrl = (locale: Locale, source: EmojiSource) =>
+  source === "shortcodes"
+    ? `/emojis/shortcodes/${locale}.json`
+    : `/emojis/${locale}.json`;
+
+const readEmojiPayload = async (
+  response: Response,
+  source: EmojiSource
+): Promise<Emoji[]> => {
+  const payload: unknown = await response.json();
+
+  return source === "shortcodes"
+    ? parseShortcodeEmojis(payload)
+    : (payload as Emoji[]);
+};
+
+const fetchEmojiData = async (
+  locale: Locale,
+  source: EmojiSource
+): Promise<Emoji[]> => {
+  const response = await fetch(getEmojiDataUrl(locale, source));
+
+  if (response.ok) {
+    return readEmojiPayload(response, source);
+  }
+
+  if (locale === DEFAULT_LOCALE) {
+    throw new Error(`HTTP error! Status: ${response.status}`);
+  }
+
+  const fallbackResponse = await fetch(getEmojiDataUrl(DEFAULT_LOCALE, source));
+
+  if (!fallbackResponse.ok) {
+    throw new Error(`HTTP error! Status: ${fallbackResponse.status}`);
+  }
+
+  return readEmojiPayload(fallbackResponse, source);
+};
 
 interface UseEmojisOptions {
+  enabled?: boolean;
   limit?: number;
-  query?: string;
   minQueryLength?: number;
+  query?: string;
+  source?: EmojiSource;
 }
 
 interface UseEmojisResult {
+  allEmojis: Emoji[] | undefined;
   emojis: Emoji[];
   error: Error | null;
   isLoading: boolean;
-  allEmojis: Emoji[] | undefined;
 }
 
 const useEmojis = ({
-  limit = DEFAULT_MAX_EMOJI_COUNT,
+  enabled = true,
+  limit,
+  minQueryLength = 0,
   query = "",
-  minQueryLength = 0
+  source = "full"
 }: UseEmojisOptions = {}): UseEmojisResult => {
+  const { locale } = useLocale();
+  const trimmedQuery = query.trim();
+  const hasSearchQuery = trimmedQuery.length >= minQueryLength;
+
   const {
     data: allEmojis,
     error,
     isLoading
   } = useQuery<Emoji[]>({
-    queryFn: async () => {
-      const response = await fetch(`${STATIC_ASSETS_URL}/emoji.json`);
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-      return response.json();
-    },
-    queryKey: [GET_EMOJIS_QUERY_KEY]
+    enabled,
+    gcTime: EMOJI_QUERY_STALE_MS,
+    queryFn: () => fetchEmojiData(locale, source),
+    queryKey: [GET_EMOJIS_QUERY_KEY, locale, source],
+    staleTime: EMOJI_QUERY_STALE_MS
   });
 
+  const mergedEmojis = useMemo(
+    () => (allEmojis ? mergeCustomEmojis(allEmojis) : undefined),
+    [allEmojis]
+  );
+
   const emojis = useMemo(() => {
-    if (!allEmojis) {
+    if (!mergedEmojis) {
       return [];
     }
 
-    if (!query || query.length < minQueryLength) {
-      return allEmojis.slice(0, limit);
+    if (!hasSearchQuery) {
+      return limit === undefined ? mergedEmojis : mergedEmojis.slice(0, limit);
     }
 
-    return allEmojis
-      .filter((emoji) => {
-        const lowercaseQuery = query.toLowerCase();
-        return (
-          emoji.aliases.some((alias) =>
-            alias.toLowerCase().includes(lowercaseQuery)
-          ) ||
-          emoji.tags.some((tag) =>
-            tag.toLowerCase().includes(lowercaseQuery)
-          ) ||
-          emoji.description.toLowerCase().includes(lowercaseQuery)
-        );
-      })
-      .slice(0, limit);
-  }, [query, allEmojis, limit, minQueryLength]);
+    return filterEmojisByQuery(mergedEmojis, trimmedQuery, limit);
+  }, [hasSearchQuery, limit, mergedEmojis, trimmedQuery]);
 
   return {
-    allEmojis,
+    allEmojis: mergedEmojis,
     emojis,
     error: error as Error | null,
-    isLoading
+    isLoading: enabled && isLoading
   };
 };
+
+export { EMOJI_COMPOSER_AUTOCOMPLETE_LIMIT, GET_EMOJIS_QUERY_KEY };
 
 export default useEmojis;

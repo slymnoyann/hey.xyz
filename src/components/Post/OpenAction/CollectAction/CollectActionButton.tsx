@@ -4,10 +4,15 @@ import { toast } from "sonner";
 import type { Address } from "viem";
 import TopUpButton from "@/components/Shared/Account/TopUp/Button";
 import LoginButton from "@/components/Shared/LoginButton";
-import { Button, Spinner } from "@/components/Shared/UI";
+import Button from "@/components/Shared/UI/Button";
+import Spinner from "@/components/Shared/UI/Spinner";
 import { HEY_TREASURY } from "@/data/constants";
 import errorToast from "@/helpers/errorToast";
 import getCollectActionData from "@/helpers/getCollectActionData";
+import { holdPostAction } from "@/helpers/heldPostActions";
+import { adjustPostStatCount } from "@/helpers/sanitizePostStatCount";
+import { usePollWhileShortOfFunds } from "@/hooks/useBalancePollInterval";
+import { useLocale } from "@/hooks/useLocale";
 import useTransactionLifecycle from "@/hooks/useTransactionLifecycle";
 import {
   type PostFragment,
@@ -31,6 +36,7 @@ const CollectActionButton = ({
   postAction,
   post
 }: CollectActionButtonProps) => {
+  const { t } = useLocale();
   const collectAction = getCollectActionData(postAction);
   const { currentAccount } = useAccountStore();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -60,11 +66,16 @@ const CollectActionButton = ({
       fields: { hasSimpleCollected: () => true },
       id: cache.identify(post.operations)
     });
+    const nextCollects = adjustPostStatCount(post.stats?.collects, 1);
+    holdPostAction(post.id, "collects", true, nextCollects);
     cache.modify({
       fields: {
         stats: (existingData) => ({
           ...existingData,
-          collects: collects + 1
+          collects: Math.max(
+            nextCollects,
+            adjustPostStatCount(existingData?.collects, 1)
+          )
         })
       },
       id: cache.identify(post)
@@ -77,7 +88,7 @@ const CollectActionButton = ({
     setIsSubmitting(false);
     onCollectSuccess?.();
     updateCache();
-    toast.success("Collected successfully");
+    toast.success(t("post.collect.success"));
   };
 
   const onError = useCallback((error: ApolloClientError) => {
@@ -85,14 +96,14 @@ const CollectActionButton = ({
     errorToast(error);
   }, []);
 
-  const { data: balance, loading: balanceLoading } = useBalancesBulkQuery({
+  const balanceQuery = useBalancesBulkQuery({
     fetchPolicy: "no-cache",
-    pollInterval: 3000,
     skip: !assetAddress || !currentAccount?.address,
     variables: {
       request: { address: currentAccount?.address, tokens: [assetAddress] }
     }
   });
+  const { data: balance, loading: balanceLoading } = balanceQuery;
 
   const tokenBalance =
     balance?.balancesBulk[0].__typename === "Erc20Amount"
@@ -105,6 +116,7 @@ const CollectActionButton = ({
   } else {
     hasAmount = true;
   }
+  usePollWhileShortOfFunds(balanceQuery, Boolean(balance) && !hasAmount);
 
   const [executePostAction] = useExecutePostActionMutation({
     onCompleted: async ({ executePostAction }) => {
@@ -144,7 +156,8 @@ const CollectActionButton = ({
     return (
       <LoginButton
         className="mt-5 w-full justify-center"
-        title="Login to Collect"
+        surface="collect"
+        title={t("post.collect.loginToCollect")}
       />
     );
   }
@@ -187,7 +200,7 @@ const CollectActionButton = ({
       loading={isSubmitting}
       onClick={handleCreateCollect}
     >
-      Collect now
+      {t("post.collect.collectNow")}
     </Button>
   );
 };

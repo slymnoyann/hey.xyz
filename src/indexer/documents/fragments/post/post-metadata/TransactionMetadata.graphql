@@ -1,6 +1,9 @@
 fragment TransactionMetadata on TransactionMetadata {
   id
   content
+  txHash
+  chainId
+  type
   contentWarning
   tags
   attributes {

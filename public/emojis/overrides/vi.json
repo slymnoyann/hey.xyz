@@ -1,0 +1,50 @@
+{
+  "🥷": {
+    "description": "Ninja võ sĩ",
+    "tags": ["ninja", "võ sĩ", "ẩn danh"]
+  },
+  "🍝": {
+    "description": "Mì Ý",
+    "tags": ["mì", "pasta", "spaghetti", "ý"]
+  },
+  "🍣": {
+    "description": "Sushi",
+    "tags": ["cá", "nhật bản", "sushi"]
+  },
+  "🕋": {
+    "description": "Kaaba",
+    "tags": ["hồi giáo", "kaaba", "meca"]
+  },
+  "🚕": {
+    "description": "Taxi",
+    "tags": ["di chuyển", "taxi", "xe"]
+  },
+  "🎳": {
+    "description": "Bowling",
+    "tags": ["bowling", "bowling", "thể thao"]
+  },
+  "🪀": {
+    "description": "Yo-yo",
+    "tags": ["đồ chơi", "yo-yo"]
+  },
+  "🪅": {
+    "description": "Piñata",
+    "tags": ["lễ hội", "piñata", "đồ chơi"]
+  },
+  "👘": {
+    "description": "Kimono",
+    "tags": ["kimono", "nhật bản", "trang phục"]
+  },
+  "📻": {
+    "description": "Radio",
+    "tags": ["radio", "âm thanh", "máy"]
+  },
+  "📀": {
+    "description": "Đĩa DVD",
+    "tags": ["dvd", "đĩa", "phim"]
+  },
+  "🕉️": {
+    "description": "Om",
+    "tags": ["hindu", "om", "tôn giáo"]
+  }
+}

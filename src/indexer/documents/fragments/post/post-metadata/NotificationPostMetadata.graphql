@@ -1,0 +1,138 @@
+fragment NotificationPostMetadata on PostMetadata {
+  ... on VideoMetadata {
+    id
+    content
+    contentWarning
+    video {
+      item
+      cover(request: { preferTransform: { widthBased: { width: 100 } } })
+      license
+    }
+    attachments {
+      ...AnyMediaNotification
+    }
+  }
+  ... on ArticleMetadata {
+    id
+    title
+    content
+    contentWarning
+    attachments {
+      ...AnyMediaNotification
+    }
+  }
+  ... on AudioMetadata {
+    id
+    title
+    content
+    contentWarning
+    audio {
+      artist
+      item
+      cover(request: { preferTransform: { widthBased: { width: 100 } } })
+      license
+    }
+    attachments {
+      ...AnyMediaNotification
+    }
+  }
+  ... on ImageMetadata {
+    id
+    content
+    contentWarning
+    attachments {
+      ...AnyMediaNotification
+    }
+    image {
+      ...MediaImageNotification
+    }
+  }
+  ... on LinkMetadata {
+    id
+    content
+    contentWarning
+    sharingLink
+    attachments {
+      ...AnyMediaNotification
+    }
+  }
+  ... on LivestreamMetadata {
+    id
+    content
+    contentWarning
+    attachments {
+      ...AnyMediaNotification
+    }
+  }
+  ... on MintMetadata {
+    id
+    content
+    contentWarning
+    mintLink
+    attachments {
+      ...AnyMediaNotification
+    }
+  }
+  ... on TextOnlyMetadata {
+    id
+    content
+    contentWarning
+  }
+  ... on CheckingInMetadata {
+    id
+    content
+    contentWarning
+    attachments {
+      ...AnyMediaNotification
+    }
+  }
+  ... on SpaceMetadata {
+    id
+    content
+    contentWarning
+    attachments {
+      ...AnyMediaNotification
+    }
+  }
+  ... on StoryMetadata {
+    id
+    content
+    contentWarning
+  }
+  ... on ThreeDMetadata {
+    id
+    content
+    contentWarning
+    attachments {
+      ...AnyMediaNotification
+    }
+  }
+  ... on EmbedMetadata {
+    id
+    content
+    contentWarning
+    embed
+    attachments {
+      ...AnyMediaNotification
+    }
+  }
+  ... on TransactionMetadata {
+    id
+    content
+    contentWarning
+    txHash
+    chainId
+    type
+    attachments {
+      ...AnyMediaNotification
+    }
+  }
+  ... on EventMetadata {
+    id
+    content
+    contentWarning
+    attachments {
+      ...AnyMediaNotification
+    }
+  }
+}

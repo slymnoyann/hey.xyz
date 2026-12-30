@@ -1,0 +1,266 @@
+/*
+ * Motion and paint used by the stock pages only, loaded with them.
+ *
+ * Same easing and ladder as `motion.css`. The one longer move is a price line
+ * being travelled end to end: it is the content, not a wait before it. JS reads
+ * its length from here (`cssDurationMs`).
+ */
+:root {
+  --stock-travel-dur: 1500ms;
+}
+
+/* Registered, so a company's colour fades into the next one. */
+@property --stock-glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+/*
+ * Falls off like light rather than in a straight line, which drew a disc. It is
+ * painted inside the card, never past its edge: a card with anything to scroll
+ * to can be scrolled, clipped or not.
+ */
+.stock-glow {
+  --glow-at: calc(100% - 6rem) 3.75rem;
+  --glow-reach: 16rem;
+
+  background: radial-gradient(
+    circle var(--glow-reach) at var(--glow-at),
+    var(--stock-glow),
+    color-mix(in oklab, var(--stock-glow) 72%, transparent) 25%,
+    color-mix(in oklab, var(--stock-glow) 34%, transparent) 50%,
+    color-mix(in oklab, var(--stock-glow) 10%, transparent) 74%,
+    transparent
+  );
+  transition: --stock-glow var(--motion-duration-slow) var(--motion-ease);
+}
+
+@media (width >= 40rem) {
+  .stock-glow {
+    --glow-at: calc(100% - 10.25rem) 5rem;
+    --glow-reach: 20rem;
+  }
+}
+
+/* A loan stands on a breath of USDC's blue, and its signs are drawn in it. */
+.stock-loan-tint {
+  background-color: color-mix(in oklab, var(--stock-glow) 10%, transparent);
+}
+
+.stock-loan-main {
+  color: white;
+  background-color: var(--stock-glow);
+  border-color: var(--stock-glow);
+}
+
+.stock-loan-main:is(:hover, :focus-visible, :active) {
+  color: white;
+  background-color: color-mix(in oklab, var(--stock-glow) 86%, black);
+  border-color: transparent;
+}
+
+.stock-loan-sign {
+  color: color-mix(in oklab, var(--stock-glow) 82%, var(--color-text-primary));
+  background-color: color-mix(in oklab, var(--stock-glow) 14%, transparent);
+}
+
+/* Opaque, so a red glow behind a red figure takes nothing from its contrast. */
+.stock-tone {
+  background-color: color-mix(
+    in oklab,
+    var(--color-success-500) 12%,
+    var(--color-surface-raised)
+  );
+}
+
+.stock-tone[data-tone="down"] {
+  background-color: color-mix(
+    in oklab,
+    var(--color-danger-500) 12%,
+    var(--color-surface-raised)
+  );
+}
+
+@keyframes stock-dot-pulse {
+  from {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  70%,
+  to {
+    opacity: 0;
+    transform: scale(3.4);
+  }
+}
+
+.stock-dot-pulse {
+  animation: stock-dot-pulse 2.4s var(--motion-ease) infinite;
+}
+
+/* The first rows of a list arrive one after another; the rest are off screen. */
+@keyframes stock-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.stock-row-in {
+  animation: stock-row-in var(--motion-duration-slow) var(--motion-ease)
+    backwards;
+  animation-delay: calc(min(var(--stock-row, 0), 14) * 22ms);
+}
+
+/* A logo pops when it is picked. */
+@keyframes stock-pick {
+  40% {
+    transform: scale(1.14);
+  }
+}
+
+.stock-pick {
+  animation: stock-pick var(--motion-duration-slow) var(--motion-ease-spring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stock-glow {
+    transition: none;
+  }
+
+  .stock-dot-pulse,
+  .stock-row-in,
+  .stock-pick {
+    animation: none;
+  }
+
+  .stock-dot-pulse {
+    opacity: 0;
+  }
+}
+
+/*
+ * One highlight for a row of filters, tied to the pressed one and sliding to the
+ * next. A browser without anchor positioning keeps the pressed chip's own fill.
+ */
+.stock-chips :is([aria-pressed="true"], [aria-selected="true"]) {
+  background-color: var(--color-text-primary);
+}
+
+@supports (position-anchor: --stock-chip) {
+  .stock-chips {
+    anchor-scope: --stock-chip;
+  }
+
+  .stock-chips :is([aria-pressed="true"], [aria-selected="true"]) {
+    anchor-name: --stock-chip;
+    background-color: transparent;
+  }
+
+  .stock-chips::before {
+    position: absolute;
+    inset-block: anchor(self-start) anchor(self-end);
+    inset-inline: anchor(self-start) anchor(self-end);
+    background-color: var(--color-text-primary);
+    border-radius: 9999px;
+    content: "";
+    position-anchor: --stock-chip;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: inset var(--motion-duration-slow) var(--motion-ease);
+    }
+
+    @media (forced-colors: active) {
+      background-color: Highlight;
+    }
+  }
+}
+
+/* Results answer the typing at once; only a new list makes an entrance. */
+.stock-list[data-searching] .stock-row-in {
+  animation: none;
+}
+
+/* The page's chart draws itself once; afterwards it only bends. */
+@keyframes stock-line-in {
+  from {
+    clip-path: inset(-12px 100% -12px 0);
+  }
+  to {
+    clip-path: inset(-12px 0 -12px 0);
+  }
+}
+
+.stock-line-in {
+  animation: stock-line-in calc(var(--motion-duration-slow) * 2.4)
+    var(--motion-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stock-line-in {
+    animation: none;
+  }
+}
+
+/* The marker slides to where today's price sits between the low and the high. */
+@keyframes stock-mark-in {
+  from {
+    translate: 0;
+  }
+}
+
+.stock-mark-in {
+  translate: calc(var(--stock-mark, 0) * 100cqw);
+  animation: stock-mark-in calc(var(--motion-duration-slow) * 2)
+    var(--motion-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stock-mark-in {
+    animation: none;
+  }
+}
+
+/* The portfolio ring is swept in wedge by wedge, each label landing with its own. */
+@keyframes stock-arc-in {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.stock-arc {
+  stroke-dasharray: 1;
+  animation: stock-arc-in calc(var(--motion-duration-slow) * 1.6)
+    var(--motion-ease) backwards;
+  animation-delay: calc(var(--stock-arc, 0) * 70ms);
+}
+
+@keyframes stock-chip-in {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+
+.stock-chip-in {
+  animation: stock-chip-in var(--motion-duration-slow) var(--motion-ease-spring)
+    backwards;
+  animation-delay: calc(var(--stock-arc, 0) * 70ms + 220ms);
+}
+
+/* What the reader owns, out of focus for whoever looks over their shoulder. */
+.stock-amount {
+  transition: filter var(--motion-duration-base) var(--motion-ease);
+}
+
+[data-amounts-hidden] .stock-amount {
+  user-select: none;
+  filter: blur(0.36em);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stock-arc,
+  .stock-chip-in {
+    animation: none;
+  }
+}

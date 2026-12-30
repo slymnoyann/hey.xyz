@@ -1,9 +1,11 @@
 import { CurrencyDollarIcon } from "@heroicons/react/24/outline";
 import { motion } from "motion/react";
 import ToggleWithHelper from "@/components/Shared/ToggleWithHelper";
-import { Input, Select } from "@/components/Shared/UI";
+import Input from "@/components/Shared/UI/Input";
+import Select from "@/components/Shared/UI/Select";
 import { DEFAULT_COLLECT_TOKEN, STATIC_IMAGES_URL } from "@/data/constants";
 import { tokens } from "@/data/tokens";
+import { useLocale } from "@/hooks/useLocale";
 import { useCollectActionStore } from "@/store/non-persisted/post/useCollectActionStore";
 import { useAccountStore } from "@/store/persisted/useAccountStore";
 import type { CollectActionType } from "@/types/hey";
@@ -14,6 +16,7 @@ interface AmountConfigProps {
 }
 
 const AmountConfig = ({ setCollectType }: AmountConfigProps) => {
+  const { t } = useLocale();
   const { currentAccount } = useAccountStore();
   const { collectAction } = useCollectActionStore((state) => state);
 
@@ -22,9 +25,9 @@ const AmountConfig = ({ setCollectType }: AmountConfigProps) => {
   return (
     <div>
       <ToggleWithHelper
-        description="Get paid whenever someone collects your post"
-        heading="Charge for collecting"
-        icon={<CurrencyDollarIcon className="size-5" />}
+        description={t("home.composer.collect.chargeDescription")}
+        heading={t("home.composer.collect.chargeHeading")}
+        icon={<CurrencyDollarIcon className="size-icon-lg" />}
         on={enabled}
         setOn={() => {
           setCollectType({
@@ -53,7 +56,7 @@ const AmountConfig = ({ setCollectType }: AmountConfigProps) => {
         >
           <div className="flex space-x-2 text-sm">
             <Input
-              label="Price"
+              label={t("home.composer.collect.price")}
               max="100000"
               min="0"
               onChange={(event) => {
@@ -70,10 +73,12 @@ const AmountConfig = ({ setCollectType }: AmountConfigProps) => {
               }}
               placeholder="0.5"
               type="number"
-              value={Number.parseFloat(collectAction.payToCollect?.erc20.value)}
+              value={collectAction.payToCollect?.erc20.value ?? ""}
             />
             <div className="w-5/6">
-              <div className="label">Select currency</div>
+              <div className="label">
+                {t("home.composer.collect.selectCurrency")}
+              </div>
               <Select
                 iconClassName="size-4 rounded-full"
                 onChange={(value) => {

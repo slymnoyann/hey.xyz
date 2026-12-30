@@ -1,12 +1,13 @@
 import { UsersIcon } from "@heroicons/react/24/outline";
 import { motion } from "motion/react";
 import { useCallback } from "react";
-import { Virtualizer } from "virtua";
 import SingleAccount from "@/components/Shared/Account/SingleAccount";
+import ListLoadMoreFooter from "@/components/Shared/ListLoadMoreFooter";
 import AccountListShimmer from "@/components/Shared/Shimmer/AccountListShimmer";
-import { EmptyState, ErrorMessage } from "@/components/Shared/UI";
+import EmptyState from "@/components/Shared/UI/EmptyState";
+import ErrorMessage from "@/components/Shared/UI/ErrorMessage";
 import cn from "@/helpers/cn";
-import useLoadMoreOnIntersect from "@/hooks/useLoadMoreOnIntersect";
+import { useLocale } from "@/hooks/useLocale";
 import {
   type GroupFragment,
   type GroupMembersRequest,
@@ -21,6 +22,7 @@ interface MembersProps {
 }
 
 const Members = ({ group }: MembersProps) => {
+  const { t } = useLocale();
   const { currentAccount } = useAccountStore();
 
   const request: GroupMembersRequest = {
@@ -45,8 +47,6 @@ const Members = ({ group }: MembersProps) => {
     }
   }, [fetchMore, hasMore, pageInfo?.next, request]);
 
-  const loadMoreRef = useLoadMoreOnIntersect(handleEndReached);
-
   if (loading) {
     return <AccountListShimmer />;
   }
@@ -55,8 +55,8 @@ const Members = ({ group }: MembersProps) => {
     return (
       <EmptyState
         hideCard
-        icon={<UsersIcon className="size-8" />}
-        message="Group doesn't have any members."
+        icon={<UsersIcon className="size-icon-3xl" />}
+        message={t("group.members.empty")}
       />
     );
   }
@@ -66,40 +66,42 @@ const Members = ({ group }: MembersProps) => {
       <ErrorMessage
         className="m-5"
         error={error}
-        title="Failed to load members"
+        title={t("group.members.failedToLoad")}
       />
     );
   }
 
   return (
     <div className="max-h-[80vh] overflow-y-auto">
-      <Virtualizer>
-        {groupMembers.map((member, index) => (
-          <motion.div
-            animate="visible"
-            className={cn(
-              "divider p-5",
-              index === groupMembers.length - 1 && "border-b-0"
-            )}
-            initial="hidden"
-            key={member.account.address}
-            variants={accountsList}
-          >
-            <SingleAccount
-              account={member.account}
-              hideFollowButton={
-                currentAccount?.address === member.account.address
-              }
-              hideUnfollowButton={
-                currentAccount?.address === member.account.address
-              }
-              showBio
-              showUserPreview={false}
-            />
-          </motion.div>
-        ))}
-        {hasMore && <span ref={loadMoreRef} />}
-      </Virtualizer>
+      {groupMembers.map((member, index) => (
+        <motion.div
+          animate="visible"
+          className={cn(
+            "divider p-5",
+            index === groupMembers.length - 1 && "border-b-0"
+          )}
+          initial="hidden"
+          key={member.account.address}
+          variants={accountsList}
+        >
+          <SingleAccount
+            account={member.account}
+            hideFollowButton={
+              currentAccount?.address === member.account.address
+            }
+            hideUnfollowButton={
+              currentAccount?.address === member.account.address
+            }
+            showBio
+            showUserPreview={false}
+          />
+        </motion.div>
+      ))}
+      <ListLoadMoreFooter
+        compact
+        hasMore={Boolean(hasMore)}
+        onLoadMore={handleEndReached}
+      />
     </div>
   );
 };

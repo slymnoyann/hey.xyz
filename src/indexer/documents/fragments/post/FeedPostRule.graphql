@@ -1,0 +1,6 @@
+# Feed-list rules omit `config` (largest payload). Config salt resolves from `id`.
+fragment FeedPostRule on PostRule {
+  id
+  type
+  address
+}

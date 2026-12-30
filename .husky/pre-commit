@@ -1,2 +1,4 @@
-pnpm run biome:check
-pnpm typecheck
+#!/usr/bin/env sh
+pnpm run biome:check || exit 1
+pnpm check:design || exit 1
+pnpm typecheck || exit 1

@@ -1,6 +1,7 @@
 import { immutable } from "@lens-chain/storage-client";
-import { CHAIN } from "@/data/constants";
+import { CHAIN } from "@/data/chain";
 import { storageClient } from "./storageClient";
+import { getUploadTimeoutMs, withUploadTimeout } from "./uploadTimeout";
 
 interface UploadResult {
   mimeType: string;
@@ -16,9 +17,12 @@ const uploadToIPFS = async (
 
   const attachments = await Promise.all(
     files.map(async (file: File) => {
-      const storageNodeResponse = await storageClient.uploadFile(file, {
-        acl: immutable(CHAIN.id)
-      });
+      const storageNodeResponse = await withUploadTimeout(
+        storageClient.uploadFile(file, {
+          acl: immutable(CHAIN.id)
+        }),
+        getUploadTimeoutMs(file)
+      );
 
       return {
         mimeType: file.type || FALLBACK_TYPE,

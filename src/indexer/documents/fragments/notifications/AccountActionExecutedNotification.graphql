@@ -4,7 +4,7 @@ fragment AccountActionExecutedNotification on AccountActionExecutedNotification 
     ... on TippingAccountActionExecuted {
       executedAt
       executedBy {
-        ...Account
+        ...AccountLite
       }
       tipAmount {
         ...PayableAmount
@@ -13,7 +13,7 @@ fragment AccountActionExecutedNotification on AccountActionExecutedNotification 
     ... on UnknownAccountActionExecuted {
       executedAt
       executedBy {
-        ...Account
+        ...AccountLite
       }
     }
   }

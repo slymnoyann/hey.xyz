@@ -1,35 +1,43 @@
 import { Link } from "react-router";
+import { useLocale } from "@/hooks/useLocale";
+import type { TranslationKey } from "@/i18n/createTranslator";
 
 const currentYear = new Date().getFullYear();
 
-const links = [
-  { href: "/terms", label: "Terms" },
-  { href: "/privacy", label: "Privacy" },
-  { href: "/guidelines", label: "Guidelines" },
-  { href: "https://hey.xyz/discord", label: "Discord" },
-  { href: "/u/hey", label: "Hey" },
-  { href: "https://github.com/bigint/hey", label: "GitHub" },
-  { href: "/support", label: "Support" },
-  { href: "https://hey.xyz/status", label: "Status" }
+const links: { href: string; labelKey: TranslationKey }[] = [
+  { href: "/terms", labelKey: "footer.terms" },
+  { href: "/privacy", labelKey: "footer.privacy" },
+  { href: "/how-it-works", labelKey: "footer.howItWorks" },
+  { href: "/developer", labelKey: "footer.developer" },
+  { href: "/social-payment", labelKey: "footer.socialPayment" },
+  { href: "/referral", labelKey: "footer.referral" },
+  { href: "/guidelines", labelKey: "footer.guidelines" },
+  { href: "/embed", labelKey: "footer.embed" },
+  { href: "/u/hey", labelKey: "footer.hey" },
+  { href: "/support", labelKey: "footer.support" }
 ];
 
 const Footer = () => {
+  const { t } = useLocale();
+
   return (
-    <footer className="flex flex-wrap gap-x-[12px] gap-y-2 px-3 text-sm lg:px-0">
-      <span className="font-bold text-gray-500 dark:text-gray-200">
+    <footer className="px-4 pb-6 text-text-tertiary text-xs">
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+        {links.map(({ href, labelKey }) => (
+          <Link
+            className="outline-none transition-colors duration-150 ease-standard hover:text-text-secondary hover:underline focus-visible:underline"
+            key={href}
+            rel="noreferrer noopener"
+            target={href.startsWith("http") ? "_blank" : undefined}
+            to={href}
+          >
+            {t(labelKey)}
+          </Link>
+        ))}
+      </div>
+      <p className="mt-2 font-medium text-text-tertiary/80">
         &copy; {currentYear} Hey.xyz
-      </span>
-      {links.map(({ href, label }) => (
-        <Link
-          className="outline-offset-4"
-          key={href}
-          rel="noreferrer noopener"
-          target={href.startsWith("http") ? "_blank" : undefined}
-          to={href}
-        >
-          {label}
-        </Link>
-      ))}
+      </p>
     </footer>
   );
 };

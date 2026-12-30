@@ -13,7 +13,12 @@ interface State {
 const { useStore: useMuteAlertStore } = createTrackedStore<State>((set) => ({
   mutingOrUnmutingAccount: undefined,
   setShowMuteOrUnmuteAlert: (showMuteOrUnmuteAlert, mutingOrUnmutingAccount) =>
-    set(() => ({ mutingOrUnmutingAccount, showMuteOrUnmuteAlert })),
+    // Closing keeps the account: the alert still names it on its way out.
+    set(
+      showMuteOrUnmuteAlert
+        ? { mutingOrUnmutingAccount, showMuteOrUnmuteAlert }
+        : { showMuteOrUnmuteAlert }
+    ),
   showMuteOrUnmuteAlert: false
 }));
 

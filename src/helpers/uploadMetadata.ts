@@ -1,5 +1,5 @@
 import { immutable } from "@lens-chain/storage-client";
-import { CHAIN } from "@/data/constants";
+import { CHAIN } from "@/data/chain";
 import { ERRORS } from "@/data/errors";
 import { storageClient } from "./storageClient";
 

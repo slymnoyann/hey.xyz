@@ -1,6 +1,8 @@
 fragment GroupMetadata on GroupMetadata {
   name
   description
-  icon
-  coverPicture
+  icon(request: { preferTransform: { widthBased: { width: 350 } } })
+  coverPicture(
+    request: { preferTransform: { fixedSize: { width: 1350, height: 400 } } }
+  )
 }

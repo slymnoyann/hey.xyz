@@ -1,0 +1,18 @@
+fragment FeedTimelineItem on TimelineItem {
+  id
+  primary {
+    ...FeedPost
+    commentOn {
+      ...FeedCommentThreadReferencedPost
+    }
+  }
+  comments {
+    ...FeedPost
+    commentOn {
+      ...FeedPost
+    }
+  }
+  reposts {
+    ...FeedRepost
+  }
+}

@@ -1,7 +1,8 @@
-import { StarIcon } from "@heroicons/react/24/outline";
+import { TicketIcon } from "@heroicons/react/24/outline";
 import { motion } from "motion/react";
 import ToggleWithHelper from "@/components/Shared/ToggleWithHelper";
-import { Input } from "@/components/Shared/UI";
+import Input from "@/components/Shared/UI/Input";
+import { useLocale } from "@/hooks/useLocale";
 import { useCollectActionStore } from "@/store/non-persisted/post/useCollectActionStore";
 import type { CollectActionType } from "@/types/hey";
 import { EXPANSION_EASE } from "@/variants";
@@ -11,14 +12,15 @@ interface CollectLimitConfigProps {
 }
 
 const CollectLimitConfig = ({ setCollectType }: CollectLimitConfigProps) => {
+  const { t } = useLocale();
   const { collectAction } = useCollectActionStore((state) => state);
 
   return (
     <div className="mt-5">
       <ToggleWithHelper
-        description="Make collects limited edition"
-        heading="Exclusive content"
-        icon={<StarIcon className="size-5" />}
+        description={t("home.composer.collect.exclusiveContentDescription")}
+        heading={t("home.composer.collect.exclusiveContentHeading")}
+        icon={<TicketIcon className="size-icon-lg" />}
         on={Boolean(collectAction.collectLimit)}
         setOn={() =>
           setCollectType({
@@ -38,7 +40,7 @@ const CollectLimitConfig = ({ setCollectType }: CollectLimitConfigProps) => {
           }}
         >
           <Input
-            label="Collect limit"
+            label={t("home.composer.collect.collectLimit")}
             max="100000"
             min="1"
             onChange={(event) => {

@@ -1,77 +1,42 @@
-import { useVisibilityChange } from "@uidotdev/usehooks";
-import { useCallback, useEffect, useMemo } from "react";
-import { getNotificationTimestamp } from "@/helpers/getNotificationTimestamp";
+import { useEffect } from "react";
 import {
   clearNotificationAppBadge,
   setNotificationAppBadge
 } from "@/helpers/notificationBadging";
-import { useIntervalWhen } from "@/hooks/useIntervalWhen";
-import {
-  NotificationOrderBy,
-  useNotificationIndicatorQuery
-} from "@/indexer/generated";
-import { useAccountStore } from "@/store/persisted/useAccountStore";
-import { useNotificationStore } from "@/store/persisted/useNotificationStore";
-import { usePreferencesStore } from "@/store/persisted/usePreferencesStore";
-import type { AnyNotificationFragment } from "@/types/notifications";
+import { computeNotificationBadgeDisplay } from "@/helpers/notifications/computeNotificationBadgeDisplay";
+import useNotificationInboxData from "@/hooks/useNotificationInboxData";
 
-const useHasNewNotifications = () => {
-  const { currentAccount } = useAccountStore();
-  const { getLastSeenNotificationTimestamp } = useNotificationStore();
-  const { includeLowScore } = usePreferencesStore();
-  const documentVisible = useVisibilityChange();
+interface NotificationBadgeState {
+  hasNewNotifications: boolean;
+  newNotificationCount: number;
+  showDotOnly: boolean;
+}
 
-  const lastSeenNotificationTimestamp = currentAccount
-    ? getLastSeenNotificationTimestamp(currentAccount.address)
-    : null;
-
-  const { data, refetch } = useNotificationIndicatorQuery({
-    fetchPolicy: "no-cache",
-    skip: !currentAccount,
-    variables: {
-      request: {
-        filter: { includeLowScore },
-        orderBy: NotificationOrderBy.Default
-      }
-    }
-  });
-
-  const refetchNotifications = useCallback(() => refetch(), [refetch]);
-
-  useIntervalWhen(refetchNotifications, {
-    ms: 60 * 1000,
-    startImmediately: true,
-    when: Boolean(currentAccount && documentVisible)
-  });
-
-  const newNotificationCount = useMemo(() => {
-    if (!currentAccount || !lastSeenNotificationTimestamp) {
-      return 0;
-    }
-
-    return (
-      data?.notifications?.items?.filter((notification) => {
-        const timestamp = getNotificationTimestamp(
-          notification as AnyNotificationFragment
-        );
-
-        return timestamp
-          ? new Date(timestamp) > new Date(lastSeenNotificationTimestamp)
-          : false;
-      }).length ?? 0
-    );
-  }, [currentAccount, data, lastSeenNotificationTimestamp]);
+const useHasNewNotifications = ({
+  enabled = true
+}: {
+  /** False for a nav item that draws no badge: no subscription, no app badge. */
+  enabled?: boolean;
+} = {}): NotificationBadgeState => {
+  const { newCount } = useNotificationInboxData({ enabled });
+  const badgeDisplay = computeNotificationBadgeDisplay(newCount);
 
   useEffect(() => {
-    if (!currentAccount || !newNotificationCount) {
+    // A disabled instance reads empty counts; letting it clear the app badge
+    // would fight the instance that actually tracks the inbox.
+    if (!enabled) {
+      return;
+    }
+
+    if (!badgeDisplay.hasNewNotifications) {
       clearNotificationAppBadge();
       return;
     }
 
-    setNotificationAppBadge(newNotificationCount);
-  }, [currentAccount, newNotificationCount]);
+    setNotificationAppBadge(badgeDisplay.newNotificationCount);
+  }, [badgeDisplay, enabled]);
 
-  return newNotificationCount > 0;
+  return badgeDisplay;
 };
 
 export default useHasNewNotifications;

@@ -1,17 +1,660 @@
 @import "tailwindcss";
-@plugin "@tailwindcss/aspect-ratio";
+@import "./transitions-dev.css";
+@import "./motion.css";
 @plugin "@tailwindcss/forms";
 @custom-variant dark (&:where(.dark, .dark *));
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+}
+@custom-variant group-hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:is(:where(.group):hover *) {
+      @slot;
+    }
+  }
+}
+@custom-variant nav-expanded {
+  @media (min-width: 960px) and (max-width: 1107px), (min-width: 1280px) {
+    @slot;
+  }
+}
+@custom-variant nav-compact {
+  @media (min-width: 960px) and (max-width: 1107px),
+    (min-width: 1280px) and (max-width: 1439px) {
+    @slot;
+  }
+}
+@custom-variant nav-collapsed {
+  @media (max-width: 959px), (min-width: 1108px) and (max-width: 1279px) {
+    @slot;
+  }
+}
+
+html {
+  accent-color: var(--color-brand-600);
+  color-scheme: light;
+  interpolate-size: allow-keywords;
+  scroll-padding-top: 4rem;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+input,
+textarea,
+[contenteditable="true"] {
+  caret-color: var(--color-brand-500);
+}
+
+:is(html.dark, .dark) {
+  color-scheme: dark;
+}
+
+::selection {
+  background-color: rgb(251 58 93 / 0.18);
+}
+
+html.dark ::selection {
+  background-color: rgb(251 58 93 / 0.32);
+}
+
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+label,
+summary {
+  cursor: pointer;
+}
+
+button svg *,
+a svg *,
+[role="button"] svg * {
+  vector-effect: non-scaling-stroke;
+}
+
+button svg,
+a svg,
+[role="button"] svg {
+  stroke-width: 1.5;
+}
+
+button :is(.size-3, .size-3\.5) svg,
+a :is(.size-3, .size-3\.5) svg,
+[role="button"] :is(.size-3, .size-3\.5) svg,
+button svg:is(.size-3, .size-3\.5),
+a svg:is(.size-3, .size-3\.5),
+[role="button"] svg:is(.size-3, .size-3\.5) {
+  stroke-width: 1.25;
+}
+
+/*
+ * Clears the browser's own outline. Links and buttons get the brand one from
+ * the unlayered keyboard-focus rule further down. Text fields are not in it: a
+ * mouse click in an input, textarea or contenteditable is still
+ * :focus-visible, and the rule would paint a brand line on every field.
+ */
+@layer base {
+  :focus {
+    outline: none;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    text-wrap: balance;
+  }
+
+  p,
+  blockquote {
+    text-wrap: pretty;
+  }
+}
+
+.post-action-disc::before {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  pointer-events: none;
+  content: "";
+  background-color: transparent;
+  border-radius: 9999px;
+  transform: translate(-50%, -50%) scale(0.84);
+  transition:
+    background-color 150ms var(--ease-standard),
+    transform 180ms var(--ease-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-action-disc::before {
+    transform: translate(-50%, -50%);
+  }
+}
+
+.post-action-disc,
+.group\/action {
+  transition:
+    color 150ms ease-out,
+    background-color 150ms ease-out,
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group\/action svg {
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group\/action:hover,
+.group\/action:hover .post-action-disc,
+.group\/action:hover .post-action-disc::before,
+.group\/action.post-action-disc:hover::before {
+  transition-duration: 200ms;
+}
+
+.group\/action:active svg,
+.group\/action:active.post-action-disc svg {
+  transform: scale(0.9);
+  transition-duration: 80ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .group\/action:active svg,
+  .group\/action:active.post-action-disc svg {
+    transform: none;
+  }
+}
+
+.post-action-disc-bookmark {
+  --post-action-disc: var(--color-action-bookmark);
+}
+
+.post-action-disc-comment {
+  --post-action-disc: var(--color-action-comment);
+}
+
+.post-action-disc-like {
+  --post-action-disc: var(--color-action-like);
+}
+
+.post-action-disc-repost {
+  --post-action-disc: var(--color-action-repost);
+}
+
+.post-action-disc-share {
+  --post-action-disc: var(--color-action-share);
+}
+
+.post-action-disc-neutral {
+  --post-action-disc: var(--color-text-primary);
+}
+
+@media (hover: hover) {
+  .group\/action:hover > .post-action-disc::before,
+  .group\/action.post-action-disc:hover::before {
+    background-color: color-mix(
+      in srgb,
+      var(--post-action-disc, transparent) 10%,
+      transparent
+    );
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  html.dark .group\/action:hover > .post-action-disc::before,
+  html.dark .group\/action.post-action-disc:hover::before {
+    background-color: color-mix(
+      in srgb,
+      var(--post-action-disc, transparent) 15%,
+      transparent
+    );
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.group\/action:focus-visible > .post-action-disc::before,
+.group\/action.post-action-disc:focus-visible::before {
+  background-color: color-mix(
+    in srgb,
+    var(--post-action-disc, transparent) 12%,
+    transparent
+  );
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* Last, and for touch as well: the press is the only feedback a phone shows. */
+:is(html, html.dark) .group\/action:active > .post-action-disc::before,
+:is(html, html.dark) .group\/action.post-action-disc:active::before {
+  background-color: color-mix(
+    in srgb,
+    var(--post-action-disc, transparent) 22%,
+    transparent
+  );
+  transform: translate(-50%, -50%) scale(1);
+  transition-duration: 80ms;
+}
+
+button:not(:disabled),
+[role="tab"],
+.menu-item,
+[role="menuitem"] {
+  transition-timing-function: var(--ease-standard);
+  transition-duration: 150ms;
+  transition-property: transform, background-color, color, opacity, box-shadow;
+}
+
+button:not(:disabled):active,
+[role="tab"]:active,
+.menu-item:active,
+[role="menuitem"]:active {
+  transform: scale(var(--motion-press-scale));
+  transition-duration: 80ms;
+}
+
+.menu-item:active,
+[role="menuitem"]:active,
+[role="tab"]:active {
+  background-color: var(--color-surface-hover);
+  transition-duration: 100ms;
+}
+
+.tabular-nums.text-xl,
+.tabular-nums.text-2xl,
+.tabular-nums.text-3xl,
+.tabular-nums.text-4xl {
+  letter-spacing: -0.02em;
+}
+
+button::-moz-focus-inner,
+input[type="button"]::-moz-focus-inner,
+input[type="submit"]::-moz-focus-inner,
+input[type="reset"]::-moz-focus-inner {
+  padding: 0;
+  border: 0;
+}
+
+/* Panels (Headless UI menus/listboxes) are tabindex=0. Replace the brand
+   focus edge with white (light) / black (dark). */
+[role="menu"],
+[role="menu"]:focus,
+[role="menu"]:focus-visible,
+[role="listbox"],
+[role="listbox"]:focus,
+[role="listbox"]:focus-visible {
+  outline: none;
+}
+
+[role="listbox"]:focus,
+[role="listbox"]:focus-visible,
+[role="menu"]:focus,
+[role="menu"]:focus-visible {
+  box-shadow:
+    0 0 0 1px #ffffff,
+    var(--shadow-elevated);
+}
+
+html.dark [role="listbox"]:focus,
+html.dark [role="listbox"]:focus-visible,
+html.dark [role="menu"]:focus,
+html.dark [role="menu"]:focus-visible {
+  box-shadow:
+    0 0 0 1px #000000,
+    var(--shadow-elevated);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    /*
+     * Never change these to 0. At exactly 0 no transition runs, so
+     * `transitionend` never fires — overlays that unmount on that event stay
+     * mounted forever. 0.01ms is "instant" to the eye but still emits the
+     * event on the next frame.
+     */
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  button:active,
+  [role="tab"]:active,
+  .menu-item:active,
+  [role="menuitem"]:active {
+    transform: none;
+  }
+
+  /*
+   * Reduced motion keeps a loader visible without spinning: the arc stays
+   * put and only its opacity breathes.
+   */
+  .hey-spinner-ring {
+    animation: none !important;
+  }
+
+  .hey-spinner-arc {
+    stroke-dasharray: 25 75;
+    animation: spinner-pulse 1.4s ease-in-out infinite !important;
+    animation-duration: 1.4s !important;
+    animation-iteration-count: infinite !important;
+  }
+}
 
 @theme {
-  --font-sofia-pro: "Sofia Pro", sans-serif;
-  --animate-shimmer: shimmer 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  /*
+   * Phone chrome ends below iPad mini portrait (744×1133). `md:` and the
+   * side rail share this cut. Keep in sync with TABLET_MIN_PX.
+   */
+  --breakpoint-md: 744px;
+  /*
+   * CJK uses the platform face, not a webfont: `Hiragino Sans` (macOS/iOS),
+   * `Yu Gothic UI` (Windows), `PingFang SC` / `Microsoft YaHei` (Chinese),
+   * `Noto Sans CJK` (Android, Linux with noto-cjk installed). Shipping Noto
+   * JP/SC as webfonts meant 450 files and ~10 MB for glyphs every OS has.
+   * The stack still lists "Noto Sans CJK JP/SC" by name so Linux desktops with
+   * the distro noto-cjk package resolve instead of falling back to a generic
+   * serif. Metric differences per platform are accepted; the alternative is a
+   * multi-hundred-KB download before Japanese text paints at the right width.
+   */
+  --font-sans:
+    "Sofia Pro", "Sofia Pro Fallback", "Noto Sans Variable", "Noto Sans",
+    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic",
+    "Meiryo", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    "Noto Sans CJK JP", "Noto Sans CJK SC", "Noto Sans Tamil", "Noto Sans JP",
+    "Noto Sans SC", sans-serif;
+  --font-serif:
+    "Sofia Pro", "Sofia Pro Fallback", "Noto Sans Variable", "Noto Sans",
+    "Hiragino Mincho ProN", "Yu Mincho", "Songti SC", "SimSun",
+    "Noto Serif CJK JP", "Noto Serif CJK SC", "Noto Sans Tamil", serif;
+  --font-mono:
+    ui-monospace, "SF Mono", "Noto Sans Variable", "Noto Sans", "Noto Sans JP",
+    "Noto Sans SC", "Noto Sans Tamil", monospace;
+  /*
+   * Line-heights are real leading, not 1:1 — text that does not opt into an
+   * explicit `leading-*` still gets room to breathe, and descenders never sit
+   * on the box edge. Tight rows (names, counts, nav labels) opt down with
+   * `leading-none` / `leading-tight`.
+   * Post body: mobile `text-sm` + `leading-tight` (~16px line); from `sm`
+   * Bluesky `text_md` (15) + `leading-snug` (20.6px) — feed height model uses
+   * per-tier `textLinePx`.
+   */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.125rem;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.3125rem;
+  --text-lg: 1.0625rem;
+  --text-lg--line-height: 1.5rem;
+  /* Retired: 1px above `text-lg`, so it never read as its own step. Kept only
+     so a stray use renders as before; `check:design` rejects it. Headings go
+     lg (17) → 2xl (20) → 3xl (24). */
+  --text-xl: 1.125rem;
+  --text-xl--line-height: 1.5rem;
+  --text-2xl: 1.25rem;
+  --text-2xl--line-height: 1.75rem;
+  --text-3xl: 1.5rem;
+  --text-3xl--line-height: 2rem;
+  --text-large-title: 2rem;
+  --text-large-title--line-height: 2.5rem;
+  --text-4xl: 2rem;
+  --text-4xl--line-height: 2.5rem;
+  --text-5xl: 2.5rem;
+  --text-5xl--line-height: 3rem;
+  /* Beyond ALF — keep for rare display/marketing headings */
+  --text-6xl: 3rem;
+  --text-6xl--line-height: 3.375rem;
+  --text-7xl: 3.75rem;
+  --text-7xl--line-height: 4.125rem;
+  --text-8xl: 4.5rem;
+  --text-8xl--line-height: 4.875rem;
+  --text-9xl: 6rem;
+  --text-9xl--line-height: 6.375rem;
+  /* Standard easing — the same curve the page-enter and view transitions use,
+     so interaction feedback and navigation share one motion signature. */
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-out: var(--ease-standard);
+  --ease-in-out: var(--ease-standard);
+  --leading-tight: 1.333;
+  --leading-snug: 1.385;
+  --leading-normal: 1.4;
+  --leading-relaxed: 1.4;
+  --leading-loose: 1.4;
 
-  /* Brand Colors */
-  --color-brand-50: #fff0f2;
-  --color-brand-300: #ffa1ad;
+  /* Motion scale — one easing, four durations, named recipes.
+     These deliberately avoid Tailwind's `--duration-*` / `--animate-*`
+     namespaces: nothing here should generate a utility, and a theme key with
+     the wrong shape would. Recipes and their owners live in `motion.css`;
+     the JS side reads the same values through `src/helpers/motion.ts`.
+     Rules: no entry above 300ms, no travel above 8px, no layout property,
+     never animate the LCP element. */
+  --motion-ease: var(--ease-standard);
+  /* Overshoot curve for icon hover poses only (rail icons): the part travels a
+     touch past its pose and settles, which reads as a spring. Not for entries. */
+  --motion-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --motion-duration-instant: 75ms;
+  --motion-duration-quick: 150ms;
+  --motion-duration-base: 200ms;
+  --motion-duration-slow: 300ms;
+  --motion-distance-rise: 5px;
+  --motion-press-scale: 0.97;
+  --motion-overlay-scale: 0.96;
+  --motion-dropdown-scale: 0.97;
+  --motion-sheet-travel: 100px;
+
+  --animate-shimmer: shimmer 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  --animate-spinner: spinner-rotate 0.9s linear infinite;
+  --animate-reels-swipe-hint: reels-swipe-hint 1.15s ease-in-out infinite;
+
+  --font-weight-medium: 600;
+  --font-weight-extrabold: 700;
+  --font-weight-black: 700;
+  /* Brand — one accent for links and filled CTAs: brand-text resolves to 600
+     so a text link and the button beside it are the same rose. */
+  --color-brand-50: #ffdadb;
+  --color-brand-300: #ffb2b7;
+  --color-brand-400: #ff6b82;
   --color-brand-500: #fb3a5d;
-  --color-brand-600: #e91546;
+  --color-brand-600: #e0234c;
+  --color-brand-700: #ba0037;
+  --color-brand-950: #26030c;
+
+  /* Daily HP card hero — pastel celebration surface (pink → peach → lilac). */
+  --color-hp-peach: #ffe3d3;
+  --color-hp-lilac: #e7dbff;
+  --color-hp-sky: #d9ecff;
+  --color-hp-gold: #f5c451;
+
+  /* Lens Wrapped card — Lens forest + lime, always dark in both themes. */
+  --color-lens-night: #0a1f10;
+  --color-lens-forest: #00501e;
+  --color-lens-lime: #abfe2c;
+
+  /* Border tokens — one neutral hairline. `subtle` is kept as a name for a
+     divider inside a panel, but resolves to the frame tone so a card edge and
+     a divider inside it never read as two greys on the same screen. */
+  --color-border-default: #e6e6e9;
+  --color-border-subtle: #e6e6e9;
+  /* Hover / focus emphasis on fields and outline controls (never brand) */
+  --color-border-strong: #c9c9d1;
+
+  /* Text — iOS label / secondaryLabel / tertiaryLabel, WCAG AA on canvas.
+     Tertiary is dark enough for inset wells and brand-50 rows too: the old
+     #6b6b77 measured 4.50:1 on --color-surface-inset and failed. */
+  --color-text-primary: #1a1a1f;
+  --color-text-secondary: #5c5c68;
+  --color-text-tertiary: #64646e;
+
+  /* State — danger/warning/success. Same values in both themes; components
+     pair them with dark: opacity variants so surfaces stay tonal. */
+  --color-danger-50: #fef2f2;
+  --color-danger-200: #fecaca;
+  --color-danger-300: #fca5a5;
+  --color-danger-400: #f87171;
+  --color-danger-500: #ef4444;
+  --color-danger-600: #dc2626;
+  --color-danger-700: #b91c1c;
+  --color-danger-800: #991b1b;
+  --color-danger-900: #7f1d1d;
+  --color-warning-50: #fefce8;
+  --color-warning-200: #fef08a;
+  --color-warning-400: #facc15;
+  --color-warning-500: #eab308;
+  --color-warning-600: #ca8a04;
+  --color-warning-800: #854d0e;
+  --color-warning-900: #713f12;
+  --color-success-400: #34d399;
+  --color-success-500: #10b981;
+  --color-success-600: #059669;
+  /* Post action accents: the active glyph and count, and a 10% wash of the
+     same hue for the hover disc. Like is the brand fill. */
+  --color-action-comment: #1a66d0;
+  --color-action-repost: #047a55;
+  --color-action-like: #e0234c;
+  --color-action-bookmark: #a84c06;
+  --color-action-share: #6d4fd8;
+
+  /* On-media accents. A reels chip is a 70% black plate over arbitrary video,
+     so these are bright enough for the worst case (a white frame under the
+     plate) and do not flip with the page theme. */
+  --color-brand-on-media: #ffb2b7;
+  --color-comment-on-media: #93c5fd;
+  --color-success-on-media: #6ee7b7;
+  --color-warning-on-media: #fde68a;
+  --color-danger-on-media: #fecaca;
+
+  /* State text — the readable tone of a state, resolved per theme. A state's
+     *fill* is one value in both themes; its *text* is not, which is why
+     `text-danger-600` used to drag a hand-written `dark:text-danger-500` along
+     on every call site. These tokens replace ~45 manual dark overrides and they
+     are AA against their own theme's canvas. */
+  /* Every value here clears AA on canvas, inset, hover, and the selected-row
+     tint (#ffdadb): brand 4.64:1, danger 4.72:1, warning 5.19:1, success 4.88:1. */
+  --color-brand-text: #c21a3f;
+  --color-danger-text: #c21a1a;
+  --color-warning-text: #854d0e;
+  --color-success-text: #036e4d;
+
+  /* Surface layers — iOS groupedBackground / systemBackground / fill */
+  --color-surface-canvas: #f5f5f6;
+  --color-surface-chrome: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-surface-inset: #ededf0;
+  --color-surface-float-modal: #ffffff;
+  --color-surface-float-dropdown: #ffffff;
+  /* Must stay in @theme (not inline) so html.dark can override utilities */
+  --color-surface-hover: #ebebee;
+  /* Selected row / current-route tint. One token, so a dark theme does not
+     need a hand-written `dark:bg-brand-500/12` on every nav row. */
+  --color-surface-selected: #ffdadb;
+  --color-surface-glass: rgb(255 255 255 / 0.85);
+  --color-fill-control: #e9e9ec;
+  /* Always-white plate under community logos. Dark glyphs vanish on raised. */
+  --color-surface-group-icon: #ffffff;
+
+  /* Radius — corners are named by role, not by a size ladder.
+     control: buttons, fields, wells, nav rows, poll bars, list rows
+     card:    media frames, quote cards, nested surfaces inside a post
+     panel:   sidebar widgets, modals, sheets, search wells, compose row
+     avatar:  profile photos — a percentage so one token reads the same at
+              24px (mention chip) and 112px (profile header)
+     The old `sm|md|lg|xl|2xl` ladder is gone; every step described the same
+     12px value, so the name carried no meaning. `check:design` rejects it. */
+  --radius: 0.875rem;
+  --radius-control: 0.875rem;
+  --radius-card: 0.875rem;
+  --radius-panel: 1.375rem;
+  /* Nested well inside a 22px panel: 10px, so an inset tile reads as the same
+     curve family as the frame around it instead of a sharp square corner. */
+  --radius-well: 0.625rem;
+  --radius-icon: 0.5rem;
+  --radius-avatar: 28%;
+
+  /* Icon scale — one glyph size per role, read as `size-icon-*`. An icon is
+     sized by what it sits next to, not by the call site's taste: the old code
+     had nine sizes (12, 14, 15, 16, 18, 20, 24, 28, 32 and 40–56 one-offs).
+       3xs 10  as tall as the text-xs letters on a post's context row
+       2xs 12  inside an xs badge or pill
+       xs  14  inline with text-xs / text-sm metadata, help tooltips
+       sm  16  inline with text-sm / text-base: buttons, menu rows, chips
+       md  18  compact controls
+       action 18  post action glyphs (19.2 on post detail)
+       lg  20  toolbar and header icon buttons
+       xl  24  primary navigation, page headers
+       2xl 28  media play overlays, payment / action tiles
+       3xl 32  large media overlays
+       hero 48 empty states and success confirmations
+     `check:design` rejects any other size on an `*Icon` element. */
+  --spacing-icon-3xs: 10px;
+  --spacing-icon-2xs: 12px;
+  --spacing-icon-xs: 14px;
+  --spacing-icon-sm: 16px;
+  --spacing-icon-md: 18px;
+  --post-action-count: 0.89375rem;
+  --spacing-icon-action: 18px;
+  --spacing-icon-lg: 20px;
+  --spacing-icon-xl: 24px;
+  --spacing-icon-2xl: 28px;
+  --spacing-icon-3xl: 32px;
+  --spacing-icon-hero: 48px;
+  --radius-none: 0;
+  --radius-full: 9999px;
+
+  /* Elevation — reserved for floats (modal/dropdown/sticky), not feed cards */
+  --shadow-card: 0 1px 2px rgb(26 26 31 / 0.03), 0 2px 8px rgb(26 26 31 / 0.04);
+  --shadow-sticky:
+    0 1px 2px rgb(26 26 31 / 0.03), 0 2px 8px rgb(26 26 31 / 0.04);
+  --shadow-elevated:
+    0 2px 4px rgb(26 26 31 / 0.04), 0 12px 28px rgb(26 26 31 / 0.08);
+  --shadow-card-hover:
+    0 2px 4px rgb(26 26 31 / 0.04), 0 6px 16px rgb(26 26 31 / 0.06);
+  --shadow-chrome-lift: 0 -6px 24px rgb(26 26 31 / 0.08);
+  /* One coloured shadow in the product: the rail compose CTA. */
+  --shadow-brand-glow: 0 8px 20px rgb(251 58 93 / 0.28);
+
+  /* Z-index — a short, named ladder instead of ad-hoc numbers. Steps are spaced
+     so new UI slots between two layers rather than inventing a value, and
+     `check:design` rejects bracket values (`z-[…]`) in components. */
+  --z-index-base: 0; /* behind siblings / reset */
+  --z-index-raised: 1; /* one step above the surface it sits on */
+  --z-index-tab: 2; /* active tab label above its own indicator */
+  --z-index-inline: 5; /* floating panel anchored to an inline control */
+  --z-index-sticky-pill: 7; /* transient pill inside a scroller */
+  --z-index-local: 10; /* generic component-local lift */
+  --z-index-sticky: 20; /* sticky feed bar / page header */
+  --z-index-anchored: 25; /* detail column: above sticky, below chrome */
+  --z-index-chrome: 30; /* fixed navbar, bottom nav, compose FAB */
+  --z-index-rail: 40; /* left nav rail */
+  --z-index-menu: 50; /* floating menu / dropdown */
+  --z-index-overlay: 60; /* full-bleed media overlay */
+  --z-index-overlay-raised: 61; /* overlay backdrop above overlay content */
+  --z-index-menu-overlay: 70; /* menu opened inside an overlay */
+  --z-index-modal: 80; /* modal, sheet, auth shell */
+  --z-index-menu-modal: 90; /* menu opened inside a modal */
+  --z-index-toast: 100; /* toast, emoji picker, blocking gate */
+  --z-index-alert: 110; /* alert dialog above toasts */
+  --z-index-top: 200; /* top-most floating suggestions */
+}
+
+@supports (font: -apple-system-body, sans-serif) {
+  html {
+    /* Dynamic Type body size; family restored so Sofia/Noto stacks still apply. */
+    font: -apple-system-body, sans-serif;
+    font-family: var(--font-sans);
+  }
 }
 
 @keyframes shimmer {
@@ -24,38 +667,379 @@
   }
 }
 
+/*
+ * The whole <svg> turns, not the circle inside it: only then does Safari run
+ * the rotation off the main thread, so it keeps turning while the page is busy.
+ * Reset `vector-effect` so `button svg * { vector-effect: non-scaling-stroke }`
+ * never inflates the viewBox stroke widths into a chunky 4px ring on `xs`.
+ */
+.hey-spinner-ring {
+  animation: spinner-rotate 0.8s linear infinite;
+}
+
+.hey-spinner-ring * {
+  vector-effect: none;
+}
+
+.hey-spinner-arc {
+  animation: spinner-dash 1.35s ease-in-out infinite;
+}
+
+@keyframes spinner-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spinner-dash {
+  0%,
+  100% {
+    stroke-dasharray: 18 82;
+  }
+  50% {
+    stroke-dasharray: 66 34;
+  }
+}
+
+@keyframes spinner-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Entry keyframes live in `motion.css` with the rest of the motion recipes. */
+
+@keyframes reels-swipe-hint {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-0.55rem);
+  }
+}
+
+@keyframes action-pop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Replays when a value's key changes, so a refreshed number is visibly new
+   rather than silently swapped in place. */
+@keyframes value-swap-in {
+  from {
+    filter: blur(2px);
+    opacity: 0;
+    transform: translateY(0.25em);
+  }
+  to {
+    filter: blur(0);
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @layer base {
   :root {
-    @apply font-sofia-pro text-black dark:text-white;
+    @apply font-sans text-text-primary;
+  }
+
+  /* Keep code/pre on Noto — browsers default these to monospace. */
+  code,
+  kbd,
+  pre,
+  samp {
+    @apply font-sans;
   }
 
   html {
-    @apply overflow-y-scroll;
+    @apply h-full overflow-hidden;
   }
 
   body {
-    @apply bg-gray-50;
-    @apply dark:bg-black;
+    @apply h-full overflow-hidden bg-surface-canvas text-base;
+  }
+
+  /* Phones paint the bars opaque instead of blurring what is under them. */
+  @media (max-width: 743px) {
+    :root {
+      --color-surface-glass: #ffffff;
+    }
+  }
+
+  /* A nested `.dark` wrapper (reels, embeds) must switch the tokens too, not
+     only Tailwind's `dark:` utilities. Media overlays paint their own dark
+     surface, so a light-theme page would otherwise put #1a1a1f text on it. */
+  :is(html.dark, .dark) {
+    --color-border-default: #272731;
+    --color-border-subtle: #272731;
+    --color-border-strong: #686876;
+    --color-text-primary: #f2f2f4;
+    --color-text-secondary: #b4b4be;
+    /* Clears WCAG AA on hover (#2b2b35) and fill-control (#31313c). */
+    --color-text-tertiary: #a4a4b0;
+    --color-surface-canvas: #0f0f12;
+    --color-surface-chrome: #131316;
+    --color-surface-raised: #1c1c23;
+    --color-surface-inset: #24242d;
+    --color-surface-float-modal: #22222b;
+    --color-surface-float-dropdown: #22222b;
+    --color-surface-hover: #2b2b35;
+    /* A light brand tint (#ffdadb) is a lamp on near-black: the selected row
+       keeps the hue but drops to a 12% wash. */
+    --color-surface-selected: rgb(251 58 93 / 0.12);
+    /* Matches raised card fill so sticky bars feel integrated, not harsh. */
+    --color-surface-glass: rgb(28 28 35 / 0.9);
+    --color-fill-control: #31313c;
+    /* Feed icons repeat once per post. A white plate reads as a lamp. */
+    /* Light plate so dark glyphs stay readable. 90% so it is not a white lamp. */
+    --color-surface-group-icon: rgb(228 228 233 / 0.9);
+    /* State text flips to a brighter, high-contrast tone on near-black. */
+    --color-action-comment: #6cb2ff;
+    --color-action-repost: #3ddc97;
+    --color-action-like: #ff6b82;
+    --color-action-bookmark: #ffc043;
+    --color-action-share: #b59cff;
+    --color-brand-text: #ff8599;
+    /* #ef4444 failed AA on inset/hover; brighter coral clears all dark surfaces. */
+    --color-danger-text: #fb7e7e;
+    --color-warning-text: #fef08a;
+    --color-success-text: #34d399;
+    /* On near-black, a cast shadow is invisible. Elevation comes from a 1px
+       top highlight inside the surface, backed by a deeper diffuse layer. */
+    --shadow-card:
+      inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1px 2px rgb(0 0 0 / 0.4), 0 8px
+      24px rgb(0 0 0 / 0.36);
+    --shadow-elevated:
+      inset 0 1px 0 rgb(255 255 255 / 0.06), 0 2px 6px rgb(0 0 0 / 0.5), 0 16px
+      40px rgb(0 0 0 / 0.45);
+    --shadow-card-hover:
+      inset 0 1px 0 rgb(255 255 255 / 0.06), 0 2px 6px rgb(0 0 0 / 0.45), 0 12px
+      32px rgb(0 0 0 / 0.4);
+    /* Cast black is invisible as a 1px edge; a short veil tucks feed under the bar. */
+    --shadow-sticky: 0 10px 24px rgb(0 0 0 / 0.62);
+    --shadow-chrome-lift: 0 -6px 24px rgb(0 0 0 / 0.4);
+    /* The rose has to carry further on near-black. */
+    --shadow-brand-glow: 0 8px 20px rgb(251 58 93 / 0.34);
+  }
+
+  @media (max-width: 743px) {
+    :is(html.dark, .dark) {
+      --color-surface-glass: #1b1b21;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    :root {
+      --color-text-primary: #000000;
+      --color-text-secondary: #3c3c43;
+      --color-text-tertiary: #6c6c70;
+      --color-border-default: #c6c6c8;
+      --color-border-subtle: #c6c6c8;
+      --color-border-strong: #8e8e93;
+    }
+
+    html.dark {
+      --color-text-primary: #ffffff;
+      --color-text-secondary: #ebebf5;
+      --color-text-tertiary: #aeaeb2;
+      --color-border-default: #484854;
+      --color-border-subtle: #484854;
+      --color-border-strong: #8e8e9c;
+    }
+  }
+
+  #_hey_ {
+    @apply flex h-full min-h-0 flex-col overflow-hidden;
+  }
+
+  /* Soft brand-only ambient on tablet/desktop. Omitted on phones to avoid a
+     full-viewport fixed composited gradient layer during every scroll frame. */
+  @media (min-width: 744px) {
+    #_hey_::before {
+      position: fixed;
+      inset: 0;
+      z-index: var(--z-index-base);
+      pointer-events: none;
+      content: "";
+      background: radial-gradient(
+        56rem 22rem at 50% -8rem,
+        rgb(251 58 93 / 0.07),
+        transparent 70%
+      );
+    }
+
+    html.dark #_hey_::before {
+      background: radial-gradient(
+        56rem 22rem at 50% -8rem,
+        rgb(255 58 93 / 0.14),
+        transparent 70%
+      );
+    }
+  }
+
+  /*
+   * Motion recipes (`.page-enter`, `.motion-*`), their keyframes, the
+   * cold-boot and view-transition ownership rules live in `motion.css`.
+   * Nothing entry-related should be defined here.
+   */
+
+  /*
+   * Feed ↔ post: keep VT snappy so forward feels closer to keep-alive back.
+   * Durations come from the shared motion ladder; the tier only picks a step,
+   * it never invents a number.
+   */
+  @supports (view-transition-name: none) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation-duration: var(--motion-duration-base);
+      animation-timing-function: var(--motion-ease);
+    }
+
+    ::view-transition-group(*) {
+      animation-duration: var(--motion-duration-base);
+      animation-timing-function: var(--motion-ease);
+    }
+
+    html[data-vt-tier="tablet"] {
+      ::view-transition-old(root),
+      ::view-transition-new(root) {
+        animation-duration: var(--motion-duration-slow);
+      }
+
+      ::view-transition-group(*) {
+        animation-duration: var(--motion-duration-slow);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      ::view-transition-group(*),
+      ::view-transition-old(*),
+      ::view-transition-new(*) {
+        animation: none;
+      }
+    }
   }
 
   .shimmer {
-    @apply animate-shimmer;
-    @apply bg-gray-300;
-    @apply dark:bg-gray-600;
+    @apply bg-surface-inset;
+
+    @media (prefers-reduced-motion: no-preference) {
+      @apply animate-shimmer;
+    }
+  }
+
+  /* In the dark a dialog is as light as that fill: its shapes could not be seen,
+     and a sheet that was loading looked empty. */
+  [role="dialog"] .shimmer {
+    @apply dark:bg-fill-control;
   }
 
   .menu-item {
-    @apply m-2 block cursor-pointer rounded-lg px-2 py-1.5 text-sm text-gray-700 dark:text-gray-200;
+    @apply m-2 flex min-h-11 cursor-pointer items-center rounded-control px-2.5 py-2 text-sm text-text-primary transition-colors duration-150 ease-standard;
+    @apply hover:bg-surface-hover dark:hover:bg-white/8;
+  }
+
+  .action-pop {
+    animation: action-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .value-swap {
+    animation: value-swap-in 0.2s var(--ease-standard);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .action-pop,
+    .value-swap {
+      animation: none;
+    }
+  }
+
+  [role="menuitem"] {
+    @apply transition-colors;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [role="menuitem"]:hover {
+      @apply bg-surface-hover dark:bg-white/8;
+    }
   }
 
   .linkify a {
-    @apply text-brand-500;
-    @apply hover:text-brand-600 dark:hover:text-brand-500;
+    @apply text-brand-text;
+    @apply hover:text-brand-700 dark:hover:text-brand-300;
   }
 
   ::-webkit-file-upload-button {
-    @apply mr-2 cursor-pointer rounded-l-xl border-0 px-3 py-2;
-    @apply bg-gray-200 dark:bg-gray-900;
+    @apply mr-2 cursor-pointer rounded-l-control border-0 bg-surface-inset px-3 py-2;
+  }
+
+  :root {
+    --scrollbar-thumb: color-mix(
+      in srgb,
+      var(--color-text-secondary) 52%,
+      transparent
+    );
+    --scrollbar-thumb-hover: color-mix(
+      in srgb,
+      var(--color-text-secondary) 68%,
+      transparent
+    );
+    --scrollbar-track: transparent;
+  }
+
+  @media (prefers-contrast: more) {
+    :root {
+      --scrollbar-thumb: var(--color-text-primary);
+      --scrollbar-thumb-hover: var(--color-text-primary);
+    }
+  }
+
+  .main-scroll-column,
+  [data-detail-overlay-port] {
+    scroll-padding-top: 4rem;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    scrollbar-width: thin;
+  }
+
+  @supports not (scrollbar-color: auto) {
+    .main-scroll-column,
+    [data-detail-overlay-port] {
+      scrollbar-width: auto;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--scrollbar-track);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background-color: var(--scrollbar-thumb);
+      background-clip: padding-box;
+      border: 2px solid transparent;
+      border-radius: 9999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: var(--scrollbar-thumb-hover);
+    }
   }
 
   .no-scrollbar::-webkit-scrollbar {
@@ -67,6 +1051,77 @@
     scrollbar-width: none;
   }
 
+  .feed-post-card-performance,
+  .feed-post-card-visual {
+    contain: layout style;
+  }
+
+  /*
+   * Feeds render as plain DOM, so every loaded row keeps costing layout and
+   * paint. Skipping offscreen rows recovers that without virtualization. The
+   * direct-child selector limits this to top-level rows: a nested quote or the
+   * post page would otherwise collapse to the placeholder height inside an
+   * already-visible card. `auto` reuses each row's last rendered height, so the
+   * length below only applies to a row that has never been on screen.
+   */
+  .virtual-divider-list-window > .feed-post-card-performance {
+    contain-intrinsic-size: auto 240px;
+    content-visibility: auto;
+  }
+
+  /* Image / video / livestream / OG link / embed rows. 240px underestimates
+   * a rich link card and the browser skip/unskips in a height loop. */
+  .virtual-divider-list-window > .feed-post-card-visual {
+    contain-intrinsic-size: auto 600px;
+    content-visibility: auto;
+  }
+
+  /* The first rows are on screen at load and render regardless, so skipping
+   * buys nothing there; it only made them paint once at the placeholder height
+   * (600px for a visual row that is ~440px on a phone) and then snap, pulling
+   * every row below up (CLS 0.05 on the guest home feed at 375px). Offscreen
+   * rows keep the skip. `!important` beats PostWrapper's inline style. */
+  .virtual-divider-list-window > :nth-child(-n + 3) {
+    content-visibility: visible !important;
+  }
+
+  /* Rows within two screens of the viewport render ahead of time, so a fast
+   * scroll on a busy phone never lays a row out only once it is on screen
+   * (its real height replacing the placeholder in view). See
+   * helpers/feedRowPrerender.ts. */
+  .virtual-divider-list-window > [data-cv-near] {
+    content-visibility: visible !important;
+  }
+
+  /*
+   * Native scroll anchoring stays on: rows above the reader change height all
+   * the time (an offscreen row rendering at its real size instead of its
+   * `contain-intrinsic-size` placeholder, an image or translation landing, a
+   * hint leaving), and anchoring keeps what the reader looks at in place. It
+   * was switched off to stop pagination from dragging the reader to the new
+   * tail — that only happens when the load-more sentinel is the anchor, so the
+   * sentinel alone opts out (FeedLoadMoreFooter). Code that also compensates
+   * by hand adds only what anchoring did not (`absorbHeightDeltaAboveReader`).
+   */
+  .main-scroll-column {
+    overscroll-behavior-y: contain;
+    scroll-padding-top: 4.5rem;
+  }
+
+  .main-scroll-column.is-scrolling [data-sticky-feed-bar] {
+    transition: none !important;
+  }
+
+  .feed-attachment-blur-backdrop {
+    transition: opacity 120ms var(--ease-standard);
+  }
+
+  @media (min-width: 744px) {
+    .main-scroll-column {
+      scroll-padding-top: 4rem;
+    }
+  }
+
   .no-spinner::-webkit-inner-spin-button,
   .no-spinner::-webkit-outer-spin-button {
     margin: 0;
@@ -74,30 +1129,38 @@
   }
 
   .label {
-    @apply mb-1 font-medium text-gray-800 dark:text-gray-200;
+    @apply mb-1 font-medium tracking-tight text-text-primary;
   }
 
   .dropdown-active {
-    @apply bg-gray-100 dark:bg-gray-800;
+    @apply bg-surface-hover dark:bg-white/8;
+  }
+
+  .focusable-dropdown-item:hover {
+    @apply bg-surface-hover dark:bg-white/8;
   }
 
   .focusable-dropdown-item[data-focused] {
-    @apply bg-gray-200 dark:bg-gray-700;
+    @apply bg-brand-50 dark:bg-brand-500/10;
   }
 
   .divider {
-    @apply border-b border-gray-200 dark:border-gray-700;
+    @apply border-b border-border-subtle;
   }
 
   .ProseMirror {
+    @apply text-base max-md:text-[16px];
+
     p {
       word-break: break-word;
+      @apply m-0 min-h-[1lh] leading-snug;
     }
 
     & a,
     span[data-mention="account"],
-    span[data-mention="group"] {
-      @apply text-brand-500;
+    span[data-mention="group"],
+    span[data-topic-tag] {
+      @apply text-brand-text;
     }
 
     & .prosekit-virtual-selection {
@@ -107,7 +1170,11 @@
 
     & .prosekit-placeholder::before {
       content: attr(data-placeholder);
-      @apply absolute top-[0.5px] pointer-events-none opacity-50;
+      @apply absolute top-[0.5px] pointer-events-none text-lg text-text-secondary;
+    }
+
+    & .prosekit-autocomplete-match[data-autocomplete-match-text^="@"] {
+      @apply font-semibold text-danger-600 dark:text-danger-400;
     }
   }
 
@@ -132,33 +1199,421 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
 
-  /* Markup styles */
-  .markup > p,
-  ul {
+  /*
+   * Expand the overflow clip box for glyph descenders (g, y, ğ) when
+   * truncate / line-clamp use overflow:hidden at leading:1. Negative
+   * margin cancels the layout shift from the padding.
+   */
+  .descender-safe {
+    padding-bottom: 0.15em;
+    margin-bottom: -0.15em;
+  }
+
+  /*
+   * Markup styles — one body size everywhere (15px, HIG body). Mobile used to
+   * shrink the post body to 13px while secondary chrome stayed at 15px, which
+   * inverted the hierarchy on the smallest screen. Font size lives on `.markup`
+   * so callers (e.g. notification previews) can override via contentClassName.
+   * Paragraphs inherit the same 21px line box the clamp counts, so `7lh` is
+   * exactly seven lines and the last one is never sliced in half.
+   * One Enter is the next line (`\n`). Two Enters is one blank line (`\n\n`).
+   */
+  .markup {
+    @apply block text-base;
+  }
+
+  .markup > p {
     word-break: break-word;
-    @apply leading-[26px] list-disc list-inside;
-    @apply [&:not(:last-child)]:mb-3;
+    @apply m-0 leading-normal;
+  }
+
+  .markup > ul {
+    word-break: break-word;
+    @apply list-disc list-inside leading-normal;
+    @apply not-last:mb-3;
   }
 
   .markup > hr {
-    @apply border-gray-200 dark:border-gray-700;
+    @apply border-border-default;
     @apply mb-3;
   }
 
-  .full-page-post-markup > p,
-  ul {
-    @apply text-[15px] sm:text-[17px];
-    @apply !leading-7 sm:leading-[26px];
-    @apply [&:not(:last-child)]:mb-3 sm:[&:not(:last-child)]:mb-4;
+  /* Same as feed — thread body matches feed markup scale */
+  .full-page-post-markup > p {
+    @apply m-0 text-base !leading-normal;
+  }
+
+  .full-page-post-markup > ul {
+    @apply text-base !leading-normal not-last:mb-3;
   }
 
   .virtual-divider-list-window {
-    @apply [&>div]:divide-y;
-    @apply [&>div]:divide-gray-200 dark:[&>div]:divide-gray-700;
+    @apply [&>div]:divide-y [&>div]:divide-border-default/70;
   }
 
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
+  }
+}
+
+/* Photo edge sits on the pixels, not as a separate frame color. */
+img.rounded-avatar,
+img.rounded-card {
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+
+img.rounded-avatar.border,
+img.rounded-card.border {
+  border-width: 0;
+}
+
+html.dark img.rounded-avatar,
+html.dark img.rounded-card {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+
+@media (min-resolution: 2dppx) {
+  .divide-y > :not(:last-child) {
+    border-bottom-width: 0.5px;
+  }
+}
+
+/* ─── Toast standard (sonner) ───────────────────────────────────────────────
+ * Every toast on the site gets this look; call sites never style their own.
+ * Unlayered and prefixed with `[data-sonner-toaster]` on purpose: sonner
+ * injects its stylesheet unlayered at runtime (after ours), so a rule inside
+ * `@layer` — or one with sonner's own specificity — always loses.
+ *
+ * Layout: [icon] [title / description ...........] (close ✕ top-end)
+ *                [               cancel ] [ action ]
+ * Floating surface per docs/design.md: shadow-elevated, no border, z-toast.
+ */
+:root {
+  /* Below md (bottom nav + compose FAB visible): clear the nav, the guest bar
+     when present (`--hey-toast-guest-lift`, set by GuestAuthBottomBar) and the
+     48px FAB that sits 0.5rem above them (MOBILE_FAB_* in layoutShell.ts). */
+  --hey-toast-offset-bottom: calc(
+    2.75rem +
+    0.5625rem +
+    env(safe-area-inset-bottom, 0px) +
+    4rem +
+    var(--hey-toast-guest-lift, 0px)
+  );
+}
+
+@media (min-width: 744px) {
+  :root {
+    --hey-toast-offset-bottom: calc(1.5rem + var(--hey-toast-guest-lift, 0px));
+  }
+}
+
+html [data-sonner-toaster][data-sonner-theme] {
+  --normal-bg: var(--color-surface-float-modal);
+  --normal-border: transparent;
+  --normal-text: var(--color-text-primary);
+  --border-radius: var(--radius-card);
+  font-family: var(--font-sans);
+}
+
+html [data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 0.75rem;
+  align-items: start;
+  padding: 0.875rem 1rem;
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+  border-width: 0;
+  box-shadow: var(--shadow-elevated);
+}
+
+html [data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-icon] {
+  grid-row: 1;
+  grid-column: 1;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: var(--text-base--line-height);
+  margin: 0;
+}
+
+html
+  [data-sonner-toaster]
+  [data-sonner-toast][data-styled="true"]
+  [data-icon]
+  svg {
+  margin: 0;
+}
+
+html
+  [data-sonner-toaster]
+  [data-sonner-toast][data-styled="true"]
+  [data-content] {
+  grid-row: 1;
+  grid-column: 2 / -1;
+  gap: 0.125rem;
+  min-width: 0;
+  /* Room for the close button on the text row only; buttons use full width. */
+  padding-inline-end: 1.75rem;
+}
+
+html [data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-title],
+html
+  [data-sonner-toaster]
+  [data-sonner-toast][data-styled="true"]
+  [data-description] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+html
+  [data-sonner-toaster]
+  [data-sonner-toast][data-styled="true"]
+  [data-title] {
+  /* The longest message ("your session ended…") takes four lines on a phone;
+     cut at three it ended in the middle of the sentence. */
+  -webkit-line-clamp: 5;
+  font-weight: 600;
+  line-height: var(--text-base--line-height);
+  color: var(--color-text-primary);
+}
+
+html
+  [data-sonner-toaster]
+  [data-sonner-toast][data-styled="true"]
+  [data-description] {
+  -webkit-line-clamp: 4;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  color: var(--color-text-secondary);
+}
+
+/* Buttons sit under the text, end-aligned, never squeezing the message. */
+html [data-sonner-toaster]
+  [data-sonner-toast][data-styled="true"]
+  [data-button] {
+  grid-row: 2;
+  grid-column: 4;
+  height: auto;
+  min-height: 2.25rem;
+  padding: 0 0.875rem;
+  margin: 0;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: white;
+  white-space: nowrap;
+  background: var(--color-brand-600);
+  border: 1px solid var(--color-brand-600);
+  border-radius: var(--radius-full);
+  transition:
+    background-color 150ms var(--ease-standard),
+    border-color 150ms var(--ease-standard);
+}
+
+html
+  [data-sonner-toaster]
+  [data-sonner-toast][data-styled="true"]
+  [data-button]:hover {
+  background: var(--color-brand-700);
+  border-color: var(--color-brand-700);
+}
+
+html
+  [data-sonner-toaster][data-sonner-theme]
+  [data-sonner-toast][data-styled="true"]
+  [data-cancel] {
+  grid-column: 3;
+  color: var(--color-text-primary);
+  background: transparent;
+  border-color: var(--color-border-default);
+}
+
+html
+  [data-sonner-toaster][data-sonner-theme]
+  [data-sonner-toast][data-styled="true"]
+  [data-cancel]:hover {
+  background: var(--color-surface-hover);
+  border-color: var(--color-border-strong);
+}
+
+html
+  [data-sonner-toaster]
+  [data-sonner-toast][data-styled="true"]
+  [data-button]:focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* Close sits inside the card, top-end, with a 28px hit area. One logical
+ * shorthand resets the start side and sets the end side, so no physical
+ * `right: auto` can cancel the end inset (that showed the button top-left). */
+html [data-sonner-toaster]
+  [data-sonner-toast][data-styled="true"]
+  [data-close-button] {
+  inset-inline: auto 0.5rem;
+  top: 0.5rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: 9999px;
+  transform: none;
+  transition:
+    background-color 150ms var(--ease-standard),
+    color 150ms var(--ease-standard);
+}
+
+html
+  [data-sonner-toaster]
+  [data-sonner-toast][data-styled="true"]
+  [data-close-button]:hover,
+html
+  [data-sonner-toaster]
+  [data-sonner-toast][data-styled="true"]:hover
+  [data-close-button]:hover {
+  color: var(--color-text-primary);
+  background: var(--color-surface-hover);
+}
+
+html
+  [data-sonner-toaster]
+  [data-sonner-toast][data-styled="true"]
+  [data-close-button]:focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+
+/* Touch screens: 44px targets for the action buttons. */
+@media (pointer: coarse) {
+  html
+    [data-sonner-toaster]
+    [data-sonner-toast][data-styled="true"]
+    [data-button] {
+    min-height: 2.75rem;
+    padding: 0 1rem;
+  }
+}
+
+/*
+ * Keyboard focus must be seen everywhere. Many components reset their outline
+ * and tint the background instead, which nobody can tell from the page around
+ * it. Outside the layers on purpose, so it wins over those resets; fields keep
+ * their own halo, and a click or tap never shows this.
+ */
+:is(
+    a,
+    button,
+    summary,
+    [role="button"],
+    [role="link"],
+    [role="tab"]
+  ):focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
+}
+
+/* Full-width rows and tabs clip what is outside them. */
+:is([role="tab"], [role="link"]):focus-visible {
+  outline-offset: -2px;
+}
+
+/* Decorative only: forced colors strips the gradients and glyph tint. */
+@media (forced-colors: active) {
+  .hey-snowfall {
+    display: none;
+  }
+}
+
+/* Suppress native fullscreen chrome when WatchPageVideo exposes its own Reels expand trigger. */
+video[controlslist~="nofullscreen"]::-webkit-media-controls-fullscreen-button {
+  display: none;
+}
+
+/* Skeleton fill is a background, which forced colors replaces with Canvas and
+   would make every placeholder vanish. Also ensure box-shadow-only focus rings
+   fall back to a system outline in Forced Colors Mode. */
+@media (forced-colors: active) {
+  .shimmer {
+    forced-color-adjust: none;
+    background-color: GrayText;
+  }
+
+  :where(
+      button,
+      a,
+      [role="button"],
+      [role="tab"],
+      [role="listbox"],
+      [role="menu"],
+      summary,
+      input,
+      select,
+      textarea
+    ):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
+/* ---------- Horizontal scrollability fade hints ---------- */
+
+@property --scroll-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --scroll-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes hey-scroll-fade-start {
+  to {
+    --scroll-fade-start: var(--scroll-fade-size);
+  }
+}
+
+@keyframes hey-scroll-fade-end {
+  from {
+    --scroll-fade-end: var(--scroll-fade-size);
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-fade-x {
+    --scroll-fade-size: 2rem;
+    --scroll-fade-dir: right;
+    --scroll-fade-start-pos: 0;
+    --scroll-fade-end-pos: 100%;
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to var(--scroll-fade-dir), black, transparent)
+      var(--scroll-fade-start-pos) 0 / var(--scroll-fade-start) 100% no-repeat
+      no-clip,
+      linear-gradient(to var(--scroll-fade-dir), transparent, black)
+      var(--scroll-fade-end-pos) 0 / var(--scroll-fade-end) 100% no-repeat
+      no-clip;
+    animation:
+      hey-scroll-fade-start linear both,
+      hey-scroll-fade-end linear both;
+    animation-timeline: scroll(self inline);
+    animation-range:
+      0 var(--scroll-fade-size),
+      calc(100% - var(--scroll-fade-size)) 100%;
+
+    &:dir(rtl) {
+      --scroll-fade-dir: left;
+      --scroll-fade-start-pos: 100%;
+      --scroll-fade-end-pos: 0;
+    }
   }
 }

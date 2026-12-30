@@ -1,0 +1,27 @@
+overrides:
+  cross-spawn@7: ^7.1.0
+  form-data@4: ^4.0.6
+  nanoid@3: ^3.3.18
+  nanoid@5: ^5.1.16
+  prosemirror-model: ^1.25.13
+  prosemirror-view: ^1.42.3
+  source-map-js: ^1.2.2
+  websocket-driver: ^0.8.2
+  ws@7: ^7.5.14
+  ws@8: ^8.23.0
+  axios: ^1.20.0
+  defu: ^6.1.5
+  follow-redirects: ^1.16.2
+  h3: ^1.15.9
+  hono: ^4.13.16
+  lodash: ^4.18.0
+  picomatch@<2.3.2: 2.3.2
+  picomatch@>=4.0.0 <4.0.4: 4.0.4
+  postcss: ^8.5.23
+  rollup: ^4.59.0
+  socket.io-parser: ^4.2.7
+  yaml: ^2.8.3
+
+patchedDependencies:
+  "@headlessui/react@2.2.9": patches/@headlessui__react@2.2.9.patch
+  "@livepeer/core-web@5.2.6": patches/@livepeer__core-web@5.2.6.patch

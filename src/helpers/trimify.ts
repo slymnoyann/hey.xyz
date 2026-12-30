@@ -1,4 +1,4 @@
 const trimify = (value: string): string =>
-  value?.replace(/\n\n\s*\n/g, "\n\n").trim();
+  value?.replace(/^[^\S\n]+/, "").replace(/[^\S\n]+$/, "") ?? "";
 
 export default trimify;

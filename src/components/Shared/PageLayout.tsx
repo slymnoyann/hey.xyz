@@ -1,71 +1,189 @@
 import type { ReactNode } from "react";
 import { memo } from "react";
-import MetaTags from "@/components/Common/MetaTags";
-import SignupButton from "@/components/Shared/Navbar/SignupButton";
+import { useLocation } from "react-router";
+import MetaTags, {
+  type OgType,
+  type TwitterLabelValue
+} from "@/components/Common/MetaTags";
+import {
+  PAGE_LAYOUT_ROW_CLASS,
+  pageFeedColumnClass
+} from "@/components/Shared/layoutShell";
+import MobileTopBar from "@/components/Shared/Navbar/MobileTopBar";
 import cn from "@/helpers/cn";
-import { useAccountStore } from "@/store/persisted/useAccountStore";
-import LoginButton from "./LoginButton";
-import Search from "./Search";
+import { resolveDetailOverlayPortContent } from "@/helpers/navigation/detailOverlayScrollPort";
+import {
+  normalizeCanonicalPath,
+  type OgImageTag
+} from "@/helpers/seo/buildPageMeta";
+import { SURFACE_STICKY_CLASS } from "@/helpers/surfaceLayers";
+import useClearHeyPrerenderWhenReady from "@/hooks/useClearHeyPrerenderWhenReady";
+import PageSidebar from "./PageSidebar";
 import Sidebar from "./Sidebar";
 
-interface AuthButtonsProps {
-  className?: string;
-}
-
-const AuthButtons = ({ className }: AuthButtonsProps) => {
-  const { currentAccount } = useAccountStore();
-
-  if (currentAccount) {
-    return null;
-  }
-
-  return (
-    <div className={cn("flex items-center gap-x-2", className)}>
-      <SignupButton className="w-full" />
-      <LoginButton className="w-full" />
-    </div>
-  );
-};
-
 interface PageLayoutProps {
+  hideAuthButtons?: boolean;
+  hideMobileMenuTrigger?: boolean;
+  hideSidebar?: boolean;
   title?: string;
   description?: string;
+  canonicalPath?: string;
+  ogType?: OgType;
+  ogImage?: string;
+  ogImages?: string[];
+  ogImageTags?: OgImageTag[];
+  ogVideo?: string;
+  ogVideoWidth?: number;
+  ogVideoHeight?: number;
+  twitterPlayer?: string;
+  twitterPlayerWidth?: number;
+  twitterPlayerHeight?: number;
+  twitterCard?: "summary" | "summary_large_image";
+  twitterLabels?: TwitterLabelValue[];
+  articlePublishedTime?: string;
+  articleModifiedTime?: string;
+  articleTags?: string[];
+  profileUsername?: string;
+  oembedUrl?: string;
+  rssUrl?: string;
+  noIndex?: boolean;
+  noFollow?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   children: ReactNode;
-  sidebar?: ReactNode;
   hideSearch?: boolean;
+  /** Page-specific cards at the top of the right rail. */
+  sidebarCards?: ReactNode;
   zeroTopMargin?: boolean;
+  compactSpacing?: boolean;
+  /** Cold navigations only — keep-alive reveals should skip rise-in. */
+  enableEnterAnimation?: boolean;
+  /** Keep-alive layers under overlays should not fight the active route for head tags. */
+  skipMetaTags?: boolean;
+  /**
+   * Clear SSR prerender after mount. Feed routes set false and clear when data
+   * is ready so shimmer does not create a content gap.
+   */
+  clearSsrPrerender?: boolean;
 }
 
 const PageLayout = ({
+  sidebarCards,
   title,
   children,
   description,
-  sidebar = <Sidebar />,
+  canonicalPath,
+  ogType,
+  ogImage,
+  ogImages,
+  ogImageTags,
+  ogVideo,
+  ogVideoWidth,
+  ogVideoHeight,
+  twitterPlayer,
+  twitterPlayerWidth,
+  twitterPlayerHeight,
+  twitterCard,
+  twitterLabels,
+  articlePublishedTime,
+  articleModifiedTime,
+  articleTags,
+  profileUsername,
+  oembedUrl,
+  rssUrl,
+  noIndex,
+  noFollow,
+  jsonLd,
+  hideAuthButtons: _hideAuthButtons = false,
   hideSearch = false,
-  zeroTopMargin = false
+  hideMobileMenuTrigger = false,
+  hideSidebar = false,
+  zeroTopMargin = false,
+  compactSpacing = false,
+  enableEnterAnimation = true,
+  skipMetaTags = false,
+  clearSsrPrerender = true
 }: PageLayoutProps) => {
-  return (
-    <>
-      <MetaTags description={description} title={title} />
-      <div
-        className={cn("mt-5 mb-16 flex-1 space-y-5 md:mb-5", {
-          "mt-0 md:mt-5": zeroTopMargin
-        })}
-      >
-        <AuthButtons
+  const { pathname } = useLocation();
+  const resolvedCanonicalPath =
+    canonicalPath ?? normalizeCanonicalPath(pathname);
+  useClearHeyPrerenderWhenReady(clearSsrPrerender && !skipMetaTags);
+
+  const overlayPort = resolveDetailOverlayPortContent(pathname);
+  // Overlay shells already cover the feed — skip rise-in on the detail column.
+  const resolvedEnableEnterAnimation =
+    enableEnterAnimation && overlayPort == null;
+
+  const feedColumn = (
+    <div
+      className={pageFeedColumnClass({
+        compactSpacing,
+        enableEnterAnimation: resolvedEnableEnterAnimation,
+        // The phone's own bar starts at the very top; a margin above it left a
+        // grey strip and moved the logo when switching pages.
+        zeroTopMargin: zeroTopMargin || !hideMobileMenuTrigger
+      })}
+      // BootSplashRemover: there is a page to show.
+      data-page-shell=""
+    >
+      {hideMobileMenuTrigger ? null : (
+        <MobileTopBar
           className={cn(
-            { "mt-5": zeroTopMargin },
-            "w-full md:w-[22.5rem]",
-            "ml-auto px-5 md:px-0 lg:hidden"
+            // No gap below it: the column's spacing left a grey strip here.
+            "sticky top-0 z-sticky mb-0 border-b pb-2 md:backdrop-blur-md",
+            SURFACE_STICKY_CLASS
           )}
         />
-        {children}
-      </div>
-      <aside className="no-scrollbar sticky top-5 mt-5 hidden max-h-screen w-[22.5rem] shrink-0 flex-col gap-y-5 overflow-y-auto lg:flex">
-        <AuthButtons />
-        {!hideSearch && <Search />}
-        {sidebar}
-      </aside>
+      )}
+      {children}
+    </div>
+  );
+
+  return (
+    <>
+      {skipMetaTags ? null : (
+        <MetaTags
+          articleModifiedTime={articleModifiedTime}
+          articlePublishedTime={articlePublishedTime}
+          articleTags={articleTags}
+          canonicalPath={resolvedCanonicalPath}
+          description={description}
+          jsonLd={jsonLd}
+          noFollow={noFollow}
+          noIndex={noIndex}
+          oembedUrl={oembedUrl}
+          ogImage={ogImage}
+          ogImages={ogImages}
+          ogImageTags={ogImageTags}
+          ogType={ogType}
+          ogVideo={ogVideo}
+          ogVideoHeight={ogVideoHeight}
+          ogVideoWidth={ogVideoWidth}
+          profileUsername={profileUsername}
+          rssUrl={rssUrl}
+          title={title}
+          twitterCard={twitterCard}
+          twitterLabels={twitterLabels}
+          twitterPlayer={twitterPlayer}
+          twitterPlayerHeight={twitterPlayerHeight}
+          twitterPlayerWidth={twitterPlayerWidth}
+        />
+      )}
+      {hideSidebar ? (
+        feedColumn
+      ) : (
+        <div className={PAGE_LAYOUT_ROW_CLASS}>
+          {feedColumn}
+          {/* The sidebar carries one invitation card (see Sidebar), so the
+              extra button row is gone: the same screen showed up to four
+              prompts, and Home and Post suppressed this row entirely, which
+              left them with no sidebar invitation at all. */}
+          <PageSidebar
+            authButtons={null}
+            hideSearch={hideSearch}
+            sidebar={<Sidebar pageCards={sidebarCards} />}
+          />
+        </div>
+      )}
     </>
   );
 };

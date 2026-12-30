@@ -1,0 +1,3 @@
+fragment FeedHighlightsPost on Post {
+  ...FeedPost
+}

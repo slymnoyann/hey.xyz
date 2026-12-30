@@ -1,4 +1,4 @@
-import { Spinner } from "@/components/Shared/UI";
+import Spinner from "@/components/Shared/UI/Spinner";
 import cn from "@/helpers/cn";
 
 interface LoaderProps {

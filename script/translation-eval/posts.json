@@ -1,0 +1,18 @@
+[
+  {
+    "content": "Good morning! :pink_blossom: Our new release is live.\n\n- Faster pages\n- Better search\n\nTell us what you think at https://example.com/feedback",
+    "id": "en-1",
+    "lensPostId": "1",
+    "sourceLanguage": "en",
+    "tags": ["emoji", "list", "link"],
+    "targets": ["tr", "de", "es"]
+  },
+  {
+    "content": "Bugün hava çok güzel, sahilde uzun bir yürüyüş yaptım.",
+    "id": "tr-1",
+    "lensPostId": "2",
+    "sourceLanguage": "tr",
+    "tags": ["casual"],
+    "targets": ["en", "fr"]
+  }
+]

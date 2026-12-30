@@ -2,32 +2,42 @@ query NotificationIndicator($request: NotificationRequest!) {
   notifications(request: $request) {
     items {
       ... on CommentNotification {
+        id
         comment {
+          id
           timestamp
         }
       }
       ... on FollowNotification {
+        id
         followers {
           followedAt
         }
       }
       ... on GroupMembershipRequestApprovedNotification {
+        id
         approvedAt
       }
       ... on GroupMembershipRequestRejectedNotification {
+        id
         rejectedAt
       }
       ... on MentionNotification {
+        id
         post {
+          id
           timestamp
         }
       }
       ... on QuoteNotification {
+        id
         quote {
+          id
           timestamp
         }
       }
       ... on ReactionNotification {
+        id
         reactions {
           reactions {
             reactedAt
@@ -35,11 +45,13 @@ query NotificationIndicator($request: NotificationRequest!) {
         }
       }
       ... on RepostNotification {
+        id
         reposts {
           repostedAt
         }
       }
       ... on PostActionExecutedNotification {
+        id
         actions {
           ... on SimpleCollectPostActionExecuted {
             executedAt
@@ -53,6 +65,7 @@ query NotificationIndicator($request: NotificationRequest!) {
         }
       }
       ... on AccountActionExecutedNotification {
+        id
         actions {
           ... on TippingAccountActionExecuted {
             executedAt
@@ -63,8 +76,12 @@ query NotificationIndicator($request: NotificationRequest!) {
         }
       }
       ... on TokenDistributedNotification {
+        id
         actionDate
       }
+    }
+    pageInfo {
+      ...PaginatedResultInfo
     }
   }
 }

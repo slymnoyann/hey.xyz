@@ -1,12 +1,15 @@
-import { ArrowsRightLeftIcon } from "@heroicons/react/24/outline";
+import { useApolloClient } from "@apollo/client";
 import { motion } from "motion/react";
-import { useCallback } from "react";
-import { Virtualizer } from "virtua";
+import { useCallback, useEffect } from "react";
 import SingleAccount from "@/components/Shared/Account/SingleAccount";
+import { RepostIcon } from "@/components/Shared/Icons/RepostIcon";
+import ListLoadMoreFooter from "@/components/Shared/ListLoadMoreFooter";
 import AccountListShimmer from "@/components/Shared/Shimmer/AccountListShimmer";
-import { EmptyState, ErrorMessage } from "@/components/Shared/UI";
+import EmptyState from "@/components/Shared/UI/EmptyState";
+import ErrorMessage from "@/components/Shared/UI/ErrorMessage";
 import cn from "@/helpers/cn";
-import useLoadMoreOnIntersect from "@/hooks/useLoadMoreOnIntersect";
+import { refetchPostShareReferences } from "@/helpers/refetchPostShareReferences";
+import { useLocale } from "@/hooks/useLocale";
 import {
   PageSize,
   PostReferenceType,
@@ -21,7 +24,17 @@ interface RepostsProps {
 }
 
 const Reposts = ({ postId }: RepostsProps) => {
+  const { t } = useLocale();
   const { currentAccount } = useAccountStore();
+  const client = useApolloClient();
+
+  useEffect(() => {
+    if (!postId) {
+      return;
+    }
+
+    void refetchPostShareReferences(client, postId);
+  }, [client, postId]);
 
   const request: WhoReferencedPostRequest = {
     pageSize: PageSize.Fifty,
@@ -29,10 +42,11 @@ const Reposts = ({ postId }: RepostsProps) => {
     referenceTypes: [PostReferenceType.RepostOf]
   };
 
-  const { data, error, fetchMore, loading } = useWhoReferencedPostQuery({
-    skip: !postId,
-    variables: { request }
-  });
+  const { data, error, fetchMore, loading, refetch } =
+    useWhoReferencedPostQuery({
+      skip: !postId,
+      variables: { request }
+    });
 
   const accounts = data?.whoReferencedPost?.items;
   const pageInfo = data?.whoReferencedPost?.pageInfo;
@@ -46,8 +60,6 @@ const Reposts = ({ postId }: RepostsProps) => {
     }
   }, [fetchMore, hasMore, pageInfo?.next, request]);
 
-  const loadMoreRef = useLoadMoreOnIntersect(handleEndReached);
-
   if (loading) {
     return <AccountListShimmer />;
   }
@@ -57,8 +69,8 @@ const Reposts = ({ postId }: RepostsProps) => {
       <div className="p-5">
         <EmptyState
           hideCard
-          icon={<ArrowsRightLeftIcon className="size-8" />}
-          message="No reposts."
+          icon={<RepostIcon className="size-icon-3xl" />}
+          message={t("shared.modal.reposts.empty")}
         />
       </div>
     );
@@ -69,36 +81,39 @@ const Reposts = ({ postId }: RepostsProps) => {
       <ErrorMessage
         className="m-5"
         error={error}
-        title="Failed to load reposts"
+        onRetry={refetch}
+        title={t("shared.modal.reposts.failedToLoad")}
       />
     );
   }
 
   return (
     <div className="max-h-[80vh] overflow-y-auto">
-      <Virtualizer>
-        {accounts.map((account, index) => (
-          <motion.div
-            animate="visible"
-            className={cn(
-              "divider p-5",
-              index === accounts.length - 1 && "border-b-0"
-            )}
-            initial="hidden"
-            key={account.address}
-            variants={accountsList}
-          >
-            <SingleAccount
-              account={account}
-              hideFollowButton={currentAccount?.address === account.address}
-              hideUnfollowButton={currentAccount?.address === account.address}
-              showBio
-              showUserPreview={false}
-            />
-          </motion.div>
-        ))}
-        {hasMore && <span ref={loadMoreRef} />}
-      </Virtualizer>
+      {accounts.map((account, index) => (
+        <motion.div
+          animate="visible"
+          className={cn(
+            "divider p-5",
+            index === accounts.length - 1 && "border-b-0"
+          )}
+          initial="hidden"
+          key={account.address}
+          variants={accountsList}
+        >
+          <SingleAccount
+            account={account}
+            hideFollowButton={currentAccount?.address === account.address}
+            hideUnfollowButton={currentAccount?.address === account.address}
+            showBio
+            showUserPreview={false}
+          />
+        </motion.div>
+      ))}
+      <ListLoadMoreFooter
+        compact
+        hasMore={Boolean(hasMore)}
+        onLoadMore={handleEndReached}
+      />
     </div>
   );
 };

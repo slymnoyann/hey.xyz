@@ -2,17 +2,16 @@ import { PauseIcon, PlayIcon } from "@heroicons/react/24/solid";
 import type { APITypes } from "plyr-react";
 import type { ChangeEvent } from "react";
 import { useEffect, useRef, useState } from "react";
-import { z } from "zod";
+import { createAudioPostSchema } from "@/helpers/audioPostSchema";
+import cn from "@/helpers/cn";
+import { FORM_CONTROL_FONT_CLASS } from "@/helpers/interactionStyles";
 import stopEventPropagation from "@/helpers/stopEventPropagation";
+import { useLocale } from "@/hooks/useLocale";
 import { usePostAudioStore } from "@/store/non-persisted/post/usePostAudioStore";
 import CoverImage from "./CoverImage";
 import Player from "./Player";
 
-export const AudioPostSchema = z.object({
-  artist: z.string().trim().min(1, { message: "Invalid artist name" }),
-  cover: z.string().trim().min(1, { message: "Invalid cover image" }),
-  title: z.string().trim().min(1, { message: "Invalid audio title" })
-});
+export { createAudioPostSchema };
 
 interface AudioProps {
   artist?: string;
@@ -23,6 +22,7 @@ interface AudioProps {
 }
 
 const Audio = ({ artist, isNew = false, poster, src, title }: AudioProps) => {
+  const { t } = useLocale();
   const { audioPost, setAudioPost } = usePostAudioStore();
   const [newPreviewUri, setNewPreviewUri] = useState<null | string>(null);
   const [playing, setPlaying] = useState(false);
@@ -61,7 +61,7 @@ const Audio = ({ artist, isNew = false, poster, src, title }: AudioProps) => {
 
   return (
     <div
-      className="overflow-hidden rounded-xl border border-gray-200 bg-gray-500 p-0 dark:border-gray-700"
+      className="overflow-hidden rounded-control border border-border-default bg-black p-0"
       onClick={stopEventPropagation}
       style={{ backgroundImage: `url(${isNew ? newPreviewUri : poster})` }}
     >
@@ -78,11 +78,19 @@ const Audio = ({ artist, isNew = false, poster, src, title }: AudioProps) => {
         <div className="flex w-full flex-col justify-between truncate py-1 md:px-2">
           <div className="mt-3 flex justify-between md:mt-7">
             <div className="flex w-full items-center space-x-2.5 truncate">
-              <button onClick={handlePlayPause} type="button">
+              <button
+                aria-label={
+                  playing && !playerRef.current?.plyr.paused
+                    ? t("shared.audio.pause")
+                    : t("shared.audio.play")
+                }
+                onClick={handlePlayPause}
+                type="button"
+              >
                 {playing && !playerRef.current?.plyr.paused ? (
-                  <PauseIcon className="size-12 text-gray-100 hover:text-white" />
+                  <PauseIcon className="size-icon-hero text-white transition-colors duration-150 ease-standard hover:text-white" />
                 ) : (
-                  <PlayIcon className="size-12 text-gray-100 hover:text-white" />
+                  <PlayIcon className="size-icon-hero text-white transition-colors duration-150 ease-standard hover:text-white" />
                 )}
               </button>
               <div className="w-full truncate pr-3">
@@ -93,15 +101,18 @@ const Audio = ({ artist, isNew = false, poster, src, title }: AudioProps) => {
                       className="border-none bg-transparent p-0 text-lg text-white placeholder:text-white focus:ring-0"
                       name="title"
                       onChange={handleChange}
-                      placeholder="Add title"
+                      placeholder={t("shared.audio.addTitle")}
                       value={audioPost.title}
                     />
                     <input
                       autoComplete="off"
-                      className="border-none bg-transparent p-0 text-white/70 placeholder:text-white/70 focus:ring-0"
+                      className={cn(
+                        "border-none bg-transparent p-0 text-white/70 placeholder:text-white/70 focus:ring-0",
+                        FORM_CONTROL_FONT_CLASS
+                      )}
                       name="artist"
                       onChange={handleChange}
-                      placeholder="Add artist"
+                      placeholder={t("shared.audio.addArtist")}
                       value={audioPost.artist}
                     />
                   </div>

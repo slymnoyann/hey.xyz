@@ -17,9 +17,10 @@ const Slug = ({
   return (
     <span
       className={cn(
-        useBrandColor ? "text-brand-500" : "text-gray-500 dark:text-gray-200",
+        useBrandColor ? "text-brand-text" : "text-text-secondary",
         className
       )}
+      translate="no"
     >
       {prefix}
       {slug}

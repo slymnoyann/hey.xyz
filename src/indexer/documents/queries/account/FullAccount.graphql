@@ -6,6 +6,14 @@ query FullAccount(
     ...Account
   }
   accountStats(request: $accountStatsRequest) {
+    feedStats {
+      posts
+      comments
+      reposts
+      quotes
+      reacted
+      reactions
+    }
     graphFollowStats {
       followers
       following

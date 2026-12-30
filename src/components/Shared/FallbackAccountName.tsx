@@ -3,12 +3,14 @@ import { memo } from "react";
 import AccountLink from "@/components/Shared/Account/AccountLink";
 import getAccount from "@/helpers//getAccount";
 import cn from "@/helpers/cn";
-import type { AccountFragment } from "@/indexer/generated";
+import { useLocale } from "@/hooks/useLocale";
+import { formatTranslation } from "@/i18n/formatTranslation";
+import type { AccountLike } from "@/types/lensFragments";
 import Slug from "./Slug";
 
 interface FallbackAccountNameProps {
   className?: string;
-  account?: AccountFragment;
+  account?: AccountLike;
   separator?: ReactNode;
 }
 
@@ -17,6 +19,8 @@ const FallbackAccountName = ({
   account,
   separator = ""
 }: FallbackAccountNameProps) => {
+  const { t } = useLocale();
+
   if (!account) {
     return null;
   }
@@ -28,9 +32,11 @@ const FallbackAccountName = ({
     <>
       <AccountLink
         account={account}
-        aria-label={`Account of ${name || username}`}
+        aria-label={formatTranslation(t("account.accountOfAria"), {
+          name: name || username
+        })}
         className={cn(
-          "max-w-sm truncate outline-hidden hover:underline focus:underline",
+          "max-w-sm truncate outline-hidden hover:underline focus-visible:underline",
           className
         )}
       >

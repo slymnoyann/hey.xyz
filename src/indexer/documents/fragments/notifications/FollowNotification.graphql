@@ -3,7 +3,7 @@ fragment FollowNotification on FollowNotification {
   followers {
     followedAt
     account {
-      ...Account
+      ...NotificationAccount
     }
   }
 }

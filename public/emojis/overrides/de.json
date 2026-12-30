@@ -1,0 +1,18 @@
+{
+  "🦖": {
+    "description": "Tyrannosaurus Rex",
+    "tags": ["dinosaurier", "t-rex", "tyrannosaurus"]
+  },
+  "🕉️": {
+    "description": "Om-Symbol",
+    "tags": ["hinduismus", "om", "symbol"]
+  },
+  "➕": {
+    "description": "Pluszeichen",
+    "tags": ["addieren", "plus", "zeichen"]
+  },
+  "➖": {
+    "description": "Minuszeichen",
+    "tags": ["minus", "subtrahieren", "zeichen"]
+  }
+}

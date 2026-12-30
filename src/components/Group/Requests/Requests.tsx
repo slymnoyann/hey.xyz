@@ -7,15 +7,17 @@ import { UsersIcon } from "@heroicons/react/24/outline";
 import { motion } from "motion/react";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
-import { Virtualizer } from "virtua";
 import SingleAccount from "@/components/Shared/Account/SingleAccount";
+import ListLoadMoreFooter from "@/components/Shared/ListLoadMoreFooter";
 import Loader from "@/components/Shared/Loader";
 import AccountListShimmer from "@/components/Shared/Shimmer/AccountListShimmer";
-import { Button, EmptyState, ErrorMessage } from "@/components/Shared/UI";
+import Button from "@/components/Shared/UI/Button";
+import EmptyState from "@/components/Shared/UI/EmptyState";
+import ErrorMessage from "@/components/Shared/UI/ErrorMessage";
 import { ERRORS } from "@/data/errors";
 import cn from "@/helpers/cn";
 import errorToast from "@/helpers/errorToast";
-import useLoadMoreOnIntersect from "@/hooks/useLoadMoreOnIntersect";
+import { useLocale } from "@/hooks/useLocale";
 import useTransactionLifecycle from "@/hooks/useTransactionLifecycle";
 import {
   type AccountFragment,
@@ -33,8 +35,9 @@ interface RequestsProps {
 }
 
 const Requests = ({ groupAddress }: RequestsProps) => {
+  const { t } = useLocale();
   const client = useApolloClient();
-  const [isSubmitting, setIsSubmitting] = useState<string | null>(null);
+  const [answeredAddress, setAnsweredAddress] = useState<string | null>(null);
   const handleTransactionLifecycle = useTransactionLifecycle();
 
   const request: GroupMembershipRequestsRequest = {
@@ -47,6 +50,13 @@ const Requests = ({ groupAddress }: RequestsProps) => {
   });
 
   const requests = data?.groupMembershipRequests.items;
+  // Until its row is off the list, which is a moment after the answer lands:
+  // the buttons would otherwise come back on a row that is already done.
+  const isSubmitting = requests?.some(
+    ({ account }) => account.address === answeredAddress
+  )
+    ? answeredAddress
+    : null;
   const pageInfo = data?.groupMembershipRequests.pageInfo;
   const hasMore = pageInfo?.next;
 
@@ -57,8 +67,6 @@ const Requests = ({ groupAddress }: RequestsProps) => {
       });
     }
   }, [fetchMore, hasMore, pageInfo?.next, request]);
-
-  const loadMoreRef = useLoadMoreOnIntersect(handleEndReached);
 
   const updateCache = useCallback(
     (account: AccountFragment, isApproval: boolean) => {
@@ -143,12 +151,13 @@ const Requests = ({ groupAddress }: RequestsProps) => {
 
   const onCompleted = (account: AccountFragment, isApproval: boolean) => {
     updateCache(account, isApproval);
-    setIsSubmitting(null);
-    toast.success(isApproval ? "Request approved" : "Request rejected");
+    toast.success(
+      isApproval ? t("group.requests.approved") : t("group.requests.rejected")
+    );
   };
 
   const onError = useCallback((error: ApolloClientError) => {
-    setIsSubmitting(null);
+    setAnsweredAddress(null);
     errorToast(error);
   }, []);
 
@@ -160,7 +169,7 @@ const Requests = ({ groupAddress }: RequestsProps) => {
   });
 
   const handleApprove = async (account: AccountFragment) => {
-    setIsSubmitting(account.address);
+    setAnsweredAddress(account.address);
 
     const result = await approveRequest({
       variables: {
@@ -201,7 +210,7 @@ const Requests = ({ groupAddress }: RequestsProps) => {
   };
 
   const handleReject = async (account: AccountFragment) => {
-    setIsSubmitting(account.address);
+    setAnsweredAddress(account.address);
 
     const result = await rejectRequest({
       variables: {
@@ -243,7 +252,7 @@ const Requests = ({ groupAddress }: RequestsProps) => {
       <ErrorMessage
         className="m-5"
         error={error}
-        title="Failed to load membership requests"
+        title={t("group.requests.failedToLoad")}
       />
     );
   }
@@ -253,60 +262,62 @@ const Requests = ({ groupAddress }: RequestsProps) => {
       <EmptyState
         className="text-sm"
         hideCard
-        icon={<UsersIcon className="size-8" />}
-        message="Group doesn't have any membership requests."
+        icon={<UsersIcon className="size-icon-3xl" />}
+        message={t("group.requests.empty")}
       />
     );
   }
 
   return (
     <div className="max-h-[80vh] overflow-y-auto">
-      <Virtualizer>
-        {requests.map((request, index) => (
-          <motion.div
-            animate="visible"
-            className={cn(
-              "divider flex items-center justify-between gap-x-4 p-5",
-              index === requests.length - 1 && "border-b-0"
-            )}
-            initial="hidden"
-            key={request.account.address}
-            variants={accountsList}
-          >
-            <div className="min-w-0 flex-1">
-              <SingleAccount
-                account={request.account}
-                hideFollowButton
-                hideUnfollowButton
-                showUserPreview
-              />
+      {requests.map((request, index) => (
+        <motion.div
+          animate="visible"
+          className={cn(
+            "divider flex items-center justify-between gap-x-4 p-5",
+            index === requests.length - 1 && "border-b-0"
+          )}
+          initial="hidden"
+          key={request.account.address}
+          variants={accountsList}
+        >
+          <div className="min-w-0 flex-1">
+            <SingleAccount
+              account={request.account}
+              hideFollowButton
+              hideUnfollowButton
+              showUserPreview
+            />
+          </div>
+          {isSubmitting === request.account.address ? (
+            <Loader className="mr-1" small />
+          ) : (
+            <div className="flex shrink-0 items-center gap-x-2">
+              <Button
+                disabled={Boolean(isSubmitting)}
+                onClick={() => handleApprove(request.account)}
+                outline
+                size="sm"
+              >
+                {t("group.requests.approve")}
+              </Button>
+              <Button
+                disabled={Boolean(isSubmitting)}
+                onClick={() => handleReject(request.account)}
+                outline
+                size="sm"
+              >
+                {t("group.requests.reject")}
+              </Button>
             </div>
-            {isSubmitting === request.account.address ? (
-              <Loader className="mr-1" small />
-            ) : (
-              <div className="flex shrink-0 items-center gap-x-2">
-                <Button
-                  disabled={Boolean(isSubmitting)}
-                  onClick={() => handleApprove(request.account)}
-                  outline
-                  size="sm"
-                >
-                  Approve
-                </Button>
-                <Button
-                  disabled={Boolean(isSubmitting)}
-                  onClick={() => handleReject(request.account)}
-                  outline
-                  size="sm"
-                >
-                  Reject
-                </Button>
-              </div>
-            )}
-          </motion.div>
-        ))}
-        {hasMore && <div className="h-0.5" ref={loadMoreRef} />}
-      </Virtualizer>
+          )}
+        </motion.div>
+      ))}
+      <ListLoadMoreFooter
+        compact
+        hasMore={Boolean(hasMore)}
+        onLoadMore={handleEndReached}
+      />
     </div>
   );
 };

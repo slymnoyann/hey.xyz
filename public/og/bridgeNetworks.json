@@ -1,0 +1,512 @@
+{
+  "index": {
+    "description": "Bridge and swap on Hey moves Base ETH to a network gas token, including GHO on Lens, after a live route.",
+    "title": "Bridge and swap tokens across Hey"
+  },
+  "networks": [
+    {
+      "chainId": 16661,
+      "description": "0G Mainnet Bridge and swap sends Base ETH to 0G, the 0G Mainnet gas token, on a live Hey route.",
+      "name": "0G Mainnet",
+      "nativeSymbol": "0G",
+      "slug": "0g-mainnet",
+      "title": "0G Mainnet Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 33139,
+      "description": "Apechain Bridge and swap sends Base ETH to APE, the Apechain gas token, on a live Hey route.",
+      "name": "Apechain",
+      "nativeSymbol": "APE",
+      "slug": "apechain",
+      "title": "Apechain Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 42161,
+      "description": "Arbitrum Bridge and swap sends Base ETH to ETH, the Arbitrum gas token, on a live Hey route.",
+      "name": "Arbitrum",
+      "nativeSymbol": "ETH",
+      "slug": "arbitrum",
+      "title": "Arbitrum Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 42170,
+      "description": "Arbitrum Nova Bridge and swap sends Base ETH to ETH, the Arbitrum Nova gas token, on a live Hey route.",
+      "name": "Arbitrum Nova",
+      "nativeSymbol": "ETH",
+      "slug": "arbitrum-nova",
+      "title": "Arbitrum Nova Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 5042,
+      "description": "Arc Bridge and swap sends Base ETH to USDC, the Arc gas token, on a live Hey route.",
+      "name": "Arc",
+      "nativeSymbol": "USDC",
+      "slug": "arc",
+      "title": "Arc Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 43114,
+      "description": "Avalanche Bridge and swap sends Base ETH to AVAX, the Avalanche gas token, on a live Hey route.",
+      "name": "Avalanche",
+      "nativeSymbol": "AVAX",
+      "slug": "avalanche",
+      "title": "Avalanche Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 8453,
+      "description": "Base Bridge and swap exchanges ETH for USDC on Base, with a live Hey quote before you confirm.",
+      "name": "Base",
+      "nativeSymbol": "ETH",
+      "slug": "base",
+      "title": "Base Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 80094,
+      "description": "Berachain Bridge and swap sends Base ETH to BERA, the Berachain gas token, on a live Hey route.",
+      "name": "Berachain",
+      "nativeSymbol": "BERA",
+      "slug": "berachain",
+      "title": "Berachain Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 60808,
+      "description": "BOB Bridge and swap sends Base ETH to ETH, the BOB gas token, on a live Hey route.",
+      "name": "BOB",
+      "nativeSymbol": "ETH",
+      "slug": "bob",
+      "title": "BOB Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 288,
+      "description": "Boba Bridge and swap sends Base ETH to ETH, the Boba gas token, on a live Hey route.",
+      "name": "Boba",
+      "nativeSymbol": "ETH",
+      "slug": "boba",
+      "title": "Boba Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 56,
+      "description": "BSC Bridge and swap sends Base ETH to BNB, the BSC gas token, on a live Hey route.",
+      "name": "BSC",
+      "nativeSymbol": "BNB",
+      "slug": "bsc",
+      "title": "BSC Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 42220,
+      "description": "Celo Bridge and swap sends Base ETH to CELO, the Celo gas token, on a live Hey route.",
+      "name": "Celo",
+      "nativeSymbol": "CELO",
+      "slug": "celo",
+      "title": "Celo Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 25,
+      "description": "Cronos Bridge and swap sends Base ETH to CRO, the Cronos gas token, on a live Hey route.",
+      "name": "Cronos",
+      "nativeSymbol": "CRO",
+      "slug": "cronos",
+      "title": "Cronos Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 1,
+      "description": "Ethereum Bridge and swap sends Base ETH to ETH, the Ethereum gas token, on a live Hey route.",
+      "name": "Ethereum",
+      "nativeSymbol": "ETH",
+      "slug": "ethereum",
+      "title": "Ethereum Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 42793,
+      "description": "Etherlink Bridge and swap sends Base ETH to XTZ, the Etherlink gas token, on a live Hey route.",
+      "name": "Etherlink",
+      "nativeSymbol": "XTZ",
+      "slug": "etherlink",
+      "title": "Etherlink Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 14,
+      "description": "Flare Bridge and swap sends Base ETH to FLR, the Flare gas token, on a live Hey route.",
+      "name": "Flare",
+      "nativeSymbol": "FLR",
+      "slug": "flare",
+      "title": "Flare Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 747,
+      "description": "Flow Bridge and swap sends Base ETH to FLOW, the Flow gas token, on a live Hey route.",
+      "name": "Flow",
+      "nativeSymbol": "FLOW",
+      "slug": "flow",
+      "title": "Flow Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 252,
+      "description": "Fraxtal Bridge and swap sends Base ETH to FRAX, the Fraxtal gas token, on a live Hey route.",
+      "name": "Fraxtal",
+      "nativeSymbol": "FRAX",
+      "slug": "fraxtal",
+      "title": "Fraxtal Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 122,
+      "description": "FUSE Bridge and swap sends Base ETH to FUSE, the FUSE gas token, on a live Hey route.",
+      "name": "FUSE",
+      "nativeSymbol": "FUSE",
+      "slug": "fuse",
+      "title": "FUSE Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 100,
+      "description": "Gnosis Bridge and swap sends Base ETH to xDAI, the Gnosis gas token, on a live Hey route.",
+      "name": "Gnosis",
+      "nativeSymbol": "xDAI",
+      "slug": "gnosis",
+      "title": "Gnosis Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 1625,
+      "description": "Gravity Bridge and swap sends Base ETH to G, the Gravity gas token, on a live Hey route.",
+      "name": "Gravity",
+      "nativeSymbol": "G",
+      "slug": "gravity",
+      "title": "Gravity Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 43111,
+      "description": "Hemi Bridge and swap sends Base ETH to ETH, the Hemi gas token, on a live Hey route.",
+      "name": "Hemi",
+      "nativeSymbol": "ETH",
+      "slug": "hemi",
+      "title": "Hemi Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 999,
+      "description": "HyperEVM Bridge and swap sends Base ETH to HYPE, the HyperEVM gas token, on a live Hey route.",
+      "name": "HyperEVM",
+      "nativeSymbol": "HYPE",
+      "slug": "hyperevm",
+      "title": "HyperEVM Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 1337,
+      "description": "Hyperliquid Bridge and swap sends Base ETH to USDC, the Hyperliquid gas token, on a live Hey route.",
+      "name": "Hyperliquid",
+      "nativeSymbol": "USDC",
+      "slug": "hyperliquid",
+      "title": "Hyperliquid Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 13371,
+      "description": "Immutable zkEVM Bridge and swap sends Base ETH to IMX, the Immutable zkEVM gas token, on a live Hey route.",
+      "name": "Immutable zkEVM",
+      "nativeSymbol": "IMX",
+      "slug": "immutable-zkevm",
+      "title": "Immutable zkEVM Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 1776,
+      "description": "Injective Bridge and swap sends Base ETH to INJ, the Injective gas token, on a live Hey route.",
+      "name": "Injective",
+      "nativeSymbol": "INJ",
+      "slug": "injective",
+      "title": "Injective Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 57073,
+      "description": "Ink Bridge and swap sends Base ETH to ETH, the Ink gas token, on a live Hey route.",
+      "name": "Ink",
+      "nativeSymbol": "ETH",
+      "slug": "ink",
+      "title": "Ink Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 8217,
+      "description": "Kaia Bridge and swap sends Base ETH to KAIA, the Kaia gas token, on a live Hey route.",
+      "name": "Kaia",
+      "nativeSymbol": "KAIA",
+      "slug": "kaia",
+      "title": "Kaia Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 747474,
+      "description": "Katana Bridge and swap sends Base ETH to ETH, the Katana gas token, on a live Hey route.",
+      "name": "Katana",
+      "nativeSymbol": "ETH",
+      "slug": "katana",
+      "title": "Katana Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 232,
+      "description": "Lens Bridge and swap sends Base ETH to GHO, the Lens gas token, on a live Hey route.",
+      "name": "Lens",
+      "nativeSymbol": "GHO",
+      "slug": "lens",
+      "title": "Lens Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 3586256,
+      "description": "Lighter Bridge and swap sends Base ETH to USDC, the Lighter gas token, on a live Hey route.",
+      "name": "Lighter",
+      "nativeSymbol": "USDC",
+      "slug": "lighter",
+      "title": "Lighter Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 59144,
+      "description": "Linea Bridge and swap sends Base ETH to ETH, the Linea gas token, on a live Hey route.",
+      "name": "Linea",
+      "nativeSymbol": "ETH",
+      "slug": "linea",
+      "title": "Linea Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 1135,
+      "description": "Lisk Bridge and swap sends Base ETH to ETH, the Lisk gas token, on a live Hey route.",
+      "name": "Lisk",
+      "nativeSymbol": "ETH",
+      "slug": "lisk",
+      "title": "Lisk Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 5000,
+      "description": "Mantle Bridge and swap sends Base ETH to MNT, the Mantle gas token, on a live Hey route.",
+      "name": "Mantle",
+      "nativeSymbol": "MNT",
+      "slug": "mantle",
+      "title": "Mantle Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 4326,
+      "description": "MegaETH Bridge and swap sends Base ETH to ETH, the MegaETH gas token, on a live Hey route.",
+      "name": "MegaETH",
+      "nativeSymbol": "ETH",
+      "slug": "megaeth",
+      "title": "MegaETH Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 1088,
+      "description": "Metis Bridge and swap sends Base ETH to METIS, the Metis gas token, on a live Hey route.",
+      "name": "Metis",
+      "nativeSymbol": "METIS",
+      "slug": "metis",
+      "title": "Metis Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 34443,
+      "description": "Mode Bridge and swap sends Base ETH to ETH, the Mode gas token, on a live Hey route.",
+      "name": "Mode",
+      "nativeSymbol": "ETH",
+      "slug": "mode",
+      "title": "Mode Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 143,
+      "description": "Monad Bridge and swap sends Base ETH to MON, the Monad gas token, on a live Hey route.",
+      "name": "Monad",
+      "nativeSymbol": "MON",
+      "slug": "monad",
+      "title": "Monad Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 2818,
+      "description": "Morph Bridge and swap sends Base ETH to ETH, the Morph gas token, on a live Hey route.",
+      "name": "Morph",
+      "nativeSymbol": "ETH",
+      "slug": "morph",
+      "title": "Morph Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 10,
+      "description": "OP Mainnet Bridge and swap sends Base ETH to ETH, the OP Mainnet gas token, on a live Hey route.",
+      "name": "OP Mainnet",
+      "nativeSymbol": "ETH",
+      "slug": "op-mainnet",
+      "title": "OP Mainnet Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 204,
+      "description": "opBNB Bridge and swap sends Base ETH to BNB, the opBNB gas token, on a live Hey route.",
+      "name": "opBNB",
+      "nativeSymbol": "BNB",
+      "slug": "opbnb",
+      "title": "opBNB Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 1672,
+      "description": "Pharos Mainnet Bridge and swap sends Base ETH to PROS, the Pharos Mainnet gas token, on a live Hey route.",
+      "name": "Pharos Mainnet",
+      "nativeSymbol": "PROS",
+      "slug": "pharos-mainnet",
+      "title": "Pharos Mainnet Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 9745,
+      "description": "Plasma Bridge and swap sends Base ETH to XPL, the Plasma gas token, on a live Hey route.",
+      "name": "Plasma",
+      "nativeSymbol": "XPL",
+      "slug": "plasma",
+      "title": "Plasma Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 98866,
+      "description": "Plume Bridge and swap sends Base ETH to PLUME, the Plume gas token, on a live Hey route.",
+      "name": "Plume",
+      "nativeSymbol": "PLUME",
+      "slug": "plume",
+      "title": "Plume Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 137,
+      "description": "Polygon Bridge and swap sends Base ETH to POL, the Polygon gas token, on a live Hey route.",
+      "name": "Polygon",
+      "nativeSymbol": "POL",
+      "slug": "polygon",
+      "title": "Polygon Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 4663,
+      "description": "Robinhood Chain Bridge and swap sends Base ETH to ETH, the Robinhood Chain gas token, on a live Hey route.",
+      "name": "Robinhood Chain",
+      "nativeSymbol": "ETH",
+      "slug": "robinhood-chain",
+      "title": "Robinhood Chain Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 2020,
+      "description": "Ronin Bridge and swap sends Base ETH to RON, the Ronin gas token, on a live Hey route.",
+      "name": "Ronin",
+      "nativeSymbol": "RON",
+      "slug": "ronin",
+      "title": "Ronin Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 30,
+      "description": "Rootstock Bridge and swap sends Base ETH to RBTC, the Rootstock gas token, on a live Hey route.",
+      "name": "Rootstock",
+      "nativeSymbol": "RBTC",
+      "slug": "rootstock",
+      "title": "Rootstock Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 534352,
+      "description": "Scroll Bridge and swap sends Base ETH to ETH, the Scroll gas token, on a live Hey route.",
+      "name": "Scroll",
+      "nativeSymbol": "ETH",
+      "slug": "scroll",
+      "title": "Scroll Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 1329,
+      "description": "Sei Bridge and swap sends Base ETH to SEI, the Sei gas token, on a live Hey route.",
+      "name": "Sei",
+      "nativeSymbol": "SEI",
+      "slug": "sei",
+      "title": "Sei Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 5031,
+      "description": "Somnia Bridge and swap sends Base ETH to SOMI, the Somnia gas token, on a live Hey route.",
+      "name": "Somnia",
+      "nativeSymbol": "SOMI",
+      "slug": "somnia",
+      "title": "Somnia Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 1868,
+      "description": "Soneium Bridge and swap sends Base ETH to ETH, the Soneium gas token, on a live Hey route.",
+      "name": "Soneium",
+      "nativeSymbol": "ETH",
+      "slug": "soneium",
+      "title": "Soneium Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 146,
+      "description": "Sonic Bridge and swap sends Base ETH to S, the Sonic gas token, on a live Hey route.",
+      "name": "Sonic",
+      "nativeSymbol": "S",
+      "slug": "sonic",
+      "title": "Sonic Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 988,
+      "description": "Stable Bridge and swap sends Base ETH to USDT0, the Stable gas token, on a live Hey route.",
+      "name": "Stable",
+      "nativeSymbol": "USDT0",
+      "slug": "stable",
+      "title": "Stable Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 40,
+      "description": "Telos Bridge and swap sends Base ETH to TLOS, the Telos gas token, on a live Hey route.",
+      "name": "Telos",
+      "nativeSymbol": "TLOS",
+      "slug": "telos",
+      "title": "Telos Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 4217,
+      "description": "Tempo Bridge and swap sends Base ETH to PathUSD, the Tempo gas token, on a live Hey route.",
+      "name": "Tempo",
+      "nativeSymbol": "PathUSD",
+      "slug": "tempo",
+      "title": "Tempo Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 130,
+      "description": "Unichain Bridge and swap sends Base ETH to ETH, the Unichain gas token, on a live Hey route.",
+      "name": "Unichain",
+      "nativeSymbol": "ETH",
+      "slug": "unichain",
+      "title": "Unichain Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 1480,
+      "description": "Vana Bridge and swap sends Base ETH to VAN, the Vana gas token, on a live Hey route.",
+      "name": "Vana",
+      "nativeSymbol": "VAN",
+      "slug": "vana",
+      "title": "Vana Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 88,
+      "description": "Viction Bridge and swap sends Base ETH to VIC, the Viction gas token, on a live Hey route.",
+      "name": "Viction",
+      "nativeSymbol": "VIC",
+      "slug": "viction",
+      "title": "Viction Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 480,
+      "description": "World Chain Bridge and swap sends Base ETH to ETH, the World Chain gas token, on a live Hey route.",
+      "name": "World Chain",
+      "nativeSymbol": "ETH",
+      "slug": "world-chain",
+      "title": "World Chain Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 50,
+      "description": "XDC Bridge and swap sends Base ETH to XDC, the XDC gas token, on a live Hey route.",
+      "name": "XDC",
+      "nativeSymbol": "XDC",
+      "slug": "xdc",
+      "title": "XDC Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 196,
+      "description": "XLayer Bridge and swap sends Base ETH to OKB, the XLayer gas token, on a live Hey route.",
+      "name": "XLayer",
+      "nativeSymbol": "OKB",
+      "slug": "xlayer",
+      "title": "XLayer Bridge and swap tokens on Hey"
+    },
+    {
+      "chainId": 324,
+      "description": "zkSync Bridge and swap sends Base ETH to ETH, the zkSync gas token, on a live Hey route.",
+      "name": "zkSync",
+      "nativeSymbol": "ETH",
+      "slug": "zksync",
+      "title": "zkSync Bridge and swap tokens on Hey"
+    }
+  ]
+}

@@ -1,3 +1,2 @@
-import Editor from "./Editor";
-export { Editor };
+export { ComposerEditorProvider, default as Editor } from "./Editor";
 export { useEditorContext, withEditorContext } from "./EditorHandle";

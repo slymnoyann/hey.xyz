@@ -1,0 +1,15 @@
+{
+  "config": {
+    "platform": {
+      "php": "8.2.27"
+    },
+    "sort-packages": true
+  },
+  "description": "Hey production PHP helpers. embed/embed is pinned for /unfurl.",
+  "name": "hey/web",
+  "require": {
+    "embed/embed": "4.6.2",
+    "nyholm/psr7": "^1.8.2",
+    "php": "^8.2"
+  }
+}

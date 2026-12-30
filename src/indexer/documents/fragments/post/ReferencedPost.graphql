@@ -7,6 +7,7 @@ fragment ReferencedPost on Post {
     ...PostFeedInfo
   }
   app {
+    address
     metadata {
       name
     }
@@ -17,17 +18,34 @@ fragment ReferencedPost on Post {
   metadata {
     ...PostMetadata
   }
-  stats {
+  # Upstream: replace with HEY_POST_STATS_REQUEST_INTENDED_GQL when Lens
+  # PostStatsParams gains visibilityFilter / relevancyFilter / apps.
+  stats(request: { includeModeratorFlagged: false }) {
     ...PostStats
   }
   operations {
     ...LoggedInPostOperations
   }
   actions {
-    __typename
+    ...PostAction
   }
   mentions {
     ...PostMention
   }
   timestamp
+  root {
+    id
+    slug
+    author {
+      address
+    }
+  }
+  rules {
+    required {
+      ...PostRule
+    }
+    anyOf {
+      ...PostRule
+    }
+  }
 }

@@ -1,0 +1,904 @@
+{
+  "keys": {
+    "account.editAccountShort": {
+      "en": "Edit",
+      "tr": "Düzenle"
+    },
+    "account.feed.feed": {
+      "en": "Feed",
+      "tr": "Akış"
+    },
+    "account.feed.guestFeed.message": {
+      "en": "Log in with a Lens account to see this profile's posts.",
+      "tr": "Bu profildeki paylaşımları görmek için bir Lens hesabıyla giriş yapın."
+    },
+    "account.feed.guestFeed.title": {
+      "en": "Log in to see posts",
+      "tr": "Paylaşımları görmek için giriş yapın"
+    },
+    "account.feed.media": {
+      "en": "Media",
+      "tr": "Medya"
+    },
+    "account.follower": {
+      "en": "Follower",
+      "tr": "Takipçi"
+    },
+    "account.joined": {
+      "en": "Joined {date}",
+      "tr": "Katıldı: {date}"
+    },
+    "account.socialPayment.breakdownHeading": {
+      "en": "On-chain breakdown",
+      "tr": "Zincir üstü döküm"
+    },
+    "account.socialPayment.breakdownNote": {
+      "en": "Total is Action Hub plus Post Rule. Each paid interaction should settle through one path; if both rows are non-zero, compare them against visible comments, reposts, and quotes.",
+      "tr": "Toplam, Action Hub ile Post Rule tutarlarının toplamıdır. Her ücretli etkileşim tek bir yoldan ödenmelidir; her iki satır da sıfırdan büyükse, görünen yorum, yeniden paylaşım ve alıntılarla karşılaştırın."
+    },
+    "account.socialPayment.breakdownTotal": {
+      "en": "Total",
+      "tr": "Toplam"
+    },
+    "common.accessibility.slider": {
+      "en": "Slider",
+      "tr": "Kaydırıcı"
+    },
+    "common.accessibility.superFollow": {
+      "en": "Super Follow",
+      "tr": "Süper takip"
+    },
+    "common.accessibility.tip": {
+      "en": "Tip",
+      "tr": "Bahşiş"
+    },
+    "common.datetime.accountJoined": {
+      "en": "MMM YYYY",
+      "tr": "MMMM YYYY"
+    },
+    "common.datetime.collectEnd": {
+      "en": "MMM D, YYYY, h:mm A",
+      "tr": "D MMM YYYY HH:mm"
+    },
+    "common.datetime.fullPost": {
+      "en": "h:mm A · MMM D, YYYY",
+      "tr": "HH:mm · D MMM YYYY"
+    },
+    "common.datetime.premiumExpiry": {
+      "en": "MMM D, YYYY",
+      "tr": "D MMMM YYYY"
+    },
+    "common.datetime.session": {
+      "en": "MMM D, YYYY - h:mm:ss A",
+      "tr": "D MMM YYYY - HH:mm:ss"
+    },
+    "common.lensLogoAlt": {
+      "en": "Lens Logo",
+      "tr": "Lens logosu"
+    },
+    "common.videoThumbnailAlt": {
+      "en": "thumbnail",
+      "tr": "Önizleme görseli"
+    },
+    "common.websiteAlt": {
+      "en": "Website",
+      "tr": "Web sitesi"
+    },
+    "common.xLogoAlt": {
+      "en": "X Logo",
+      "tr": "X logosu"
+    },
+    "connect.empty": {
+      "en": "You are already following everyone we recommend, or no suggestions are available right now.",
+      "tr": "Önerilen herkesi zaten takip ediyorsun veya şu an öneri bulunmuyor."
+    },
+    "connect.loadFailed": {
+      "en": "Failed to load connect suggestions",
+      "tr": "Bağlantı önerileri yüklenemedi"
+    },
+    "connect.sectionEnterprise": {
+      "en": "Enterprise members",
+      "tr": "Enterprise üyeler"
+    },
+    "connect.sectionPro": {
+      "en": "Pro members",
+      "tr": "Pro üyeler"
+    },
+    "footer.support": {
+      "en": "Support",
+      "tr": "Destek"
+    },
+    "group.admins.label": {
+      "en": "Admin",
+      "tr": "Yönetici"
+    },
+    "group.join.superJoin": {
+      "en": "Super Join",
+      "tr": "Süper katılım"
+    },
+    "group.monetize.superJoinTitle": {
+      "en": "Super Join",
+      "tr": "Süper katılım"
+    },
+    "group.settings.description": {
+      "en": "Description",
+      "tr": "Açıklama"
+    },
+    "group.settings.name": {
+      "en": "Name",
+      "tr": "Ad"
+    },
+    "groups.create.descriptionLabel": {
+      "en": "Description",
+      "tr": "Açıklama"
+    },
+    "groups.create.name": {
+      "en": "Name",
+      "tr": "Ad"
+    },
+    "home.composer.media": {
+      "en": "Media",
+      "tr": "Medya"
+    },
+    "home.composer.onchainGm.empty": {
+      "en": "No networks found",
+      "tr": "Ağ bulunamadı"
+    },
+    "home.composer.onchainGm.search": {
+      "en": "Search networks…",
+      "tr": "Ağ ara…"
+    },
+    "home.contentFeed.audio": {
+      "en": "Audio",
+      "tr": "Ses"
+    },
+    "home.contentFeed.images": {
+      "en": "Images",
+      "tr": "Görseller"
+    },
+    "home.contentFeed.text": {
+      "en": "Text",
+      "tr": "Metin"
+    },
+    "home.feed.discussions": {
+      "en": "Discussions",
+      "tr": "Tartışmalar"
+    },
+    "home.feed.discussionsShort": {
+      "en": "Discussions",
+      "tr": "Tartışmalar"
+    },
+    "home.feed.highlightsTrendingLabel": {
+      "en": "Trending",
+      "tr": "Trend"
+    },
+    "home.feed.loadingMore": {
+      "en": "Loading more posts…",
+      "tr": "Daha fazla gönderi aranıyor…"
+    },
+    "home.feed.loadMore": {
+      "en": "Load more",
+      "tr": "Daha fazla yükle"
+    },
+    "home.feed.loadMoreAria": {
+      "en": "Load more posts",
+      "tr": "Daha fazla gönderi yükle"
+    },
+    "home.feed.noNewPostsNow": {
+      "en": "No new posts to show right now",
+      "tr": "Şu an gösterilecek yeni gönderi yok"
+    },
+    "home.feed.searchingMore": {
+      "en": "Searching for more posts…",
+      "tr": "Daha fazla aranıyor…"
+    },
+    "home.feed.searchMoreRetry": {
+      "en": "Search again",
+      "tr": "Tekrar ara"
+    },
+    "home.feed.searchMoreRetryAria": {
+      "en": "Search for more posts again",
+      "tr": "Daha fazla gönderi aramayı tekrar dene"
+    },
+    "home.guestFeed.message": {
+      "en": "Sign in with a Lens account to explore posts on Hey.",
+      "tr": "Hey'deki paylaşımları keşfetmek için bir Lens hesabıyla giriş yapın."
+    },
+    "home.guestFeed.title": {
+      "en": "Log in to see posts",
+      "tr": "Gönderileri görmek için giriş yapın"
+    },
+    "navbar.connect": {
+      "en": "Connect",
+      "tr": "Bağlan"
+    },
+    "navbar.notifications": {
+      "en": "Notifications",
+      "tr": "Bildirimler"
+    },
+    "notifications.feed.likes": {
+      "en": "Likes",
+      "tr": "Beğeniler"
+    },
+    "notifications.feed.mentions": {
+      "en": "Mentions",
+      "tr": "Etiketler"
+    },
+    "notifications.followersModal.empty": {
+      "en": "No followers to show",
+      "tr": "Gösterilecek takipçi yok"
+    },
+    "notifications.followersModal.title": {
+      "en": "New followers",
+      "tr": "Yeni takipçiler"
+    },
+    "notifications.types.repost": {
+      "en": "repost",
+      "tr": "yeniden paylaşım"
+    },
+    "post.actions.repost": {
+      "en": "Repost",
+      "tr": "Yeniden paylaş"
+    },
+    "post.collect.platformFeeAmount": {
+      "en": "~{fee} {currency} (2.5%)",
+      "tr": "~{fee} {currency} (%2,5)"
+    },
+    "post.menu.edit": {
+      "en": "Edit",
+      "tr": "Düzenle"
+    },
+    "post.postRulePrepay.feePreview": {
+      "en": "Protocol fee required before publishing: {amount} from your Lens account.",
+      "tr": "Yayınlamadan önce protokol ücreti gerekir: Lens hesabınızdan {amount}."
+    },
+    "post.postRulePrepay.loading": {
+      "en": "Paying interaction fee from your Lens account…",
+      "tr": "Etkileşim ücreti Lens hesabınızdan ödeniyor…"
+    },
+    "post.postRulePrepay.prepaidReady": {
+      "en": "Interaction fee already paid. You can publish within 10 minutes.",
+      "tr": "Etkileşim ücreti zaten ödendi. 10 dakika içinde yayınlayabilirsiniz."
+    },
+    "post.postRulePrepay.publishing": {
+      "en": "Payment confirmed. Publishing…",
+      "tr": "Ödeme onaylandı. Yayınlanıyor…"
+    },
+    "post.postRulePrepay.stillActive": {
+      "en": "You already prepaid for this interaction. Publish within 10 minutes or wait for the slot to expire.",
+      "tr": "Bu etkileşim için zaten ön ödeme yaptınız. 10 dakika içinde yayınlayın veya sürenin dolmasını bekleyin."
+    },
+    "post.postRulePrepay.submitting": {
+      "en": "Paying fee and publishing…",
+      "tr": "Ücret ödeniyor ve yayınlanıyor…"
+    },
+    "post.publicationType.repost": {
+      "en": "Repost",
+      "tr": "Yeniden paylaşım"
+    },
+    "post.publish.publishedSuccess": {
+      "en": "Your post has been shared!",
+      "tr": "Gönderiniz paylaşıldı!"
+    },
+    "post.publish.publishedSuccessComment": {
+      "en": "Your comment has been shared!",
+      "tr": "Yorumunuz paylaşıldı!"
+    },
+    "post.publish.publishedSuccessQuote": {
+      "en": "Your quote has been shared!",
+      "tr": "Alıntınız paylaşıldı!"
+    },
+    "post.publish.stageSubmitting": {
+      "en": "Sending…",
+      "tr": "Gönderiliyor…"
+    },
+    "post.repost.label": {
+      "en": "Repost",
+      "tr": "Yeniden paylaş"
+    },
+    "post.repost.stageSubmitting": {
+      "en": "Reposting…",
+      "tr": "Yeniden paylaşılıyor…"
+    },
+    "post.stats.likesTitle": {
+      "en": "Likes",
+      "tr": "Beğeniler"
+    },
+    "post.stats.repost": {
+      "en": "Repost",
+      "tr": "Yeniden paylaşım"
+    },
+    "post.stats.repostsTitle": {
+      "en": "Reposts",
+      "tr": "Yeniden paylaşımlar"
+    },
+    "post.stats.tip": {
+      "en": "Tip",
+      "tr": "Bahşiş"
+    },
+    "post.translate.toggleOriginal": {
+      "en": "Original",
+      "tr": "Orijinal"
+    },
+    "search.guestPosts.message": {
+      "en": "Log in with a Lens account to search posts on Hey.",
+      "tr": "Hey'de gönderi aramak için bir Lens hesabıyla giriş yapın."
+    },
+    "search.guestPosts.title": {
+      "en": "Log in to search posts",
+      "tr": "Gönderi aramak için giriş yapın"
+    },
+    "settings.manager": {
+      "en": "Manager",
+      "tr": "Yönetici"
+    },
+    "settings.monetizePage.superFollow": {
+      "en": "Super follow",
+      "tr": "Süper takip"
+    },
+    "settings.personalizePage.avatar": {
+      "en": "Avatar",
+      "tr": "Profil fotoğrafı"
+    },
+    "settings.personalizePage.bio": {
+      "en": "Bio",
+      "tr": "Biyografi"
+    },
+    "settings.personalizePage.locationPlaceholder": {
+      "en": "Miami",
+      "tr": "İstanbul"
+    },
+    "settings.personalizePage.name": {
+      "en": "Name",
+      "tr": "Görünen ad"
+    },
+    "settings.personalizePage.website": {
+      "en": "Website",
+      "tr": "Web sitesi"
+    },
+    "shared.amount.max": {
+      "en": "Max",
+      "tr": "Maks."
+    },
+    "shared.avatarAlt": {
+      "en": "Avatar",
+      "tr": "Profil fotoğrafı"
+    },
+    "shared.modal.superFollow": {
+      "en": "Super Follow",
+      "tr": "Süper takip"
+    },
+    "shared.tip.submitAmount": {
+      "en": "Tip {amount}",
+      "tr": "{amount} bahşiş gönder"
+    },
+    "shared.topUp.deposit": {
+      "en": "Deposit {amount} {symbol}",
+      "tr": "{amount} {symbol} yatır"
+    },
+    "shared.video.live": {
+      "en": "LIVE",
+      "tr": "CANLI"
+    },
+    "sidebar.premium.upgradeLabel": {
+      "en": "Upgrade",
+      "tr": "Yükselt"
+    },
+    "wallet.notLoggedIn.pageTitle": {
+      "en": "Wallet",
+      "tr": "Hesap cüzdanı"
+    },
+    "wallet.publicationKind.repost.label": {
+      "en": "Repost",
+      "tr": "Yeniden paylaşım"
+    },
+    "wallet.title": {
+      "en": "Wallet",
+      "tr": "Cüzdan"
+    }
+  },
+  "report": {
+    "de": [
+      "account.feed.feed",
+      "account.feed.guestFeed.message",
+      "account.feed.guestFeed.title",
+      "account.follower",
+      "account.joined",
+      "account.socialPayment.breakdownHeading",
+      "account.socialPayment.breakdownNote",
+      "account.socialPayment.breakdownTotal",
+      "common.datetime.accountJoined",
+      "common.datetime.collectEnd",
+      "common.datetime.fullPost",
+      "common.datetime.premiumExpiry",
+      "common.datetime.session",
+      "common.lensLogoAlt",
+      "common.websiteAlt",
+      "common.xLogoAlt",
+      "connect.empty",
+      "connect.loadFailed",
+      "connect.sectionEnterprise",
+      "connect.sectionPro",
+      "footer.support",
+      "group.admins.label",
+      "group.settings.name",
+      "groups.create.name",
+      "home.composer.onchainGm.empty",
+      "home.composer.onchainGm.search",
+      "home.contentFeed.audio",
+      "home.contentFeed.text",
+      "home.feed.loadingMore",
+      "home.feed.loadMore",
+      "home.feed.loadMoreAria",
+      "home.feed.noNewPostsNow",
+      "home.feed.searchingMore",
+      "home.feed.searchMoreRetry",
+      "home.feed.searchMoreRetryAria",
+      "navbar.connect",
+      "notifications.feed.likes",
+      "post.actions.repost",
+      "post.postRulePrepay.feePreview",
+      "post.postRulePrepay.loading",
+      "post.postRulePrepay.prepaidReady",
+      "post.postRulePrepay.publishing",
+      "post.postRulePrepay.stillActive",
+      "post.postRulePrepay.submitting",
+      "post.publicationType.repost",
+      "post.publish.publishedSuccess",
+      "post.publish.publishedSuccessComment",
+      "post.publish.publishedSuccessQuote",
+      "post.publish.stageSubmitting",
+      "post.repost.label",
+      "post.repost.stageSubmitting",
+      "post.stats.likesTitle",
+      "post.stats.repost",
+      "post.stats.repostsTitle",
+      "post.translate.toggleOriginal",
+      "settings.manager",
+      "settings.personalizePage.avatar",
+      "settings.personalizePage.bio",
+      "settings.personalizePage.locationPlaceholder",
+      "settings.personalizePage.name",
+      "settings.personalizePage.website",
+      "shared.amount.max",
+      "shared.avatarAlt",
+      "shared.video.live",
+      "sidebar.premium.upgradeLabel",
+      "wallet.notLoggedIn.pageTitle",
+      "wallet.publicationKind.repost.label",
+      "wallet.title"
+    ],
+    "es": [
+      "account.feed.feed",
+      "account.joined",
+      "account.socialPayment.breakdownHeading",
+      "account.socialPayment.breakdownNote",
+      "account.socialPayment.breakdownTotal",
+      "common.datetime.accountJoined",
+      "connect.empty",
+      "connect.loadFailed",
+      "connect.sectionEnterprise",
+      "connect.sectionPro",
+      "group.admins.label",
+      "home.composer.onchainGm.empty",
+      "home.composer.onchainGm.search",
+      "home.contentFeed.audio",
+      "home.feed.loadingMore",
+      "home.feed.loadMore",
+      "home.feed.loadMoreAria",
+      "home.feed.noNewPostsNow",
+      "home.feed.searchingMore",
+      "home.feed.searchMoreRetry",
+      "home.feed.searchMoreRetryAria",
+      "navbar.connect",
+      "post.postRulePrepay.feePreview",
+      "post.postRulePrepay.loading",
+      "post.postRulePrepay.prepaidReady",
+      "post.postRulePrepay.publishing",
+      "post.postRulePrepay.stillActive",
+      "post.postRulePrepay.submitting",
+      "post.publish.publishedSuccess",
+      "post.publish.publishedSuccessComment",
+      "post.publish.publishedSuccessQuote",
+      "post.publish.stageSubmitting",
+      "post.repost.stageSubmitting",
+      "post.translate.toggleOriginal",
+      "settings.personalizePage.avatar",
+      "settings.personalizePage.locationPlaceholder",
+      "shared.avatarAlt"
+    ],
+    "fr": [
+      "account.joined",
+      "account.socialPayment.breakdownHeading",
+      "account.socialPayment.breakdownNote",
+      "account.socialPayment.breakdownTotal",
+      "common.datetime.accountJoined",
+      "connect.empty",
+      "connect.loadFailed",
+      "connect.sectionEnterprise",
+      "connect.sectionPro",
+      "footer.support",
+      "group.admins.label",
+      "group.settings.description",
+      "groups.create.descriptionLabel",
+      "home.composer.onchainGm.empty",
+      "home.composer.onchainGm.search",
+      "home.contentFeed.audio",
+      "home.contentFeed.images",
+      "home.feed.discussions",
+      "home.feed.discussionsShort",
+      "home.feed.loadingMore",
+      "home.feed.loadMore",
+      "home.feed.loadMoreAria",
+      "home.feed.noNewPostsNow",
+      "home.feed.searchingMore",
+      "home.feed.searchMoreRetry",
+      "home.feed.searchMoreRetryAria",
+      "navbar.connect",
+      "navbar.notifications",
+      "notifications.feed.mentions",
+      "post.postRulePrepay.feePreview",
+      "post.postRulePrepay.loading",
+      "post.postRulePrepay.prepaidReady",
+      "post.postRulePrepay.publishing",
+      "post.postRulePrepay.stillActive",
+      "post.postRulePrepay.submitting",
+      "post.publish.publishedSuccess",
+      "post.publish.publishedSuccessComment",
+      "post.publish.publishedSuccessQuote",
+      "post.publish.stageSubmitting",
+      "post.repost.stageSubmitting",
+      "post.translate.toggleOriginal",
+      "settings.personalizePage.avatar",
+      "settings.personalizePage.bio",
+      "settings.personalizePage.locationPlaceholder",
+      "shared.amount.max",
+      "shared.avatarAlt",
+      "shared.modal.superFollow"
+    ],
+    "id": [
+      "account.editAccountShort",
+      "account.feed.feed",
+      "account.feed.guestFeed.message",
+      "account.feed.guestFeed.title",
+      "account.feed.media",
+      "account.joined",
+      "account.socialPayment.breakdownHeading",
+      "account.socialPayment.breakdownNote",
+      "account.socialPayment.breakdownTotal",
+      "common.accessibility.slider",
+      "common.accessibility.superFollow",
+      "common.accessibility.tip",
+      "common.datetime.accountJoined",
+      "common.videoThumbnailAlt",
+      "common.websiteAlt",
+      "connect.empty",
+      "connect.loadFailed",
+      "connect.sectionEnterprise",
+      "connect.sectionPro",
+      "group.admins.label",
+      "group.join.superJoin",
+      "group.monetize.superJoinTitle",
+      "home.composer.media",
+      "home.composer.onchainGm.empty",
+      "home.composer.onchainGm.search",
+      "home.contentFeed.audio",
+      "home.feed.highlightsTrendingLabel",
+      "home.feed.loadingMore",
+      "home.feed.loadMore",
+      "home.feed.loadMoreAria",
+      "home.feed.noNewPostsNow",
+      "home.feed.searchingMore",
+      "home.feed.searchMoreRetry",
+      "home.feed.searchMoreRetryAria",
+      "home.guestFeed.message",
+      "home.guestFeed.title",
+      "navbar.connect",
+      "notifications.types.repost",
+      "post.menu.edit",
+      "post.postRulePrepay.feePreview",
+      "post.postRulePrepay.loading",
+      "post.postRulePrepay.prepaidReady",
+      "post.postRulePrepay.publishing",
+      "post.postRulePrepay.stillActive",
+      "post.postRulePrepay.submitting",
+      "post.publish.publishedSuccess",
+      "post.publish.publishedSuccessComment",
+      "post.publish.publishedSuccessQuote",
+      "post.publish.stageSubmitting",
+      "post.repost.stageSubmitting",
+      "post.stats.tip",
+      "search.guestPosts.message",
+      "search.guestPosts.title",
+      "settings.personalizePage.avatar",
+      "settings.personalizePage.bio",
+      "settings.personalizePage.locationPlaceholder",
+      "settings.personalizePage.website",
+      "shared.avatarAlt",
+      "shared.tip.submitAmount",
+      "shared.topUp.deposit",
+      "shared.video.live",
+      "sidebar.premium.upgradeLabel"
+    ],
+    "ja": [
+      "account.joined",
+      "account.socialPayment.breakdownHeading",
+      "account.socialPayment.breakdownNote",
+      "account.socialPayment.breakdownTotal",
+      "connect.empty",
+      "connect.loadFailed",
+      "connect.sectionEnterprise",
+      "connect.sectionPro",
+      "home.composer.onchainGm.empty",
+      "home.composer.onchainGm.search",
+      "home.feed.loadingMore",
+      "home.feed.loadMore",
+      "home.feed.loadMoreAria",
+      "home.feed.noNewPostsNow",
+      "home.feed.searchingMore",
+      "home.feed.searchMoreRetry",
+      "home.feed.searchMoreRetryAria",
+      "navbar.connect",
+      "post.postRulePrepay.feePreview",
+      "post.postRulePrepay.loading",
+      "post.postRulePrepay.prepaidReady",
+      "post.postRulePrepay.publishing",
+      "post.postRulePrepay.stillActive",
+      "post.postRulePrepay.submitting",
+      "post.publish.publishedSuccess",
+      "post.publish.publishedSuccessComment",
+      "post.publish.publishedSuccessQuote",
+      "post.publish.stageSubmitting",
+      "post.repost.stageSubmitting",
+      "settings.personalizePage.locationPlaceholder",
+      "shared.video.live"
+    ],
+    "ms": [
+      "account.editAccountShort",
+      "account.feed.guestFeed.message",
+      "account.feed.guestFeed.title",
+      "account.feed.media",
+      "account.joined",
+      "account.socialPayment.breakdownHeading",
+      "account.socialPayment.breakdownNote",
+      "account.socialPayment.breakdownTotal",
+      "common.accessibility.superFollow",
+      "common.accessibility.tip",
+      "common.datetime.accountJoined",
+      "connect.empty",
+      "connect.loadFailed",
+      "connect.sectionEnterprise",
+      "connect.sectionPro",
+      "group.join.superJoin",
+      "group.monetize.superJoinTitle",
+      "home.composer.media",
+      "home.composer.onchainGm.empty",
+      "home.composer.onchainGm.search",
+      "home.contentFeed.audio",
+      "home.feed.highlightsTrendingLabel",
+      "home.feed.loadingMore",
+      "home.feed.loadMore",
+      "home.feed.loadMoreAria",
+      "home.feed.noNewPostsNow",
+      "home.feed.searchingMore",
+      "home.feed.searchMoreRetry",
+      "home.feed.searchMoreRetryAria",
+      "home.guestFeed.message",
+      "home.guestFeed.title",
+      "navbar.connect",
+      "notifications.followersModal.empty",
+      "notifications.followersModal.title",
+      "notifications.types.repost",
+      "post.collect.platformFeeAmount",
+      "post.postRulePrepay.feePreview",
+      "post.postRulePrepay.loading",
+      "post.postRulePrepay.prepaidReady",
+      "post.postRulePrepay.publishing",
+      "post.postRulePrepay.stillActive",
+      "post.postRulePrepay.submitting",
+      "post.publish.publishedSuccess",
+      "post.publish.publishedSuccessComment",
+      "post.publish.publishedSuccessQuote",
+      "post.publish.stageSubmitting",
+      "post.repost.stageSubmitting",
+      "post.stats.tip",
+      "search.guestPosts.message",
+      "search.guestPosts.title",
+      "settings.personalizePage.avatar",
+      "settings.personalizePage.bio",
+      "settings.personalizePage.locationPlaceholder",
+      "shared.avatarAlt",
+      "shared.tip.submitAmount",
+      "shared.topUp.deposit",
+      "shared.video.live"
+    ],
+    "ru": [
+      "account.joined",
+      "account.socialPayment.breakdownHeading",
+      "account.socialPayment.breakdownNote",
+      "account.socialPayment.breakdownTotal",
+      "common.datetime.accountJoined",
+      "connect.empty",
+      "connect.loadFailed",
+      "connect.sectionEnterprise",
+      "connect.sectionPro",
+      "home.composer.onchainGm.empty",
+      "home.composer.onchainGm.search",
+      "home.feed.loadingMore",
+      "home.feed.loadMore",
+      "home.feed.loadMoreAria",
+      "home.feed.noNewPostsNow",
+      "home.feed.searchingMore",
+      "home.feed.searchMoreRetry",
+      "home.feed.searchMoreRetryAria",
+      "navbar.connect",
+      "notifications.followersModal.empty",
+      "notifications.followersModal.title",
+      "post.postRulePrepay.feePreview",
+      "post.postRulePrepay.loading",
+      "post.postRulePrepay.prepaidReady",
+      "post.postRulePrepay.publishing",
+      "post.postRulePrepay.stillActive",
+      "post.postRulePrepay.submitting",
+      "post.publish.publishedSuccess",
+      "post.publish.publishedSuccessComment",
+      "post.publish.publishedSuccessQuote",
+      "post.publish.stageSubmitting",
+      "post.repost.stageSubmitting"
+    ],
+    "ta": [
+      "account.feed.guestFeed.message",
+      "account.feed.guestFeed.title",
+      "account.joined",
+      "account.socialPayment.breakdownHeading",
+      "account.socialPayment.breakdownNote",
+      "account.socialPayment.breakdownTotal",
+      "common.datetime.accountJoined",
+      "common.datetime.collectEnd",
+      "common.datetime.fullPost",
+      "common.datetime.premiumExpiry",
+      "common.datetime.session",
+      "connect.empty",
+      "connect.loadFailed",
+      "connect.sectionEnterprise",
+      "connect.sectionPro",
+      "home.composer.onchainGm.empty",
+      "home.composer.onchainGm.search",
+      "home.feed.loadingMore",
+      "home.feed.loadMore",
+      "home.feed.loadMoreAria",
+      "home.feed.noNewPostsNow",
+      "home.feed.searchingMore",
+      "home.feed.searchMoreRetry",
+      "home.feed.searchMoreRetryAria",
+      "home.guestFeed.message",
+      "home.guestFeed.title",
+      "navbar.connect",
+      "notifications.followersModal.empty",
+      "notifications.followersModal.title",
+      "post.collect.platformFeeAmount",
+      "post.postRulePrepay.feePreview",
+      "post.postRulePrepay.loading",
+      "post.postRulePrepay.prepaidReady",
+      "post.postRulePrepay.publishing",
+      "post.postRulePrepay.stillActive",
+      "post.postRulePrepay.submitting",
+      "post.publish.publishedSuccess",
+      "post.publish.publishedSuccessComment",
+      "post.publish.publishedSuccessQuote",
+      "post.publish.stageSubmitting",
+      "post.repost.stageSubmitting",
+      "search.guestPosts.message",
+      "search.guestPosts.title"
+    ],
+    "uk": [
+      "account.joined",
+      "account.socialPayment.breakdownHeading",
+      "account.socialPayment.breakdownNote",
+      "account.socialPayment.breakdownTotal",
+      "common.datetime.accountJoined",
+      "connect.empty",
+      "connect.loadFailed",
+      "connect.sectionEnterprise",
+      "connect.sectionPro",
+      "home.composer.onchainGm.empty",
+      "home.composer.onchainGm.search",
+      "home.feed.loadingMore",
+      "home.feed.loadMore",
+      "home.feed.loadMoreAria",
+      "home.feed.noNewPostsNow",
+      "home.feed.searchingMore",
+      "home.feed.searchMoreRetry",
+      "home.feed.searchMoreRetryAria",
+      "navbar.connect",
+      "notifications.followersModal.empty",
+      "notifications.followersModal.title",
+      "post.postRulePrepay.feePreview",
+      "post.postRulePrepay.loading",
+      "post.postRulePrepay.prepaidReady",
+      "post.postRulePrepay.publishing",
+      "post.postRulePrepay.stillActive",
+      "post.postRulePrepay.submitting",
+      "post.publish.publishedSuccess",
+      "post.publish.publishedSuccessComment",
+      "post.publish.publishedSuccessQuote",
+      "post.publish.stageSubmitting",
+      "post.repost.stageSubmitting"
+    ],
+    "vi": [
+      "account.joined",
+      "account.socialPayment.breakdownHeading",
+      "account.socialPayment.breakdownNote",
+      "account.socialPayment.breakdownTotal",
+      "common.datetime.accountJoined",
+      "common.datetime.collectEnd",
+      "common.datetime.fullPost",
+      "common.datetime.premiumExpiry",
+      "common.datetime.session",
+      "connect.empty",
+      "connect.loadFailed",
+      "connect.sectionEnterprise",
+      "connect.sectionPro",
+      "home.composer.onchainGm.empty",
+      "home.composer.onchainGm.search",
+      "home.feed.loadingMore",
+      "home.feed.loadMore",
+      "home.feed.loadMoreAria",
+      "home.feed.noNewPostsNow",
+      "home.feed.searchingMore",
+      "home.feed.searchMoreRetry",
+      "home.feed.searchMoreRetryAria",
+      "navbar.connect",
+      "notifications.followersModal.empty",
+      "notifications.followersModal.title",
+      "post.postRulePrepay.feePreview",
+      "post.postRulePrepay.loading",
+      "post.postRulePrepay.prepaidReady",
+      "post.postRulePrepay.publishing",
+      "post.postRulePrepay.stillActive",
+      "post.postRulePrepay.submitting",
+      "post.publish.publishedSuccess",
+      "post.publish.publishedSuccessComment",
+      "post.publish.publishedSuccessQuote",
+      "post.publish.stageSubmitting",
+      "post.repost.stageSubmitting",
+      "post.stats.tip",
+      "settings.monetizePage.superFollow",
+      "settings.personalizePage.locationPlaceholder",
+      "shared.modal.superFollow"
+    ],
+    "zh": [
+      "account.joined",
+      "account.socialPayment.breakdownHeading",
+      "account.socialPayment.breakdownNote",
+      "account.socialPayment.breakdownTotal",
+      "connect.empty",
+      "connect.loadFailed",
+      "connect.sectionEnterprise",
+      "connect.sectionPro",
+      "home.composer.onchainGm.empty",
+      "home.composer.onchainGm.search",
+      "home.feed.loadingMore",
+      "home.feed.loadMore",
+      "home.feed.loadMoreAria",
+      "home.feed.noNewPostsNow",
+      "home.feed.searchingMore",
+      "home.feed.searchMoreRetry",
+      "home.feed.searchMoreRetryAria",
+      "navbar.connect",
+      "notifications.followersModal.empty",
+      "notifications.followersModal.title",
+      "post.postRulePrepay.feePreview",
+      "post.postRulePrepay.loading",
+      "post.postRulePrepay.prepaidReady",
+      "post.postRulePrepay.publishing",
+      "post.postRulePrepay.stillActive",
+      "post.postRulePrepay.submitting",
+      "post.publish.publishedSuccess",
+      "post.publish.publishedSuccessComment",
+      "post.publish.publishedSuccessQuote",
+      "post.publish.stageSubmitting",
+      "post.repost.stageSubmitting"
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+fragment FeedRepostTarget on Post {
+  ...FeedReferencedPost
+  quoteOf {
+    ...FeedNestedQuotePost
+  }
+}

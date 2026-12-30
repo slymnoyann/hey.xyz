@@ -1,104 +1,73 @@
-import { useApolloClient } from "@apollo/client";
-import { useCallback, useState } from "react";
-import { Button } from "@/components/Shared/UI";
-import { ERRORS } from "@/data/errors";
-import errorToast from "@/helpers/errorToast";
-import useTransactionLifecycle from "@/hooks/useTransactionLifecycle";
-import { type AccountFragment, useFollowMutation } from "@/indexer/generated";
+import { lazy, Suspense, useState } from "react";
+import {
+  preloadWeb3Provider,
+  useWeb3Ready
+} from "@/components/Common/Providers/DeferredWeb3Provider";
+import { buildAccountAuthIntent } from "@/helpers/buildGuestAuthIntent";
+import { useLocale } from "@/hooks/useLocale";
 import { useAuthModalStore } from "@/store/non-persisted/modal/useAuthModalStore";
 import { useAccountStore } from "@/store/persisted/useAccountStore";
-import type { ApolloClientError } from "@/types/errors";
+import FollowButtonShell, { type FollowProps } from "./FollowButtonShell";
 
-interface FollowProps {
-  onFollow?: () => void;
-  buttonClassName: string;
-  account: AccountFragment;
-  small: boolean;
-  title?: string;
-}
+// A guest's button only opens the login: it must not wait for the wallet
+// library, which used to come with it on every profile.
+const FollowAuthenticated = lazy(() => import("./FollowAuthenticated"));
 
-const Follow = ({
-  onFollow,
-  buttonClassName,
-  account,
-  small,
-  title = "Follow"
-}: FollowProps) => {
+const Follow = (props: FollowProps) => {
+  const { t } = useLocale();
   const { currentAccount } = useAccountStore();
   const { setShowAuthModal } = useAuthModalStore();
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const { cache } = useApolloClient();
-  const handleTransactionLifecycle = useTransactionLifecycle();
+  const isWeb3Ready = useWeb3Ready();
+  const [isRequested, setIsRequested] = useState(false);
+  const followLabel = props.title ?? t("account.follow");
+  const variant = props.variant ?? "secondary";
 
-  const updateCache = () => {
-    if (!account.operations) {
-      return;
-    }
+  if (!currentAccount) {
+    return (
+      <FollowButtonShell
+        buttonClassName={props.buttonClassName}
+        label={followLabel}
+        onClick={() =>
+          setShowAuthModal(
+            true,
+            "login",
+            buildAccountAuthIntent(props.account, "follow")
+          )
+        }
+        small={props.small}
+        variant={variant}
+      />
+    );
+  }
 
-    cache.modify({
-      fields: { isFollowedByMe: () => true },
-      id: cache.identify(account.operations)
-    });
-  };
+  // The wallet library follows a few seconds after the page. A tap before that
+  // is kept and carried out, instead of meeting a grey button that does nothing.
+  const pendingButton = (
+    <FollowButtonShell
+      buttonClassName={props.buttonClassName}
+      disabled={isRequested}
+      label={followLabel}
+      onClick={() => {
+        setIsRequested(true);
+        void preloadWeb3Provider();
+      }}
+      small={props.small}
+      variant={variant}
+    />
+  );
 
-  const onCompleted = () => {
-    updateCache();
-    setIsSubmitting(false);
-    onFollow?.();
-  };
-
-  const onError = useCallback((error: ApolloClientError) => {
-    setIsSubmitting(false);
-    errorToast(error);
-  }, []);
-
-  const [follow] = useFollowMutation({
-    onCompleted: async ({ follow }) => {
-      if (follow.__typename === "FollowResponse") {
-        return onCompleted();
-      }
-
-      if (follow.__typename === "AccountFollowOperationValidationFailed") {
-        return onError({
-          message: follow.reason,
-          name: ERRORS.SomethingWentWrong
-        });
-      }
-
-      return await handleTransactionLifecycle({
-        onCompleted,
-        onError,
-        transactionData: follow
-      });
-    },
-    onError
-  });
-
-  const handleCreateFollow = async () => {
-    if (!currentAccount) {
-      return setShowAuthModal(true);
-    }
-
-    setIsSubmitting(true);
-    umami.track("follow");
-
-    return await follow({
-      variables: { request: { account: account.address } }
-    });
-  };
+  if (!isWeb3Ready) {
+    return pendingButton;
+  }
 
   return (
-    <Button
-      aria-label={title}
-      className={buttonClassName}
-      disabled={isSubmitting}
-      loading={isSubmitting}
-      onClick={handleCreateFollow}
-      outline
-      size={small ? "sm" : "md"}
-    >
-      {title}
-    </Button>
+    <Suspense fallback={pendingButton}>
+      <FollowAuthenticated
+        {...props}
+        startNow={isRequested}
+        variant={variant}
+      />
+    </Suspense>
   );
 };
 

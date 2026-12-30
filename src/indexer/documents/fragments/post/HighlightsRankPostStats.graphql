@@ -1,0 +1,9 @@
+fragment HighlightsRankPostStats on PostStats {
+  bookmarks
+  comments
+  quotes
+  upvotes: reactions(request: { type: UPVOTE })
+  downvotes: reactions(request: { type: DOWNVOTE })
+  reposts
+  tips
+}

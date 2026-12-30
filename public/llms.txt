@@ -1,0 +1,45 @@
+# Hey
+
+> Hey is a decentralized, permissionless social media app built on Lens. Users own their profiles and posts on-chain, connect with communities, and can earn from paid interactions via Hey Social Payment.
+
+Hey runs as a Lens client at https://hey.xyz. Content (posts, comments, quotes, reposts, profiles, communities) is indexed from the Lens protocol. Prefer the markdown pages below for product rules, fees, and policies. Do not invent fee amounts or legal terms; use the wallet prompt and those pages as the source of truth. The same HTML URLs also return markdown when the request sends `Accept: text/markdown`.
+
+## Product
+
+- [How Hey works](https://hey.xyz/how-it-works.md): Lens, wallets, on-chain posts, and how fees fit together
+- [Tokenized Stocks on Base](https://hey.xyz/stock): Live prices, 24h changes, liquidity, and community posts for tokenized equities on Base (`/stock/{symbol}`)
+- [Cross-chain Bridge](https://hey.xyz/bridge): Bridge assets to and from Lens Chain and Base
+- [Hey Social Payment](https://hey.xyz/social-payment.md): How authors earn from comments, reposts, and quotes; fee split overview
+- [Developer guide](https://hey.xyz/developer.md): Integrate Social Payment and publish to Hey without opening the website
+- [July author earnings](https://hey.xyz/social-payment/leaderboard.md): Time-bound creator earnings leaderboard
+- [Author earnings leaderboard](https://hey.xyz/leaderboard.md): All-time author earnings ranking
+- [Hey User Rewards](https://hey.xyz/user-rewards.md): Time-bound member rewards ranking
+- [Premium](https://hey.xyz/premium.md): Hey Premium verification plans
+- [Referral program](https://hey.xyz/referral.md): Ultra referral and Hey Points overview
+- [Embed posts](https://hey.xyz/embed.md): Widget and oEmbed for public posts
+- [HeyBot](https://hey.xyz/bot.md): The robot that reads shared links for previews, and how to keep it out or let it in
+- [Support](https://hey.xyz/support.md): Contact and help
+
+## Policies
+
+- [Terms & Conditions](https://hey.xyz/terms.md): Legal terms for using Hey
+- [Privacy Policy](https://hey.xyz/privacy.md): Analytics, wallet interactions, and data practices
+- [Community Guidelines](https://hey.xyz/guidelines.md): Safety, spam, impersonation, and content rules
+- [Copyright Policy](https://hey.xyz/copyright.md): Copyright and DMCA reporting
+
+## Discovery & Sitemaps
+
+- [Home](https://hey.xyz/index.md): Public feed and entry point
+- [Communities](https://hey.xyz/community.md): Public groups directory (`/g/{slug}`)
+- [Static pages sitemap](https://hey.xyz/sitemap-static.xml)
+- [Profiles sitemap](https://hey.xyz/sitemap-profile.xml)
+- [Communities sitemap](https://hey.xyz/sitemap-group.xml)
+- [Posts & images sitemap](https://hey.xyz/sitemap-post.xml)
+- [Videos sitemap](https://hey.xyz/sitemap-video.xml)
+- [Tokenized stocks sitemap](https://hey.xyz/stocks-sitemap)
+- [Bridge sitemap](https://hey.xyz/bridge-sitemap)
+
+## Optional
+
+- [Lens documentation](https://docs.lens.xyz/docs/what-is-lens): Protocol background for Lens accounts and publications
+- [Lens GraphQL API](https://api.lens.xyz/graphql): Prefer this for bulk or automated Lens content

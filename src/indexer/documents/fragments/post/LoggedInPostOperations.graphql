@@ -1,15 +1,22 @@
 fragment LoggedInPostOperations on LoggedInPostOperations {
   id
   hasBookmarked
-  hasReacted
+  hasUpvoted: hasReacted(request: { type: UPVOTE })
+  hasDownvoted: hasReacted(request: { type: DOWNVOTE })
   hasSimpleCollected
   hasTipped
+  hasExecutedSocialPaymentAction: hasExecutedUnknownAction(
+    request: { address: "0xaEaB214c5E2F44B2dc22Fb426238292B128163C2" }
+  )
   hasReported
   isNotInterested
   hasQuoted {
     ...BooleanValue
   }
   hasReposted {
+    ...BooleanValue
+  }
+  hasCommented {
     ...BooleanValue
   }
   canEdit {

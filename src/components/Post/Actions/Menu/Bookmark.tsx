@@ -1,119 +1,272 @@
-import type { ApolloCache, NormalizedCacheObject } from "@apollo/client";
-import { MenuItem } from "@headlessui/react";
+import {
+  type ApolloCache,
+  type NormalizedCacheObject,
+  useApolloClient
+} from "@apollo/client";
 import { BookmarkIcon as BookmarkIconOutline } from "@heroicons/react/24/outline";
 import { BookmarkIcon as BookmarkIconSolid } from "@heroicons/react/24/solid";
-import { useCallback } from "react";
-import { useLocation } from "react-router";
-import { toast } from "sonner";
+import {
+  type MouseEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState
+} from "react";
+import PostActionControl from "@/components/Post/Actions/PostActionControl";
+import {
+  getPostActionChipCircleClassName,
+  getPostActionChipControlRowClassName,
+  getPostActionChipGlyphFrameClassName,
+  getPostActionChipPillClassName,
+  getPostActionChromeToneClassName,
+  type PostActionChrome,
+  postActionActiveCountClassName,
+  resolvePostActionIconClassName
+} from "@/components/Post/Actions/postActionStyles";
+import IconSwap from "@/components/Shared/Transitions/IconSwap";
+import Tooltip from "@/components/Shared/UI/Tooltip";
+import { buildPostAuthIntent } from "@/helpers/buildGuestAuthIntent";
 import cn from "@/helpers/cn";
 import errorToast from "@/helpers/errorToast";
+import { hapticImpact } from "@/helpers/haptics";
+import { holdPostAction, releasePostAction } from "@/helpers/heldPostActions";
+import { withToast } from "@/helpers/lazyToast";
+import { openLoginModal } from "@/helpers/openLoginModal";
+import {
+  adjustPostStatCount,
+  reconcileBookmarkCountWithStatus
+} from "@/helpers/sanitizePostStatCount";
 import stopEventPropagation from "@/helpers/stopEventPropagation";
+import { useLivePostActionState } from "@/hooks/useLivePostActionState";
+import { useLocale } from "@/hooks/useLocale";
 import {
   type PostFragment,
   useBookmarkPostMutation,
   useUndoBookmarkPostMutation
 } from "@/indexer/generated";
-import type { ApolloClientError } from "@/types/errors";
+import { useAccountStore } from "@/store/persisted/useAccountStore";
 
 interface BookmarkProps {
+  chrome?: PostActionChrome;
+  iconOnly?: boolean;
   post: PostFragment;
+  showCount?: boolean;
 }
 
-const Bookmark = ({ post }: BookmarkProps) => {
-  const { pathname } = useLocation();
-  const hasBookmarked = post.operations?.hasBookmarked;
+const Bookmark = ({
+  chrome = "default",
+  iconOnly = false,
+  post,
+  showCount = false
+}: BookmarkProps) => {
+  const { t } = useLocale();
+  const apolloClient = useApolloClient();
+  const { currentAccount } = useAccountStore();
+  const livePost = useLivePostActionState(post);
+  const serverHasBookmarked = livePost.operations?.hasBookmarked ?? false;
+  const [hasBookmarked, setHasBookmarked] = useState(() => serverHasBookmarked);
 
-  const updateCache = (
-    cache: ApolloCache<NormalizedCacheObject>,
-    hasBookmarked: boolean
-  ) => {
-    if (!post.operations) {
-      return;
-    }
+  useEffect(() => {
+    setHasBookmarked(serverHasBookmarked);
+  }, [livePost.id, serverHasBookmarked]);
 
-    cache.modify({
-      fields: { hasBookmarked: () => hasBookmarked },
-      id: cache.identify(post.operations)
-    });
+  const iconClassName = resolvePostActionIconClassName(chrome, showCount);
 
-    cache.modify({
-      fields: {
-        stats: (existingData) => ({
-          ...existingData,
-          bookmarks: hasBookmarked
-            ? existingData.bookmarks + 1
-            : existingData.bookmarks - 1
-        })
-      },
-      id: cache.identify(post)
-    });
+  const writeBookmarkCache = useCallback(
+    (
+      cache: ApolloCache<NormalizedCacheObject>,
+      nextBookmarked: boolean,
+      count: number
+    ) => {
+      const operations = livePost.operations;
+      if (operations) {
+        const operationsId = cache.identify(operations);
+        if (operationsId) {
+          cache.modify({
+            fields: { hasBookmarked: () => nextBookmarked },
+            id: operationsId
+          });
+        }
+      }
 
-    // Remove bookmarked post from bookmarks feed
-    if (pathname === "/bookmarks") {
-      cache.evict({ id: cache.identify(post) });
-    }
+      const postCacheId =
+        cache.identify(livePost) ??
+        cache.identify({ __typename: "Post", id: livePost.id });
+
+      if (postCacheId) {
+        cache.modify({
+          fields: {
+            stats: (existingData) => ({
+              ...existingData,
+              bookmarks: count
+            })
+          },
+          id: postCacheId
+        });
+      }
+    },
+    [livePost]
+  );
+
+  const bookmarkCount = reconcileBookmarkCountWithStatus(
+    livePost.stats?.bookmarks,
+    hasBookmarked
+  );
+
+  const previousCountRef = useRef(bookmarkCount);
+
+  const applyBookmark = (nextBookmarked: boolean) => {
+    const nextCount = adjustPostStatCount(
+      bookmarkCount,
+      nextBookmarked ? 1 : -1
+    );
+
+    previousCountRef.current = bookmarkCount;
+    setHasBookmarked(nextBookmarked);
+    holdPostAction(livePost.id, "bookmarks", nextBookmarked, nextCount);
+    writeBookmarkCache(
+      apolloClient.cache as ApolloCache<NormalizedCacheObject>,
+      nextBookmarked,
+      nextCount
+    );
   };
 
-  const onError = useCallback((error: ApolloClientError) => {
-    errorToast(error);
-  }, []);
+  const revertBookmark = (previousBookmarked: boolean) => {
+    releasePostAction(livePost.id, "bookmarks");
+    setHasBookmarked(previousBookmarked);
+    writeBookmarkCache(
+      apolloClient.cache as ApolloCache<NormalizedCacheObject>,
+      previousBookmarked,
+      previousCountRef.current
+    );
+  };
 
   const [bookmarkPost] = useBookmarkPostMutation({
     onCompleted: () => {
-      toast.success("Post bookmarked!");
+      withToast((toast) => toast.success(t("post.menu.bookmarkSuccess")));
     },
-    onError,
-    update: (cache) => updateCache(cache, true),
-    variables: { request: { post: post.id } }
+    onError: (error: unknown) => {
+      revertBookmark(false);
+      errorToast(error);
+    },
+    variables: { request: { post: livePost.id } }
   });
 
   const [undoBookmarkPost] = useUndoBookmarkPostMutation({
     onCompleted: () => {
-      toast.success("Removed post bookmark!");
+      if (
+        typeof window !== "undefined" &&
+        window.location.pathname === "/bookmarks"
+      ) {
+        const postCacheId =
+          apolloClient.cache.identify(livePost) ??
+          apolloClient.cache.identify({ __typename: "Post", id: livePost.id });
+        if (postCacheId) {
+          apolloClient.cache.evict({ id: postCacheId });
+        }
+      }
+      withToast((toast) => toast.success(t("post.menu.unbookmarkSuccess")));
     },
-    onError,
-    update: (cache) => updateCache(cache, false),
-    variables: { request: { post: post.id } }
+    onError: (error: unknown) => {
+      revertBookmark(true);
+      errorToast(error);
+    },
+    variables: { request: { post: livePost.id } }
   });
 
   const handleToggleBookmark = async () => {
     if (hasBookmarked) {
+      applyBookmark(false);
       umami.track("unbookmark_post");
       return await undoBookmarkPost();
     }
 
+    applyBookmark(true);
     umami.track("bookmark_post");
     return await bookmarkPost();
   };
 
-  return (
-    <MenuItem
-      as="div"
-      className={({ focus }) =>
-        cn(
-          { "dropdown-active": focus },
-          "m-2 block cursor-pointer rounded-lg px-2 py-1.5 text-sm"
-        )
-      }
-      onClick={(event) => {
-        stopEventPropagation(event);
-        handleToggleBookmark();
-      }}
-    >
-      <div className="flex items-center space-x-2">
-        {hasBookmarked ? (
-          <>
-            <BookmarkIconSolid className="size-4" />
-            <div>Remove Bookmark</div>
-          </>
-        ) : (
-          <>
-            <BookmarkIconOutline className="size-4" />
-            <div>Bookmark</div>
-          </>
+  const handleInlineClick = async (event: MouseEvent<HTMLButtonElement>) => {
+    stopEventPropagation(event);
+    if (!currentAccount) {
+      openLoginModal(buildPostAuthIntent(post, "bookmark"));
+      return;
+    }
+    hapticImpact();
+    await handleToggleBookmark();
+  };
+
+  const bookmarkLabel = hasBookmarked
+    ? t("post.menu.removeBookmark")
+    : t("post.menu.bookmark");
+  const bookmarkGlyph = (
+    <IconSwap
+      a={<BookmarkIconOutline aria-hidden className={iconClassName} />}
+      b={<BookmarkIconSolid aria-hidden className={iconClassName} />}
+      isB={hasBookmarked}
+      motion="drop"
+    />
+  );
+
+  if (iconOnly) {
+    return (
+      <div
+        className={cn(
+          getPostActionChromeToneClassName(chrome, "bookmark", hasBookmarked),
+          getPostActionChipControlRowClassName(chrome)
         )}
+      >
+        <Tooltip content={bookmarkLabel} placement="top" withDelay>
+          <button
+            aria-label={bookmarkLabel}
+            aria-pressed={hasBookmarked}
+            className={getPostActionChipCircleClassName(chrome, "bookmark")}
+            onClick={handleInlineClick}
+            type="button"
+          >
+            {bookmarkGlyph}
+          </button>
+        </Tooltip>
       </div>
-    </MenuItem>
+    );
+  }
+
+  return (
+    <PostActionControl
+      chrome={chrome}
+      className={getPostActionChromeToneClassName(
+        chrome,
+        "bookmark",
+        hasBookmarked
+      )}
+      count={bookmarkCount}
+      countClassName={
+        hasBookmarked ? postActionActiveCountClassName : undefined
+      }
+      showInlineCount={!showCount}
+    >
+      {(countNode) => (
+        <Tooltip content={bookmarkLabel} placement="top" withDelay>
+          <button
+            aria-label={bookmarkLabel}
+            aria-pressed={hasBookmarked}
+            className={getPostActionChipPillClassName(chrome)}
+            onClick={handleInlineClick}
+            type="button"
+          >
+            <span
+              className={getPostActionChipGlyphFrameClassName(
+                chrome,
+                "bookmark"
+              )}
+            >
+              {bookmarkGlyph}
+            </span>
+            {countNode}
+          </button>
+        </Tooltip>
+      )}
+    </PostActionControl>
   );
 };
 

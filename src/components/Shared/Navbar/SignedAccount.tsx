@@ -1,97 +1,85 @@
-import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
-import { Link } from "react-router";
+import { useLocation } from "react-router";
 import AccountLink from "@/components/Shared/Account/AccountLink";
-import MenuTransition from "@/components/Shared/MenuTransition";
-import Logout from "@/components/Shared/Navbar/NavItems/Logout";
-import Rewards from "@/components/Shared/Navbar/NavItems/Rewards";
-import Settings from "@/components/Shared/Navbar/NavItems/Settings";
-import SwitchAccount from "@/components/Shared/Navbar/NavItems/SwitchAccount";
-import ThemeSwitch from "@/components/Shared/Navbar/NavItems/ThemeSwitch";
-import YourAccount from "@/components/Shared/Navbar/NavItems/YourAccount";
-import { Image } from "@/components/Shared/UI";
-import getAvatar from "@/helpers//getAvatar";
+import Tooltip from "@/components/Shared/UI/Tooltip";
+import {
+  accountMatchesProfileRoute,
+  parseProfileRouteParams
+} from "@/helpers/accountMatchesProfileRoute";
 import cn from "@/helpers/cn";
+import getAvatar from "@/helpers/getAvatar";
+import { hapticSelection } from "@/helpers/haptics";
+import { useLocale } from "@/hooks/useLocale";
 import type { AccountFragment } from "@/indexer/generated";
 import { useAccountStore } from "@/store/persisted/useAccountStore";
+import AnimatedIcon, { useNavIconPlayback } from "./AnimatedIcon";
+import {
+  NAV_ICON_BOX,
+  NAV_ITEM_LABEL,
+  NAV_ITEM_LINK,
+  NAV_RAIL_SLOT
+} from "./navIconStyles";
+import {
+  getNavRailIconOpticalClass,
+  NAV_RAIL_ICON_BOX_CLASS
+} from "./navRailIconOptics";
 
 const SignedAccount = () => {
+  const { t } = useLocale();
+  const { pathname } = useLocation();
   const { currentAccount } = useAccountStore();
-
-  const Avatar = () => (
-    <Image
-      alt={currentAccount?.address}
-      className="size-8 cursor-pointer rounded-full border border-gray-200 dark:border-gray-700"
-      src={getAvatar(currentAccount)}
-    />
+  const profileRoute = parseProfileRouteParams(pathname);
+  const isOwnProfile = Boolean(
+    currentAccount &&
+      profileRoute &&
+      accountMatchesProfileRoute(currentAccount, profileRoute)
   );
+  const { iconRef, playFromFocus, playFromPointer } =
+    useNavIconPlayback(isOwnProfile);
+
+  if (!currentAccount) {
+    return null;
+  }
+
+  const title = t("navbar.profile");
+
+  const handleProfileClick = () => {
+    hapticSelection();
+  };
 
   return (
-    <Menu as="div">
-      <MenuButton>
-        <Avatar />
-      </MenuButton>
-      <MenuTransition>
-        <MenuItems
-          anchor="bottom start"
-          className="z-[5] mt-2 w-48 origin-top-left rounded-xl border border-gray-200 bg-white shadow-xs focus:outline-hidden dark:border-gray-700 dark:bg-black"
-          static
-        >
-          <MenuItem
-            account={currentAccount as AccountFragment}
-            as={AccountLink}
-            className={({ focus }: { focus: boolean }) =>
-              cn({ "dropdown-active": focus }, "menu-item")
-            }
-          >
-            <YourAccount />
-          </MenuItem>
-          <MenuItem
-            as={Link}
-            className={({ focus }: { focus: boolean }) =>
-              cn({ "dropdown-active": focus }, "menu-item")
-            }
-            to="/settings/rewards"
-          >
-            <Rewards />
-          </MenuItem>
-          <MenuItem
-            as={Link}
-            className={({ focus }: { focus: boolean }) =>
-              cn({ "dropdown-active": focus }, "menu-item")
-            }
-            to="/settings"
-          >
-            <Settings />
-          </MenuItem>
-          <div className="divider" />
-          <MenuItem
-            as="div"
-            className={({ focus }) =>
-              cn({ "dropdown-active": focus }, "m-2 rounded-lg")
-            }
-          >
-            <SwitchAccount />
-          </MenuItem>
-          <MenuItem
-            as="div"
-            className={({ focus }) =>
-              cn({ "dropdown-active": focus }, "m-2 rounded-lg")
-            }
-          >
-            <ThemeSwitch />
-          </MenuItem>
-          <div className="divider" />
-          <MenuItem
-            as="div"
-            className={({ focus }) =>
-              cn({ "dropdown-active": focus }, "m-2 rounded-lg")
-            }
-          >
-            <Logout />
-          </MenuItem>
-        </MenuItems>
-      </MenuTransition>
-    </Menu>
+    <Tooltip className={NAV_RAIL_SLOT} collapsedOnly content={title}>
+      <AccountLink
+        account={currentAccount as AccountFragment}
+        aria-current={isOwnProfile ? "page" : undefined}
+        aria-label={title}
+        className={NAV_ITEM_LINK}
+        onClick={handleProfileClick}
+        onFocus={playFromFocus}
+        onPointerEnter={playFromPointer}
+      >
+        <span className={NAV_ICON_BOX}>
+          <AnimatedIcon name="profile" ref={iconRef}>
+            <img
+              alt=""
+              className={cn(
+                NAV_RAIL_ICON_BOX_CLASS,
+                "shrink-0 rounded-avatar bg-surface-inset object-cover",
+                isOwnProfile
+                  ? "ring-[1.5px] ring-brand-500"
+                  : "ring-1 ring-border-strong",
+                getNavRailIconOpticalClass("profile")
+              )}
+              data-part="avatar"
+              height={24}
+              src={getAvatar(currentAccount)}
+              style={{ transformOrigin: "center" }}
+              width={24}
+            />
+          </AnimatedIcon>
+        </span>
+        <span className={NAV_ITEM_LABEL}>{title}</span>
+      </AccountLink>
+    </Tooltip>
   );
 };
 

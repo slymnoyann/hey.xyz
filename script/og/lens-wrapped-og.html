@@ -1,0 +1,383 @@
+<!doctype html>
+<!--
+  Source of public/og/cards/lens-wrapped.png, the share image for /lens-wrapped.
+
+  Re-render after an edit (or a new year) from the repo root:
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless \
+      --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 \
+      --screenshot=public/og/cards/lens-wrapped.png script/og/lens-wrapped-og.html
+
+  Colors are the Lens Wrapped tokens in src/styles.css; the mock card mirrors
+  src/components/LensWrapped/LensWrappedCard.tsx. People stay "@?????" on
+  purpose: the image names no real account and leaves the reader curious.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: "Sofia Pro";
+        font-weight: 400;
+        src: url("../../public/fonts/sofia-pro/SofiaProSoftReg.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Sofia Pro";
+        font-weight: 500;
+        src: url("../../public/fonts/sofia-pro/SofiaProSoftMed.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Sofia Pro";
+        font-weight: 700;
+        src: url("../../public/fonts/sofia-pro/SofiaProSoftBold.woff2") format("woff2");
+      }
+
+      :root {
+        --night: #0a1f10;
+        --forest: #00501e;
+        --lime: #abfe2c;
+        --brand: #fb3a5d;
+        --brand-soft: #ffb2b7;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+
+      html,
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+
+      body {
+        position: relative;
+        font-family: "Sofia Pro", system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        color: white;
+        background-color: var(--night);
+        background-image:
+          radial-gradient(70% 80% at 100% 0%, color-mix(in srgb, var(--lime) 26%, transparent), transparent 62%),
+          radial-gradient(60% 70% at 0% 100%, color-mix(in srgb, var(--brand) 20%, transparent), transparent 65%),
+          linear-gradient(160deg, var(--forest), var(--night) 58%);
+      }
+
+      /* Left: the pitch. */
+      .pitch {
+        position: absolute;
+        top: 64px;
+        left: 72px;
+        width: 590px;
+      }
+
+      .lockup {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .lockup .hey {
+        width: 40px;
+        height: 40px;
+      }
+
+      .lockup .times {
+        font-size: 20px;
+        font-weight: 700;
+        color: rgb(255 255 255 / 0.4);
+      }
+
+      .lockup .cloud {
+        width: 60px;
+        height: 40px;
+        object-fit: contain;
+      }
+
+      .lockup .label {
+        margin-left: 10px;
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--lime);
+        letter-spacing: 0.14em;
+      }
+
+      h1 {
+        margin-top: 44px;
+        font-size: 80px;
+        font-weight: 700;
+        line-height: 0.98;
+        letter-spacing: -0.025em;
+      }
+
+      h1 em {
+        font-style: normal;
+        color: var(--lime);
+      }
+
+      .sub {
+        max-width: 520px;
+        margin-top: 24px;
+        font-size: 25px;
+        line-height: 1.35;
+        color: rgb(255 255 255 / 0.72);
+      }
+
+      .cta {
+        display: inline-flex;
+        gap: 12px;
+        align-items: center;
+        padding: 16px 26px;
+        margin-top: 36px;
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--night);
+        background: var(--lime);
+        border-radius: 999px;
+        box-shadow: 0 12px 40px rgb(171 254 44 / 0.25);
+      }
+
+      .cta .arrow {
+        font-size: 26px;
+      }
+
+      /* Right: the card itself, tilted, with a ghost behind it. */
+      .stage {
+        position: absolute;
+        top: 58px;
+        left: 706px;
+        width: 452px;
+      }
+
+      .ghost,
+      .card {
+        position: absolute;
+        inset: 0 auto auto 0;
+        width: 452px;
+        border-radius: 22px;
+      }
+
+      .ghost {
+        height: 500px;
+        background: rgb(255 255 255 / 0.03);
+        border: 1.5px solid rgb(171 254 44 / 0.35);
+        transform: rotate(7deg) translate(26px, -6px);
+      }
+
+      .card {
+        padding: 22px;
+        background-color: var(--night);
+        background-image:
+          radial-gradient(120% 70% at 100% 0%, color-mix(in srgb, var(--lime) 22%, transparent), transparent 60%),
+          radial-gradient(90% 60% at 0% 100%, color-mix(in srgb, var(--brand) 18%, transparent), transparent 65%),
+          linear-gradient(160deg, var(--forest), var(--night) 55%);
+        border: 1px solid rgb(255 255 255 / 0.12);
+        box-shadow:
+          0 30px 60px rgb(0 0 0 / 0.45),
+          0 0 0 1px rgb(0 0 0 / 0.2);
+        transform: rotate(-4deg);
+      }
+
+      .card header {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+      }
+
+      .avatar {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        font-size: 20px;
+        font-weight: 700;
+        color: white;
+        background: linear-gradient(140deg, var(--brand), #ff8a5c);
+        border-radius: 28%;
+        box-shadow: 0 0 0 2px rgb(171 254 44 / 0.7);
+      }
+
+      .who {
+        flex: 1;
+      }
+
+      .who .name {
+        font-size: 16px;
+        font-weight: 700;
+      }
+
+      .who .handle {
+        font-size: 13px;
+        color: rgb(255 255 255 / 0.6);
+      }
+
+      .brand {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        align-items: flex-end;
+      }
+
+      .brand .row {
+        display: flex;
+        gap: 5px;
+        align-items: center;
+      }
+
+      .brand .row img:first-child {
+        width: 22px;
+        height: 22px;
+      }
+
+      .brand .row span {
+        font-size: 11px;
+        font-weight: 700;
+        color: rgb(255 255 255 / 0.4);
+      }
+
+      .brand .row img:last-child {
+        width: 33px;
+        height: 22px;
+        object-fit: contain;
+      }
+
+      .eyebrow {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--lime);
+        letter-spacing: 0.03em;
+      }
+
+      .section-head {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin-top: 18px;
+      }
+
+      .chip {
+        padding: 2px 10px;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--night);
+        letter-spacing: 0.03em;
+        background: var(--lime);
+        border-radius: 999px;
+      }
+
+      .rule {
+        flex: 1;
+        height: 1px;
+        background: rgb(255 255 255 / 0.2);
+      }
+
+      dl {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px 14px;
+        margin-top: 12px;
+      }
+
+      dt {
+        font-size: 11px;
+        font-weight: 600;
+        color: rgb(255 255 255 / 0.55);
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+
+      dd {
+        margin-top: 3px;
+        font-size: 19px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      dd .pill {
+        display: inline-block;
+        padding: 0 7px;
+        color: var(--night);
+        background: var(--lime);
+        border-radius: 8px;
+      }
+
+      .card footer {
+        display: flex;
+        justify-content: space-between;
+        padding-top: 12px;
+        margin-top: 18px;
+        font-size: 11px;
+        color: rgb(255 255 255 / 0.6);
+        border-top: 1px solid rgb(255 255 255 / 0.2);
+      }
+
+      .card footer b {
+        font-weight: 600;
+        color: var(--brand-soft);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="pitch">
+      <div class="lockup">
+        <img alt="" class="hey" src="../../public/logo-nav.png" />
+        <span class="times">×</span>
+        <img alt="" class="cloud" src="../../public/lens-wrapped/lens-cloud.png" />
+        <span class="label">LENS WRAPPED</span>
+      </div>
+      <h1>Your 2026 on Lens, <em>wrapped.</em></h1>
+      <p class="sub">
+        Posts, streaks, your busiest day, and the people who show up for you
+        most. One card, ready to share.
+      </p>
+      <span class="cta">Get yours at hey.xyz/lens-wrapped <span class="arrow">→</span></span>
+    </main>
+
+    <div class="stage" aria-hidden="true">
+      <div class="ghost"></div>
+      <article class="card">
+        <header>
+          <div class="avatar">?</div>
+          <div class="who">
+            <p class="name">You</p>
+            <p class="handle">@yourname</p>
+          </div>
+          <div class="brand">
+            <div class="row">
+              <img alt="" src="../../public/logo-nav.png" />
+              <span>×</span>
+              <img alt="" src="../../public/lens-wrapped/lens-cloud.png" />
+            </div>
+            <p class="eyebrow">LENS WRAPPED 2026</p>
+          </div>
+        </header>
+
+        <div class="section-head">
+          <span class="chip">2026</span>
+          <span class="rule"></span>
+        </div>
+
+        <dl>
+          <div><dt>Posts</dt><dd>1,284</dd></div>
+          <div><dt>Replies</dt><dd>3,902</dd></div>
+          <div><dt>Likes</dt><dd>18.4K</dd></div>
+          <div><dt>Longest streak</dt><dd><span class="pill">64 days</span></dd></div>
+          <div><dt>Busiest day</dt><dd>Tuesdays</dd></div>
+          <div><dt>Top word</dt><dd><span class="pill">gm</span></dd></div>
+          <div><dt>Top supporter</dt><dd><span class="pill">@?????</span></dd></div>
+          <div><dt>Best friend</dt><dd><span class="pill">@?????</span></dd></div>
+          <div><dt>Top app</dt><dd>Hey</dd></div>
+          <div><dt>Top group</dt><dd>Lens</dd></div>
+          <div><dt>Groups</dt><dd>12</dd></div>
+          <div><dt>Tips</dt><dd>37</dd></div>
+        </dl>
+
+        <footer>
+          <span>Get yours at <b>hey.xyz/lens-wrapped</b></span>
+          <span>Made with Hey · Built on Lens</span>
+        </footer>
+      </article>
+    </div>
+  </body>
+</html>

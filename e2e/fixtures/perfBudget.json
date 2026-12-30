@@ -1,0 +1,24 @@
+{
+  "_provenance": {
+    "how": "Produced by e2e/prodCls.spec.ts's own protocol (390x844 @DPR2, 4x CPU, Slow 4G, cache disabled, tr-TR, Europe/Istanbul, reduced motion, service workers blocked, wait for article + 1500ms), three samples per route.",
+    "regenerate": "Change the protocol? Re-run pnpm test:smoke -g layout-shift, take the printed medians, and raise these numbers in the same commit as the protocol change.",
+    "rule": "budget = median + 3 x MAD of those samples, floored at 0.01",
+    "why": "tmp/perf-baseline.json is recorded by script/measurePerfBaseline.mjs; that file and this spec disagreed by two orders of magnitude, so the budget lives in the same measurement family as the assertion it guards."
+  },
+  "routes": {
+    "home": {
+      "cls": 0.24,
+      "samples": [
+        0.23985496918157032, 0.23739066714195375, 0.23985496918157032,
+        0.23992351329882355, 0.23985496918157032
+      ]
+    },
+    "profile": {
+      "cls": 0.236,
+      "samples": [
+        0.23545051836312914, 0.23546684600799164, 0.23545051836312914,
+        0.23545051836312914, 0.23546684600799164
+      ]
+    }
+  }
+}

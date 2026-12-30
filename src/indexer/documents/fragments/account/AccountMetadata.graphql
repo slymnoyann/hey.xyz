@@ -2,8 +2,10 @@ fragment AccountMetadata on AccountMetadata {
   id
   name
   bio
-  picture
-  coverPicture
+  picture(request: { preferTransform: { widthBased: { width: 350 } } })
+  coverPicture(
+    request: { preferTransform: { fixedSize: { width: 1350, height: 400 } } }
+  )
   attributes {
     ...MetadataAttribute
   }

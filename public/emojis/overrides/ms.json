@@ -1,0 +1,294 @@
+{
+  "👺": {
+    "description": "Goblin Jepun",
+    "tags": ["goblin", "hantu", "jepun"]
+  },
+  "🤖": {
+    "description": "Muka robot",
+    "tags": ["android", "mesin", "robot"]
+  },
+  "🥷": {
+    "description": "Ninja",
+    "tags": ["ninja", "pendekar", "siluman"]
+  },
+  "🦓": {
+    "description": "Zebra",
+    "tags": ["haiwan", "strip", "zebra"]
+  },
+  "🦬": {
+    "description": "Bison",
+    "tags": ["bison", "haiwan", "lembu"]
+  },
+  "🦙": {
+    "description": "Llama",
+    "tags": ["alpaca", "haiwan", "llama"]
+  },
+  "🐹": {
+    "description": "Hamster",
+    "tags": ["hamster", "haiwan", "tikus"]
+  },
+  "🦫": {
+    "description": "Beaver",
+    "tags": ["beaver", "berang-berang", "haiwan"]
+  },
+  "🐨": {
+    "description": "Koala",
+    "tags": ["australia", "haiwan", "koala"]
+  },
+  "🐼": {
+    "description": "Panda",
+    "tags": ["buli-buli", "haiwan", "panda"]
+  },
+  "🦥": {
+    "description": "Sloth",
+    "tags": ["haiwan", "kaki tiga", "sloth"]
+  },
+  "🦨": {
+    "description": "Skunk",
+    "tags": ["bau", "haiwan", "skunk"]
+  },
+  "🐧": {
+    "description": "Penguin",
+    "tags": ["antartika", "haiwan", "penguin"]
+  },
+  "🦢": {
+    "description": "Swan",
+    "tags": ["angsa", "haiwan", "swan"]
+  },
+  "🦤": {
+    "description": "Dodo",
+    "tags": ["dodo", "extinct", "haiwan"]
+  },
+  "🦩": {
+    "description": "Flamingo",
+    "tags": ["flamingo", "haiwan", "merah jambu"]
+  },
+  "🦕": {
+    "description": "Sauropod",
+    "tags": ["dinosaur", "haiwan", "sauropod"]
+  },
+  "🦖": {
+    "description": "Tiranosaur",
+    "tags": ["dinosaur", "haiwan", "t-rex"]
+  },
+  "🍋": {
+    "description": "Lemon",
+    "tags": ["buah", "lemon", "limau"]
+  },
+  "🍅": {
+    "description": "Tomato",
+    "tags": ["buah", "sayur", "tomato"]
+  },
+  "🥨": {
+    "description": "Pretzel",
+    "tags": ["makanan", "pretzel", "roti"]
+  },
+  "🥯": {
+    "description": "Bagel",
+    "tags": ["bagel", "makanan", "roti"]
+  },
+  "🍔": {
+    "description": "Hamburger",
+    "tags": ["burger", "hamburger", "makanan"]
+  },
+  "🌭": {
+    "description": "Hot dog",
+    "tags": ["hot dog", "makanan", "sosej"]
+  },
+  "🫔": {
+    "description": "Tamale",
+    "tags": ["makanan", "meksiko", "tamale"]
+  },
+  "🧆": {
+    "description": "Falafel",
+    "tags": ["falafel", "kacang", "makanan"]
+  },
+  "🫕": {
+    "description": "Fondue",
+    "tags": ["fondue", "keju", "makanan"]
+  },
+  "🍢": {
+    "description": "Oden",
+    "tags": ["jepun", "makanan", "oden"]
+  },
+  "🍡": {
+    "description": "Dango",
+    "tags": ["dango", "jepun", "makanan"]
+  },
+  "🍶": {
+    "description": "Sake",
+    "tags": ["jepun", "minuman", "sake"]
+  },
+  "🧉": {
+    "description": "Mate",
+    "tags": ["mate", "minuman", "yerba"]
+  },
+  "🏟️": {
+    "description": "Stadium",
+    "tags": ["perlawanan", "stadium", "sukan"]
+  },
+  "🏥": {
+    "description": "Hospital",
+    "tags": ["hospital", "kesihatan", "ubat"]
+  },
+  "🏦": {
+    "description": "Bank",
+    "tags": ["bank", "kewangan", "wang"]
+  },
+  "🏨": {
+    "description": "Hotel",
+    "tags": ["hotel", "penginapan", "perjalanan"]
+  },
+  "🎢": {
+    "description": "Roller coaster",
+    "tags": ["permainan", "roller coaster", "taman tema"]
+  },
+  "🥍": {
+    "description": "Lacrosse",
+    "tags": ["lacrosse", "sukan", "tongkat"]
+  },
+  "🏓": {
+    "description": "Ping pong",
+    "tags": ["ping pong", "sukan", "tenis meja"]
+  },
+  "🏸": {
+    "description": "Badminton",
+    "tags": ["badminton", "raket", "sukan"]
+  },
+  "🪀": {
+    "description": "Yo-yo",
+    "tags": ["mainan", "yo-yo"]
+  },
+  "🃏": {
+    "description": "Joker",
+    "tags": ["joker", "kad", "permainan"]
+  },
+  "🧶": {
+    "description": "Benang",
+    "tags": ["benang", "jahit", "yarn"]
+  },
+  "👘": {
+    "description": "Kimono",
+    "tags": ["jepun", "kimono", "pakaian"]
+  },
+  "🥻": {
+    "description": "Sari",
+    "tags": ["india", "pakaian", "sari"]
+  },
+  "👙": {
+    "description": "Bikini",
+    "tags": ["bikini", "pakaian", "pantai"]
+  },
+  "📻": {
+    "description": "Radio",
+    "tags": ["audio", "muzik", "radio"]
+  },
+  "🪕": {
+    "description": "Banjo",
+    "tags": ["alat muzik", "banjo", "muzik"]
+  },
+  "📀": {
+    "description": "DVD",
+    "tags": ["cakera", "dvd", "media"]
+  },
+  "🏷️": {
+    "description": "Label",
+    "tags": ["label", "nama", "tag"]
+  },
+  "🖊️": {
+    "description": "Pen",
+    "tags": ["pen", "pena", "tulis"]
+  },
+  "📝": {
+    "description": "Memo",
+    "tags": ["catatan", "memo", "nota"]
+  },
+  "⚙️": {
+    "description": "Gear",
+    "tags": ["gear", "mesin", "roda gigi"]
+  },
+  "🧲": {
+    "description": "Magnet",
+    "tags": ["magnet", "magnetik", "sains"]
+  },
+  "⚗️": {
+    "description": "Alembic",
+    "tags": ["alembic", "kimia", "sains"]
+  },
+  "🧬": {
+    "description": "DNA",
+    "tags": ["biologi", "dna", "genetik"]
+  },
+  "🛗": {
+    "description": "Lif",
+    "tags": ["elevator", "lif", "menaik"]
+  },
+  "🕉️": {
+    "description": "Om",
+    "tags": ["agama", "hindu", "om"]
+  },
+  "☯️": {
+    "description": "Yin yang",
+    "tags": ["imbangan", "yin yang"]
+  },
+  "🕎": {
+    "description": "Menorah",
+    "tags": ["agama", "menorah", "yahudi"]
+  },
+  "♈": {
+    "description": "Zodiak Aries",
+    "tags": ["aries", "horoskop", "zodiak"]
+  },
+  "♉": {
+    "description": "Zodiak Taurus",
+    "tags": ["horoskop", "taurus", "zodiak"]
+  },
+  "♊": {
+    "description": "Zodiak Gemini",
+    "tags": ["gemini", "horoskop", "zodiak"]
+  },
+  "♋": {
+    "description": "Zodiak Cancer",
+    "tags": ["cancer", "horoskop", "zodiak"]
+  },
+  "♌": {
+    "description": "Zodiak Leo",
+    "tags": ["horoskop", "leo", "zodiak"]
+  },
+  "♍": {
+    "description": "Zodiak Virgo",
+    "tags": ["horoskop", "virgo", "zodiak"]
+  },
+  "♎": {
+    "description": "Zodiak Libra",
+    "tags": ["horoskop", "libra", "zodiak"]
+  },
+  "♏": {
+    "description": "Zodiak Scorpio",
+    "tags": ["horoskop", "scorpio", "zodiak"]
+  },
+  "♐": {
+    "description": "Zodiak Sagittarius",
+    "tags": ["horoskop", "sagittarius", "zodiak"]
+  },
+  "♑": {
+    "description": "Zodiak Capricorn",
+    "tags": ["capricorn", "horoskop", "zodiak"]
+  },
+  "♒": {
+    "description": "Zodiak Aquarius",
+    "tags": ["aquarius", "horoskop", "zodiak"]
+  },
+  "♓": {
+    "description": "Zodiak Pisces",
+    "tags": ["horoskop", "pisces", "zodiak"]
+  },
+  "⛎": {
+    "description": "Zodiak Ophiuchus",
+    "tags": ["horoskop", "ophiuchus", "zodiak"]
+  },
+  "⚜️": {
+    "description": "Fleur-de-lis",
+    "tags": ["fleur-de-lis", "louisiana", "simbol"]
+  }
+}

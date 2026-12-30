@@ -1,75 +1,113 @@
-import { Menu, MenuButton, MenuItems } from "@headlessui/react";
 import { EllipsisHorizontalIcon } from "@heroicons/react/24/outline";
-import { Fragment } from "react";
-import MenuTransition from "@/components/Shared/MenuTransition";
+import { type PointerEvent, useEffect, useRef } from "react";
 import cn from "@/helpers/cn";
+import { ICON_MUTED_HOVER_CLASS } from "@/helpers/designSystem";
+import { OPEN_POST_MENU_EVENT } from "@/helpers/openPostMenuEvent";
 import stopEventPropagation from "@/helpers/stopEventPropagation";
-import type { PostFragment } from "@/indexer/generated";
-import { useAccountStore } from "@/store/persisted/useAccountStore";
-import Bookmark from "./Bookmark";
-import CopyPostText from "./CopyPostText";
-import Delete from "./Delete";
-import Edit from "./Edit";
-import HideComment from "./HideComment";
-import NotInterested from "./NotInterested";
-import Report from "./Report";
-import Share from "./Share";
+import {
+  HEADER_ACTION_SLOT_CLASS,
+  HEADER_ICON_TOUCH_TARGET_CLASS,
+  ICON_TOUCH_TARGET_CLASS
+} from "@/helpers/touchTargetStyles";
+import { useLazyMenu } from "@/hooks/useLazyMenu";
+import { useLocale } from "@/hooks/useLocale";
+import type { PostMenuProps } from "./PostMenuDropdown";
+import {
+  postMenuLoader,
+  preloadPostMenuItems,
+  scheduleIdlePreload
+} from "./postMenuItemsLoader";
 
-interface PostMenuProps {
-  post: PostFragment;
-}
+const LONG_PRESS_MS = 420;
 
-const PostMenu = ({ post }: PostMenuProps) => {
-  const { currentAccount } = useAccountStore();
-  const canEdit =
-    post.operations?.canEdit.__typename === "PostOperationValidationPassed";
-  const iconClassName = "w-[15px] sm:w-[18px]";
+const PostMenu = (props: PostMenuProps) => {
+  const { buttonClassName = "", post, touchTarget = "default" } = props;
+  const { t } = useLocale();
+  const { buttonProps, Menu, open, preload } = useLazyMenu(postMenuLoader);
+  const longPressTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    scheduleIdlePreload();
+  }, []);
+
+  const clearLongPress = () => {
+    if (longPressTimerRef.current !== null) {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    // The real menu listens for this event itself.
+    if (Menu) {
+      return;
+    }
+
+    const handleOpenPostMenu = (event: Event) => {
+      if (
+        (event as CustomEvent<{ postId?: string }>).detail?.postId === post.id
+      ) {
+        open();
+      }
+    };
+
+    window.addEventListener(OPEN_POST_MENU_EVENT, handleOpenPostMenu);
+    return () =>
+      window.removeEventListener(OPEN_POST_MENU_EVENT, handleOpenPostMenu);
+  }, [Menu, open, post.id]);
+
+  useEffect(() => clearLongPress, []);
+
+  if (Menu) {
+    return <Menu {...props} autoOpen />;
+  }
+
+  const preloadAll = () => {
+    preload();
+    void preloadPostMenuItems();
+  };
+
+  const handlePointerDown = (event: PointerEvent<HTMLButtonElement>) => {
+    preloadAll();
+
+    if (event.pointerType === "touch") {
+      longPressTimerRef.current = window.setTimeout(open, LONG_PRESS_MS);
+    }
+  };
 
   return (
-    <Menu as="div" className="relative">
-      <MenuButton as={Fragment}>
-        <button
-          aria-label="More"
-          className="rounded-full p-1.5 hover:bg-gray-300/20"
-          onClick={(e) => {
-            stopEventPropagation(e);
-            umami.track("open_post_menu");
-          }}
-          type="button"
-        >
-          <EllipsisHorizontalIcon
-            className={cn("text-gray-500 dark:text-gray-200", iconClassName)}
-          />
-        </button>
-      </MenuButton>
-      <MenuTransition>
-        <MenuItems
-          anchor="bottom end"
-          className="z-[5] mt-2 w-max origin-top-right rounded-xl border border-gray-200 bg-white shadow-xs focus:outline-hidden dark:border-gray-700 dark:bg-gray-900"
-          static
-        >
-          {currentAccount ? (
-            <>
-              <NotInterested post={post} />
-              <HideComment post={post} />
-              <Bookmark post={post} />
-              <div className="divider" />
-            </>
-          ) : null}
-          <Share post={post} />
-          <CopyPostText post={post} />
-          <div className="divider" />
-          {currentAccount?.address === post?.author?.address ? (
-            <>
-              {canEdit ? <Edit post={post} /> : null}
-              <Delete post={post} />
-            </>
-          ) : (
-            <Report post={post} />
-          )}
-        </MenuItems>
-      </MenuTransition>
-    </Menu>
+    <div
+      className={
+        touchTarget === "header" ? HEADER_ACTION_SLOT_CLASS : "relative"
+      }
+    >
+      <button
+        {...buttonProps}
+        aria-label={t("post.menu.more")}
+        className={cn(
+          touchTarget === "header"
+            ? HEADER_ICON_TOUCH_TARGET_CLASS
+            : ICON_TOUCH_TARGET_CLASS,
+          ICON_MUTED_HOVER_CLASS,
+          buttonClassName
+        )}
+        onClick={(event) => {
+          stopEventPropagation(event);
+          open();
+        }}
+        onFocus={preloadAll}
+        onPointerCancel={clearLongPress}
+        onPointerDown={handlePointerDown}
+        onPointerEnter={preloadAll}
+        onPointerUp={clearLongPress}
+        type="button"
+      >
+        <EllipsisHorizontalIcon
+          aria-hidden
+          className="size-icon-lg text-text-secondary"
+        />
+      </button>
+    </div>
   );
 };
 

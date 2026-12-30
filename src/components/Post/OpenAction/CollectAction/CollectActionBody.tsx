@@ -1,36 +1,33 @@
 import {
   CheckCircleIcon,
   ClockIcon,
+  CubeTransparentIcon,
   CurrencyDollarIcon,
   PhotoIcon,
-  PuzzlePieceIcon,
   UsersIcon
 } from "@heroicons/react/24/outline";
-import { useCounter } from "@uidotdev/usehooks";
-import dayjs from "dayjs";
-import plur from "plur";
 import { type Dispatch, type SetStateAction, useMemo, useState } from "react";
 import { Link } from "react-router";
 import CountdownTimer from "@/components/Shared/CountdownTimer";
-import Loader from "@/components/Shared/Loader";
 import PostExecutors from "@/components/Shared/Modal/PostExecutors";
+import Skeleton from "@/components/Shared/Skeleton";
 import Slug from "@/components/Shared/Slug";
-import {
-  H3,
-  H4,
-  HelpTooltip,
-  Modal,
-  Tooltip,
-  WarningMessage
-} from "@/components/Shared/UI";
+import HelpTooltip from "@/components/Shared/UI/HelpTooltip";
+import Modal from "@/components/Shared/UI/Modal";
+import Tooltip from "@/components/Shared/UI/Tooltip";
+import { H3, H4 } from "@/components/Shared/UI/Typography";
+import WarningMessage from "@/components/Shared/UI/WarningMessage";
 import { BLOCK_EXPLORER_URL } from "@/data/constants";
 import { tokens } from "@/data/tokens";
 import formatAddress from "@/helpers//formatAddress";
 import getAccount from "@/helpers//getAccount";
 import { isRepost } from "@/helpers//postHelpers";
+import formatLocalizedDateTime from "@/helpers/datetime/formatLocalizedDateTime";
 import getTokenImage from "@/helpers/getTokenImage";
 import humanize from "@/helpers/humanize";
 import nFormatter from "@/helpers/nFormatter";
+import { useCounter } from "@/hooks/browserHooks";
+import { useLocale } from "@/hooks/useLocale";
 import {
   type AnyPostFragment,
   type SimpleCollectActionFragment,
@@ -38,6 +35,25 @@ import {
 } from "@/indexer/generated";
 import CollectActionButton from "./CollectActionButton";
 import Splits from "./Splits";
+
+export const CollectActionSkeleton = () => (
+  <div aria-busy="true" className="space-y-4 p-5">
+    <Skeleton className="h-5 w-44 rounded" />
+    <div className="flex items-center gap-2 py-1">
+      <Skeleton className="size-7 shrink-0 rounded-full" />
+      <Skeleton className="h-6 w-24 rounded" />
+    </div>
+    <div className="space-y-2.5">
+      {[0, 1, 2].map((slot) => (
+        <div className="flex items-center gap-2" key={slot}>
+          <Skeleton className="size-4 shrink-0 rounded" />
+          <Skeleton className="h-3.5 w-40 rounded" />
+        </div>
+      ))}
+    </div>
+    <Skeleton className="h-10 w-full rounded-full" />
+  </div>
+);
 
 interface CollectActionBodyProps {
   post: AnyPostFragment;
@@ -48,6 +64,7 @@ const CollectActionBody = ({
   post,
   setShowCollectModal
 }: CollectActionBodyProps) => {
+  const { t } = useLocale();
   const [showCollectorsModal, setShowCollectorsModal] = useState(false);
   const targetPost = isRepost(post) ? post?.repostOf : post;
   const [collects, { increment }] = useCounter(targetPost.stats.collects);
@@ -117,13 +134,13 @@ const CollectActionBody = ({
   }, [amount]);
 
   if (loading) {
-    return <Loader className="my-10" />;
+    return <CollectActionSkeleton />;
   }
 
   if (!collectAction) {
     return (
       <div className="p-5">
-        <WarningMessage message="Collect action is unavailable" />
+        <WarningMessage message={t("post.collect.unavailable")} />
       </div>
     );
   }
@@ -132,12 +149,15 @@ const CollectActionBody = ({
     <>
       {collectLimit ? (
         <Tooltip
-          content={`${percentageCollected.toFixed(0)}% Collected`}
+          content={t("post.collect.percentCollected").replace(
+            "{percent}",
+            percentageCollected.toFixed(0)
+          )}
           placement="top"
         >
-          <div className="h-2.5 w-full bg-gray-200 dark:bg-gray-700">
+          <div className="h-2.5 w-full bg-surface-inset">
             <div
-              className="h-2.5 bg-black dark:bg-white"
+              className="h-2.5 bg-text-primary"
               style={{ width: `${percentageCollected}%` }}
             />
           </div>
@@ -149,8 +169,8 @@ const CollectActionBody = ({
             className="mb-5"
             message={
               <div className="flex items-center space-x-1.5">
-                <CheckCircleIcon className="size-4" />
-                <span>This collection has been sold out</span>
+                <CheckCircleIcon className="size-icon-sm" />
+                <span>{t("post.collect.soldOut")}</span>
               </div>
             }
           />
@@ -159,8 +179,8 @@ const CollectActionBody = ({
             className="mb-5"
             message={
               <div className="flex items-center space-x-1.5">
-                <ClockIcon className="size-4" />
-                <span>This collection has ended</span>
+                <ClockIcon className="size-icon-sm" />
+                <span>{t("post.collect.ended")}</span>
               </div>
             }
           />
@@ -183,7 +203,7 @@ const CollectActionBody = ({
                 width={28}
               />
             ) : (
-              <CurrencyDollarIcon className="size-7" />
+              <CurrencyDollarIcon className="size-icon-2xl" />
             )}
             <span className="space-x-1">
               <H3 as="span">{amount}</H3>
@@ -193,9 +213,11 @@ const CollectActionBody = ({
               <HelpTooltip>
                 <div className="py-1">
                   <div className="flex items-start justify-between space-x-10">
-                    <div>Hey</div>
+                    <div>{t("footer.hey")}</div>
                     <b>
-                      ~{heyFee} {currency} (2.5%)
+                      {t("post.collect.platformFeeAmount")
+                        .replace("{fee}", heyFee)
+                        .replace("{currency}", currency ?? "")}
                     </b>
                   </div>
                 </div>
@@ -206,32 +228,42 @@ const CollectActionBody = ({
         <div className="space-y-1.5">
           <div className="block items-center space-y-1 sm:flex sm:space-x-5">
             <div className="flex items-center space-x-2">
-              <UsersIcon className="size-4 text-gray-500 dark:text-gray-200" />
+              <UsersIcon className="size-icon-sm text-text-secondary" />
               <button
                 className="font-bold"
                 onClick={() => setShowCollectorsModal(true)}
                 type="button"
               >
-                {humanize(collects)} {plur("collector", collects)}
+                {t("post.collect.collectors").replace(
+                  "{count}",
+                  humanize(collects)
+                )}
               </button>
             </div>
             {collectLimit && !isAllCollected ? (
               <div className="flex items-center space-x-2">
-                <PhotoIcon className="size-4 text-gray-500 dark:text-gray-200" />
+                <PhotoIcon className="size-icon-sm text-text-secondary" />
                 <div className="font-bold">
-                  {collectLimit - collects} available
+                  {t("post.collect.available").replace(
+                    "{count}",
+                    String(collectLimit - collects)
+                  )}
                 </div>
               </div>
             ) : null}
           </div>
           {endTimestamp && !isAllCollected ? (
             <div className="flex items-center space-x-2">
-              <ClockIcon className="size-4 text-gray-500 dark:text-gray-200" />
+              <ClockIcon className="size-icon-sm text-text-secondary" />
               <div className="space-x-1.5">
-                <span>{isSaleEnded ? "Sale ended on:" : "Sale ends:"}</span>
-                <span className="font-bold text-gray-600">
+                <span>
+                  {isSaleEnded
+                    ? t("post.collect.saleEndedOn")
+                    : t("post.collect.saleEnds")}
+                </span>
+                <span className="font-bold text-text-primary">
                   {isSaleEnded ? (
-                    `${dayjs(endTimestamp).format("MMM D, YYYY, h:mm A")}`
+                    formatLocalizedDateTime(endTimestamp, "collectEnd")
                   ) : (
                     <CountdownTimer targetDate={endTimestamp} />
                   )}
@@ -241,11 +273,11 @@ const CollectActionBody = ({
           ) : null}
           {collectAction.address ? (
             <div className="flex items-center space-x-2">
-              <PuzzlePieceIcon className="size-4 text-gray-500 dark:text-gray-200" />
+              <CubeTransparentIcon className="size-icon-sm text-text-secondary" />
               <div className="space-x-1.5">
-                <span>Token:</span>
+                <span>{t("post.collect.token")}</span>
                 <Link
-                  className="font-bold text-gray-600"
+                  className="font-bold text-text-primary"
                   rel="noreferrer noopener"
                   target="_blank"
                   to={`${BLOCK_EXPLORER_URL}/address/${collectAction.address}`}
@@ -257,14 +289,14 @@ const CollectActionBody = ({
           ) : null}
           {amount ? (
             <div className="flex items-center space-x-2">
-              <CurrencyDollarIcon className="size-4 text-gray-500 dark:text-gray-200" />
+              <CurrencyDollarIcon className="size-icon-sm text-text-secondary" />
               <div className="space-x-1.5">
-                <span>Revenue:</span>
+                <span>{t("post.collect.revenue")}</span>
                 <Tooltip
                   content={`${humanize(totalRevenue)} ${currency}`}
                   placement="top"
                 >
-                  <span className="font-bold text-gray-600">
+                  <span className="font-bold text-text-primary">
                     {nFormatter(totalRevenue)} {currency}
                   </span>
                 </Tooltip>
@@ -288,7 +320,7 @@ const CollectActionBody = ({
       <Modal
         onClose={() => setShowCollectorsModal(false)}
         show={showCollectorsModal}
-        title="Collectors"
+        title={t("post.collect.collectorsTitle")}
       >
         <PostExecutors
           filter={{ simpleCollect: true }}

@@ -1,7 +1,8 @@
-import { zeroAddress } from "viem";
-import type { AccountFragment } from "@/indexer/generated";
+import type { AccountLiteFragment } from "@/indexer/generated";
 
-const isAccountDeleted = (account: AccountFragment): boolean =>
-  account.owner === zeroAddress;
+const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
+
+const isAccountDeleted = (account: AccountLiteFragment): boolean =>
+  account.owner?.toLowerCase() === ZERO_ADDRESS;
 
 export default isAccountDeleted;

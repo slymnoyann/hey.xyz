@@ -1,14 +1,17 @@
 import WalletSelector from "@/components/Shared/Auth/WalletSelector";
-import { H5 } from "@/components/Shared/UI";
+import { useLocale } from "@/hooks/useLocale";
 
 const WrongWallet = () => {
+  const { t } = useLocale();
+
   return (
-    <div className="space-y-2 p-5">
-      <div className="space-y-3 pb-2">
-        <H5>Switch to correct wallet</H5>
-        <p>
-          You need to switch to correct wallet to manage this account. Please
-          switch to the correct wallet to manage this account.
+    <div className="space-y-3 p-4 sm:p-5">
+      <div className="space-y-2">
+        <h2 className="font-semibold text-sm text-text-primary">
+          {t("settings.managerPage.wrongWalletTitle")}
+        </h2>
+        <p className="text-sm text-text-secondary">
+          {t("settings.managerPage.wrongWalletDescription")}
         </p>
       </div>
       <WalletSelector />

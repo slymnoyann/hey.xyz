@@ -1,12 +1,18 @@
 import { MenuItem } from "@headlessui/react";
 import { PencilSquareIcon } from "@heroicons/react/24/outline";
-import generateUUID from "@/helpers//generateUUID";
 import getPostData from "@/helpers//getPostData";
+import { toComposerAttachment } from "@/helpers/attachmentUtils";
 import cn from "@/helpers/cn";
+import { getComposerDraftKey } from "@/helpers/composerDraftStorage";
+import { getMetadataContentWarning } from "@/helpers/contentWarning";
+import { profileOverflowMenuItemClassName } from "@/helpers/profileActionStyles";
 import stopEventPropagation from "@/helpers/stopEventPropagation";
+import { useLocale } from "@/hooks/useLocale";
 import type { PostFragment } from "@/indexer/generated";
 import { useNewPostModalStore } from "@/store/non-persisted/modal/useNewPostModalStore";
 import { usePostAttachmentStore } from "@/store/non-persisted/post/usePostAttachmentStore";
+import { usePostContentWarningStore } from "@/store/non-persisted/post/usePostContentWarningStore";
+import { usePostSpecialMetadataStore } from "@/store/non-persisted/post/usePostSpecialMetadataStore";
 import { usePostStore } from "@/store/non-persisted/post/usePostStore";
 import type { NewAttachment } from "@/types/misc";
 
@@ -15,59 +21,56 @@ interface EditProps {
 }
 
 const Edit = ({ post }: EditProps) => {
-  const { setShow: setShowNewPostModal } = useNewPostModalStore();
-  const { setPostContent, setEditingPost } = usePostStore();
+  const { t } = useLocale();
+  const { openComposeModal } = useNewPostModalStore();
+  const {
+    requestComposerReset,
+    setPostContent,
+    setEditingPost,
+    setQuotedPost
+  } = usePostStore();
   const { setAttachments } = usePostAttachmentStore();
+  const { setContentWarning } = usePostContentWarningStore();
+  const { clearSpecialMetadata, setArticle } = usePostSpecialMetadataStore();
 
   const handleEdit = () => {
+    const draftKey = getComposerDraftKey({});
     const data = getPostData(post.metadata);
-    setPostContent(data?.content || "");
+    requestComposerReset(draftKey);
+    setPostContent(data?.content || "", draftKey);
     setEditingPost(post);
+    setQuotedPost(post.quoteOf ?? undefined);
+    setContentWarning(getMetadataContentWarning(post.metadata));
+
+    // Article title lives in metadata.title, not content — hydrate it for edit.
+    if (post.metadata.__typename === "ArticleMetadata") {
+      setArticle(data?.title || "");
+    } else {
+      clearSpecialMetadata();
+    }
 
     const attachments: NewAttachment[] = [];
     if (data?.asset) {
-      attachments.push({
-        id: generateUUID(),
-        mimeType:
-          data.asset.type === "Image"
-            ? "image/jpeg"
-            : data.asset.type === "Video"
-              ? "video/mp4"
-              : "audio/mpeg",
-        previewUri: data.asset.uri,
-        type: data.asset.type,
-        uri: data.asset.uri
-      });
+      attachments.push(toComposerAttachment(data.asset));
     }
 
     if (data?.attachments) {
-      for (const a of data.attachments) {
-        attachments.push({
-          id: generateUUID(),
-          mimeType:
-            a.type === "Image"
-              ? "image/jpeg"
-              : a.type === "Video"
-                ? "video/mp4"
-                : "audio/mpeg",
-          previewUri: a.uri,
-          type: a.type,
-          uri: a.uri
-        });
+      for (const attachment of data.attachments) {
+        attachments.push(toComposerAttachment(attachment));
       }
     }
     setAttachments(attachments);
-    setShowNewPostModal(true);
+    // Defer so the Headless UI menu closes before the composer dialog mounts.
+    window.setTimeout(() => {
+      openComposeModal();
+    }, 0);
   };
 
   return (
     <MenuItem
       as="div"
       className={({ focus }) =>
-        cn(
-          { "dropdown-active": focus },
-          "m-2 block cursor-pointer rounded-lg px-2 py-1.5 text-sm"
-        )
+        cn({ "dropdown-active": focus }, profileOverflowMenuItemClassName)
       }
       onClick={(event) => {
         stopEventPropagation(event);
@@ -75,10 +78,8 @@ const Edit = ({ post }: EditProps) => {
         handleEdit();
       }}
     >
-      <div className="flex items-center space-x-2">
-        <PencilSquareIcon className="size-4" />
-        <div>Edit</div>
-      </div>
+      <PencilSquareIcon className="size-icon-sm shrink-0" />
+      <div>{t("post.menu.edit")}</div>
     </MenuItem>
   );
 };

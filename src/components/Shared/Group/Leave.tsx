@@ -1,85 +1,34 @@
-import { useApolloClient } from "@apollo/client";
-import { useCallback, useState } from "react";
-import { toast } from "sonner";
-import { Button } from "@/components/Shared/UI";
-import { ERRORS } from "@/data/errors";
-import errorToast from "@/helpers/errorToast";
-import useTransactionLifecycle from "@/hooks/useTransactionLifecycle";
-import { type GroupFragment, useLeaveGroupMutation } from "@/indexer/generated";
-import type { ApolloClientError } from "@/types/errors";
+import Button from "@/components/Shared/UI/Button";
+import { hapticSelection } from "@/helpers/haptics";
+import { useLocale } from "@/hooks/useLocale";
+import type { GroupFragment } from "@/indexer/generated";
+import { useLeaveGroupAlertStore } from "@/store/non-persisted/alert/useLeaveGroupAlertStore";
 
 interface LeaveProps {
+  className?: string;
   group: GroupFragment;
   small: boolean;
 }
 
-const Leave = ({ group, small }: LeaveProps) => {
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const { cache } = useApolloClient();
-  const handleTransactionLifecycle = useTransactionLifecycle();
+const Leave = ({ className = "", group, small }: LeaveProps) => {
+  const { t } = useLocale();
+  const { setShowLeaveGroupAlert } = useLeaveGroupAlertStore();
 
-  const updateCache = () => {
-    if (!group.operations) {
-      return;
-    }
-
-    cache.modify({
-      fields: { isMember: () => false },
-      id: cache.identify(group.operations)
-    });
-  };
-
-  const onCompleted = () => {
-    updateCache();
-    setIsSubmitting(false);
-    toast.success("Left group");
-  };
-
-  const onError = useCallback((error: ApolloClientError) => {
-    setIsSubmitting(false);
-    errorToast(error);
-  }, []);
-
-  const [leaveGroup] = useLeaveGroupMutation({
-    onCompleted: async ({ leaveGroup }) => {
-      if (leaveGroup.__typename === "LeaveGroupResponse") {
-        return onCompleted();
-      }
-
-      if (leaveGroup.__typename === "GroupOperationValidationFailed") {
-        return onError({
-          message: leaveGroup.reason,
-          name: ERRORS.SomethingWentWrong
-        });
-      }
-
-      return await handleTransactionLifecycle({
-        onCompleted,
-        onError,
-        transactionData: leaveGroup
-      });
-    },
-    onError
-  });
-
-  const handleLeave = async () => {
-    setIsSubmitting(true);
-    umami.track("leave_group");
-
-    return await leaveGroup({
-      variables: { request: { group: group.address } }
-    });
+  const handleOpenLeaveAlert = () => {
+    hapticSelection();
+    umami.track("open_leave_group");
+    setShowLeaveGroupAlert(true, group);
   };
 
   return (
     <Button
-      aria-label="Leave"
-      disabled={isSubmitting}
-      loading={isSubmitting}
-      onClick={handleLeave}
+      aria-label={t("group.leave.label")}
+      className={className}
+      onClick={handleOpenLeaveAlert}
+      outline
       size={small ? "sm" : "md"}
     >
-      Leave
+      {t("group.leave.label")}
     </Button>
   );
 };

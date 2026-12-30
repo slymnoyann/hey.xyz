@@ -1,0 +1,53 @@
+fragment QuoteEmbedPost on Post {
+  id
+  slug
+  isDeleted
+  isEdited
+  author {
+    address
+    owner
+    metadata {
+      name
+      picture(request: { preferTransform: { widthBased: { width: 100 } } })
+    }
+    username(request: { autoResolve: true }) {
+      id
+      localName
+      namespace
+      value
+    }
+    operations {
+      ...LoggedInAccountOperations
+    }
+  }
+  feed {
+    address
+  }
+  metadata {
+    ...PostMetadata
+  }
+  actions {
+    ... on UnknownPostAction {
+      __typename
+      address
+    }
+  }
+  mentions {
+    ...PostMention
+  }
+  timestamp
+  root {
+    id
+    author {
+      address
+    }
+  }
+  rules {
+    required {
+      ...PostRule
+    }
+    anyOf {
+      ...PostRule
+    }
+  }
+}

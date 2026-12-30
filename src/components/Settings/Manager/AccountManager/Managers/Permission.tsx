@@ -1,7 +1,8 @@
 import { useApolloClient } from "@apollo/client";
 import { useCallback, useState } from "react";
-import { Checkbox } from "@/components/Shared/UI";
+import Checkbox from "@/components/Shared/UI/Checkbox";
 import errorToast from "@/helpers/errorToast";
+import { hapticSelection, hapticWarning } from "@/helpers/haptics";
 import useTransactionLifecycle from "@/hooks/useTransactionLifecycle";
 import {
   type AccountManagerFragment,
@@ -44,12 +45,14 @@ const Permission = ({ title, enabled, manager }: PermissionProps) => {
 
   const onError = useCallback((error: ApolloClientError) => {
     setIsSubmitting(false);
+    hapticWarning();
     errorToast(error);
   }, []);
 
   const [updateAccountManager] = useUpdateAccountManagerMutation({
     onCompleted: async ({ updateAccountManager }) => {
       return await handleTransactionLifecycle({
+        forceOwnerWallet: true,
         onCompleted,
         onError,
         transactionData: updateAccountManager
@@ -60,10 +63,11 @@ const Permission = ({ title, enabled, manager }: PermissionProps) => {
 
   const handleUpdateManager = async () => {
     if (!currentAccount) {
-      return setShowAuthModal(true);
+      return setShowAuthModal(true, "login");
     }
 
     setIsSubmitting(true);
+    hapticSelection();
 
     return await updateAccountManager({
       variables: {
@@ -81,7 +85,7 @@ const Permission = ({ title, enabled, manager }: PermissionProps) => {
   };
 
   return (
-    <div className="text-gray-500 text-sm">
+    <div className="text-sm text-text-secondary">
       <Checkbox
         checked={enabled}
         disabled={isSubmitting}

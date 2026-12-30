@@ -1,18 +1,19 @@
-import Loader from "@/components/Shared/Loader";
-import { Image } from "@/components/Shared/UI";
-import { NATIVE_TOKEN_SYMBOL } from "@/data/constants";
-import getTokenImage from "@/helpers/getTokenImage";
+import Web3Gate from "@/components/Common/Providers/Web3Gate";
+import MoneyFormSkeleton from "@/components/Shared/MoneySheet/MoneyFormSkeleton";
+import { parseLensTokenAmount } from "@/helpers/walletAmountFormat";
+import useBalancePollInterval from "@/hooks/useBalancePollInterval";
 import { useBalancesBulkQuery } from "@/indexer/generated";
 import { useFundModalStore } from "@/store/non-persisted/modal/useFundModalStore";
 import { useAccountStore } from "@/store/persisted/useAccountStore";
 import Transfer from "./Transfer";
 
 const TopUp = () => {
+  const balancePollInterval = useBalancePollInterval();
   const { currentAccount } = useAccountStore();
   const { token } = useFundModalStore();
-  const { data: balance, loading } = useBalancesBulkQuery({
+  const { data, loading } = useBalancesBulkQuery({
     fetchPolicy: "no-cache",
-    pollInterval: 3000,
+    pollInterval: balancePollInterval,
     skip: !currentAccount?.address,
     variables: {
       request: {
@@ -23,36 +24,24 @@ const TopUp = () => {
       }
     }
   });
+  const balance = data?.balancesBulk[0];
 
-  if (loading) {
-    return <Loader className="my-10" message="Loading balance..." />;
+  if (loading && !data) {
+    return <MoneyFormSkeleton />;
   }
 
-  const tokenBalance =
-    balance?.balancesBulk[0].__typename === "Erc20Amount"
-      ? Number(balance.balancesBulk[0].value).toFixed(2)
-      : balance?.balancesBulk[0].__typename === "NativeAmount"
-        ? Number(balance.balancesBulk[0].value).toFixed(2)
-        : 0;
-
   return (
-    <div className="m-5">
-      <div className="flex flex-col items-center gap-2 text-center">
-        <Image
-          alt={token?.symbol}
-          className="size-12 rounded-full"
-          src={getTokenImage(token?.symbol)}
-        />
-        <div className="font-bold text-2xl">
-          {tokenBalance} {token?.symbol ?? NATIVE_TOKEN_SYMBOL}
-        </div>
-        <div className="text-gray-500 text-sm dark:text-gray-200">
-          Top-up your Lens account with{" "}
-          <b>{token?.symbol ?? NATIVE_TOKEN_SYMBOL}</b>
-        </div>
-      </div>
-      <Transfer token={token} />
-    </div>
+    <Web3Gate fallback={<MoneyFormSkeleton />}>
+      <Transfer
+        lensAccountBalance={
+          balance?.__typename === "Erc20Amount" ||
+          balance?.__typename === "NativeAmount"
+            ? parseLensTokenAmount(balance.value, balance.asset.decimals)
+            : 0
+        }
+        token={token}
+      />
+    </Web3Gate>
   );
 };
 

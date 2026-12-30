@@ -3,10 +3,14 @@ import type { ChangeEvent } from "react";
 import { memo, useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import ThumbnailsShimmer from "@/components/Shared/Shimmer/ThumbnailsShimmer";
-import { Spinner } from "@/components/Shared/UI";
+import Spinner from "@/components/Shared/UI/Spinner";
+import cn from "@/helpers/cn";
 import generateVideoThumbnails from "@/helpers/generateVideoThumbnails";
 import getFileFromDataURL from "@/helpers/getFileFromDataURL";
+import { SURFACE_WELL_CLASS } from "@/helpers/surfaceLayers";
+import { isUploadTimedOutError } from "@/helpers/uploadTimeout";
 import { uploadFileToIPFS } from "@/helpers/uploadToIPFS";
+import { useLocale } from "@/hooks/useLocale";
 import { usePostAttachmentStore } from "@/store/non-persisted/post/usePostAttachmentStore";
 import {
   DEFAULT_VIDEO_THUMBNAIL,
@@ -33,6 +37,7 @@ const revokeThumbnailBlobUrls = (
 };
 
 const ChooseThumbnail = () => {
+  const { t } = useLocale();
   const inputId = useId();
   const thumbnailsRef = useRef<Thumbnail[]>([]);
   const [thumbnails, setThumbnails] = useState<Thumbnail[]>([]);
@@ -67,7 +72,11 @@ const ChooseThumbnail = () => {
       return result;
     } catch (error) {
       setVideoThumbnail(DEFAULT_VIDEO_THUMBNAIL);
-      toast.error("Failed to upload thumbnail");
+      toast.error(
+        isUploadTimedOutError(error)
+          ? t("shared.post.uploadTimedOut")
+          : t("home.composer.thumbnail.uploadFailed")
+      );
       throw error;
     }
   };
@@ -134,7 +143,7 @@ const ChooseThumbnail = () => {
     } catch {
       setThumbnailList([]);
       setVideoThumbnail(DEFAULT_VIDEO_THUMBNAIL);
-      toast.error("Failed to generate video thumbnails");
+      toast.error(t("home.composer.thumbnail.generateFailed"));
     } finally {
       setIsGenerating(false);
     }
@@ -167,7 +176,7 @@ const ChooseThumbnail = () => {
         setThumbnailList(thumbnailList);
         handleSelectThumbnail(0, thumbnailList);
       } catch {
-        toast.error("Failed to upload thumbnail");
+        toast.error(t("home.composer.thumbnail.uploadFailed"));
       } finally {
         setImageUploading(false);
       }
@@ -178,10 +187,10 @@ const ChooseThumbnail = () => {
 
   return (
     <div className="mt-5">
-      <b>Choose Thumbnail</b>
+      <b>{t("home.composer.thumbnail.title")}</b>
       <div className="mt-1 grid grid-cols-3 gap-3 py-0.5 md:grid-cols-5">
         <label
-          className="flex h-24 w-full max-w-32 flex-none cursor-pointer flex-col items-center justify-center rounded-xl border border-gray-200 dark:border-gray-700"
+          className="flex h-24 w-full max-w-32 flex-none cursor-pointer flex-col items-center justify-center rounded-control border border-border-default"
           htmlFor={inputId}
         >
           <input
@@ -195,15 +204,17 @@ const ChooseThumbnail = () => {
             <Spinner size="sm" />
           ) : (
             <>
-              <PhotoIcon className="mb-1 size-5" />
-              <span className="text-sm">Upload</span>
+              <PhotoIcon className="mb-1 size-icon-lg" />
+              <span className="text-sm">
+                {t("home.composer.thumbnail.upload")}
+              </span>
             </>
           )}
         </label>
         {!thumbnails.length && isGenerating ? <ThumbnailsShimmer /> : null}
         {!thumbnails.length && !isGenerating ? (
-          <div className="flex h-24 items-center px-2 text-gray-500 text-sm">
-            Upload a thumbnail to continue.
+          <div className="flex h-24 items-center px-2 text-sm text-text-secondary">
+            {t("home.composer.thumbnail.emptyHint")}
           </div>
         ) : null}
         {thumbnails.map(({ blobUrl, decentralizedUrl }, index) => {
@@ -219,18 +230,30 @@ const ChooseThumbnail = () => {
               type="button"
             >
               <img
-                alt="thumbnail"
-                className="h-24 w-full rounded-xl border border-gray-200 object-cover dark:border-gray-700"
+                alt={t("common.videoThumbnailAlt")}
+                className="h-24 w-full rounded-control border border-border-default object-cover"
                 draggable={false}
                 src={blobUrl}
               />
               {decentralizedUrl && isSelected && isUploaded ? (
-                <div className="absolute inset-0 grid place-items-center rounded-xl bg-gray-100/10">
-                  <CheckCircleIcon className="size-6" />
+                <div
+                  className={cn(
+                    "absolute inset-0 grid place-items-center",
+                    SURFACE_WELL_CLASS,
+                    "/10"
+                  )}
+                >
+                  <CheckCircleIcon className="size-icon-xl" />
                 </div>
               ) : null}
               {isUploading && isSelected && (
-                <div className="absolute inset-0 grid place-items-center rounded-xl bg-gray-100/10 backdrop-blur-md">
+                <div
+                  className={cn(
+                    "absolute inset-0 grid place-items-center",
+                    SURFACE_WELL_CLASS,
+                    "/10 backdrop-blur-md"
+                  )}
+                >
                   <Spinner size="sm" />
                 </div>
               )}

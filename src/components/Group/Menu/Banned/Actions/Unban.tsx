@@ -4,13 +4,14 @@ import {
   useApolloClient
 } from "@apollo/client";
 import { MenuItem } from "@headlessui/react";
-import { UserMinusIcon } from "@heroicons/react/24/outline";
+import { CheckCircleIcon } from "@heroicons/react/24/outline";
 import { type MouseEvent, useCallback } from "react";
 import { toast } from "sonner";
 import Loader from "@/components/Shared/Loader";
 import cn from "@/helpers/cn";
 import errorToast from "@/helpers/errorToast";
 import stopEventPropagation from "@/helpers/stopEventPropagation";
+import { useLocale } from "@/hooks/useLocale";
 import useTransactionLifecycle from "@/hooks/useTransactionLifecycle";
 import {
   type AccountFragment,
@@ -21,7 +22,7 @@ import type { ApolloClientError } from "@/types/errors";
 const menuItemClassName = ({ focus }: { focus: boolean }) =>
   cn(
     { "dropdown-active": focus },
-    "m-2 flex cursor-pointer items-center space-x-2 rounded-lg px-2 py-1.5 text-sm"
+    "m-2 flex cursor-pointer items-center space-x-2 rounded-control px-2 py-1.5 text-sm"
   );
 
 interface UnbanAccountProps {
@@ -37,6 +38,7 @@ const UnbanAccount = ({
   isSubmitting,
   setIsSubmitting
 }: UnbanAccountProps) => {
+  const { t } = useLocale();
   const client = useApolloClient();
   const handleTransactionLifecycle = useTransactionLifecycle();
 
@@ -77,7 +79,7 @@ const UnbanAccount = ({
   const onCompleted = () => {
     updateCache();
     setIsSubmitting(false);
-    toast.success("Account unbanned");
+    toast.success(t("group.banned.unbanned"));
   };
 
   const [unbanAccounts] = useUnbanGroupAccountsMutation({
@@ -119,8 +121,12 @@ const UnbanAccount = ({
       disabled={isSubmitting}
       onClick={handleClick}
     >
-      {isSubmitting ? <Loader small /> : <UserMinusIcon className="size-4" />}
-      <div>Unban account</div>
+      {isSubmitting ? (
+        <Loader small />
+      ) : (
+        <CheckCircleIcon className="size-icon-sm" />
+      )}
+      <div>{t("group.banned.unban")}</div>
     </MenuItem>
   );
 };

@@ -1,0 +1,8 @@
+fragment FeedDiscussionAnyPost on AnyPost {
+  ... on Post {
+    ...FeedDiscussionPost
+  }
+  ... on Repost {
+    ...FeedRepost
+  }
+}

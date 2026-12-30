@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - run: pnpm install --frozen-lockfile
+
+      # The PHP tests that Vitest starts load vendor/autoload.php.
+      - run: composer install --no-interaction --no-progress
+
+      - name: Lint and format
+        run: pnpm run biome:check
+
+      - name: Design standard
+        run: pnpm check:design
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Translation and i18n contracts
+        run: pnpm i18n:check
+
+      - name: Unit tests
+        run: pnpm test
+
+      # The app bundle only (no sitemap/static pages, which call live APIs),
+      # then the JS budgets that read dist/: preload, cold graph, early feed.
+      - name: Bundle
+        run: pnpm exec vite build
+
+      - name: JS performance budgets
+        run: pnpm check:perf-budgets

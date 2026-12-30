@@ -1,12 +1,16 @@
 import { useApolloClient } from "@apollo/client";
 import { MenuItem } from "@headlessui/react";
-import { UserMinusIcon, UserPlusIcon } from "@heroicons/react/24/outline";
+import {
+  ShieldCheckIcon,
+  ShieldExclamationIcon
+} from "@heroicons/react/24/outline";
 import { type MouseEvent, useCallback } from "react";
 import { toast } from "sonner";
 import Loader from "@/components/Shared/Loader";
 import cn from "@/helpers/cn";
 import errorToast from "@/helpers/errorToast";
 import stopEventPropagation from "@/helpers/stopEventPropagation";
+import { useLocale } from "@/hooks/useLocale";
 import useTransactionLifecycle from "@/hooks/useTransactionLifecycle";
 import {
   type AccountFragment,
@@ -21,7 +25,7 @@ import type { ApolloClientError } from "@/types/errors";
 const menuItemClassName = ({ focus }: { focus: boolean }) =>
   cn(
     { "dropdown-active": focus },
-    "m-2 flex cursor-pointer items-center space-x-2 rounded-lg px-2 py-1.5 text-sm"
+    "m-2 flex cursor-pointer items-center space-x-2 rounded-control px-2 py-1.5 text-sm"
   );
 
 interface AddRemoveAdminProps {
@@ -39,6 +43,7 @@ const AddRemoveAdmin = ({
   isSubmitting,
   setIsSubmitting
 }: AddRemoveAdminProps) => {
+  const { t } = useLocale();
   const client = useApolloClient();
   const handleTransactionLifecycle = useTransactionLifecycle();
   const isAdmin = admins?.some(
@@ -100,7 +105,9 @@ const AddRemoveAdmin = ({
     updateCache(isRemoval);
     setIsSubmitting(false);
     toast.success(
-      isRemoval ? "Admin removed successfully" : "Admin added successfully"
+      isRemoval
+        ? t("group.members.adminRemoved")
+        : t("group.members.adminAdded")
     );
   };
 
@@ -172,11 +179,15 @@ const AddRemoveAdmin = ({
       {isSubmitting ? (
         <Loader small />
       ) : isAdmin ? (
-        <UserMinusIcon className="size-4" />
+        <ShieldExclamationIcon className="size-icon-sm" />
       ) : (
-        <UserPlusIcon className="size-4" />
+        <ShieldCheckIcon className="size-icon-sm" />
       )}
-      <div>{isAdmin ? "Remove" : "Make"} admin</div>
+      <div>
+        {isAdmin
+          ? t("group.members.removeAdmin")
+          : t("group.members.makeAdmin")}
+      </div>
     </MenuItem>
   );
 };

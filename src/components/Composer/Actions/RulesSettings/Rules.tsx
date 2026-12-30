@@ -1,6 +1,7 @@
 import type { Dispatch, SetStateAction } from "react";
 import ToggleWithHelper from "@/components/Shared/ToggleWithHelper";
-import { Button } from "@/components/Shared/UI";
+import Button from "@/components/Shared/UI/Button";
+import { useLocale } from "@/hooks/useLocale";
 import type { FollowersOnlyPostRuleConfig } from "@/indexer/generated";
 import { usePostRulesStore } from "@/store/non-persisted/post/usePostRulesStore";
 
@@ -9,6 +10,7 @@ interface RulesProps {
 }
 
 const Rules = ({ setShowModal }: RulesProps) => {
+  const { t } = useLocale();
   const { rules = {}, setRules } = usePostRulesStore();
 
   const handleToggle = (key: keyof FollowersOnlyPostRuleConfig) => {
@@ -28,32 +30,20 @@ const Rules = ({ setShowModal }: RulesProps) => {
     <>
       <div className="m-5 space-y-5">
         <ToggleWithHelper
-          description="Only people who follow you can reply"
-          heading={
-            <span className="font-semibold">
-              Restrict <b>replies</b> to followers
-            </span>
-          }
+          description={t("home.composer.rules.restrictRepliesDescription")}
+          heading={t("home.composer.rules.restrictRepliesHeading")}
           on={!!rules.repliesRestricted}
           setOn={() => handleToggle("repliesRestricted")}
         />
         <ToggleWithHelper
-          description="Only people who follow you can quote this post"
-          heading={
-            <span className="font-semibold">
-              Restrict <b>quotes</b> to followers
-            </span>
-          }
+          description={t("home.composer.rules.restrictQuotesDescription")}
+          heading={t("home.composer.rules.restrictQuotesHeading")}
           on={!!rules.quotesRestricted}
           setOn={() => handleToggle("quotesRestricted")}
         />
         <ToggleWithHelper
-          description="Only people who follow you can repost this"
-          heading={
-            <span className="font-semibold">
-              Restrict <b>reposts</b> to followers
-            </span>
-          }
+          description={t("home.composer.rules.restrictRepostsDescription")}
+          heading={t("home.composer.rules.restrictRepostsHeading")}
           on={!!rules.repostRestricted}
           setOn={() => handleToggle("repostRestricted")}
         />
@@ -68,9 +58,11 @@ const Rules = ({ setShowModal }: RulesProps) => {
           }}
           outline
         >
-          Cancel
+          {t("home.composer.cancel")}
         </Button>
-        <Button onClick={() => setShowModal(false)}>Save</Button>
+        <Button onClick={() => setShowModal(false)}>
+          {t("home.composer.save")}
+        </Button>
       </div>
     </>
   );

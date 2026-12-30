@@ -1,8 +1,9 @@
-import { PlusCircleIcon } from "@heroicons/react/24/outline";
+import { UserPlusIcon } from "@heroicons/react/24/outline";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
 import ToggleWithHelper from "@/components/Shared/ToggleWithHelper";
 import errorToast from "@/helpers/errorToast";
+import { useLocale } from "@/hooks/useLocale";
 import useTransactionLifecycle from "@/hooks/useTransactionLifecycle";
 import {
   type GroupFragment,
@@ -16,6 +17,7 @@ interface ApprovalRuleProps {
 }
 
 const ApprovalRule = ({ group }: ApprovalRuleProps) => {
+  const { t } = useLocale();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const handleTransactionLifecycle = useTransactionLifecycle();
 
@@ -29,7 +31,7 @@ const ApprovalRule = ({ group }: ApprovalRuleProps) => {
   const onCompleted = () => {
     setIsSubmitting(false);
     setIsApprovalRuleEnabled(!isApprovalRuleEnabled);
-    toast.success("Approval rule updated");
+    toast.success(t("group.rules.approvalUpdated"));
   };
 
   const onError = useCallback((error: ApolloClientError) => {
@@ -74,10 +76,10 @@ const ApprovalRule = ({ group }: ApprovalRuleProps) => {
   return (
     <div className="m-5">
       <ToggleWithHelper
-        description="Toggle to require approval for new members"
+        description={t("group.rules.approvalDescription")}
         disabled={isSubmitting}
-        heading="Enable Membership Approval"
-        icon={<PlusCircleIcon className="size-5" />}
+        heading={t("group.rules.approvalHeading")}
+        icon={<UserPlusIcon className="size-icon-lg" />}
         on={isApprovalRuleEnabled}
         setOn={handleUpdateRule}
       />

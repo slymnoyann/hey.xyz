@@ -1,0 +1,7 @@
+query PostReactionStatus($request: PostReactionStatusRequest!) {
+  postReactionStatus(request: $request) {
+    postId
+    account
+    result
+  }
+}

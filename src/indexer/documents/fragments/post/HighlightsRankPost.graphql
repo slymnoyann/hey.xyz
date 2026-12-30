@@ -1,0 +1,28 @@
+fragment HighlightsRankPost on Post {
+  id
+  isDeleted
+  timestamp
+  app {
+    address
+  }
+  author {
+    address
+    operations {
+      ...HighlightsRankAccountOperations
+    }
+  }
+  feed {
+    address
+    group {
+      address
+    }
+  }
+  # Upstream: replace with HEY_POST_STATS_REQUEST_INTENDED_GQL when Lens
+  # PostStatsParams gains visibilityFilter / relevancyFilter / apps.
+  stats(request: { includeModeratorFlagged: false }) {
+    ...HighlightsRankPostStats
+  }
+  operations {
+    ...HighlightsRankPostOperations
+  }
+}

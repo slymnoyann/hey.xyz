@@ -1,7 +1,12 @@
 import { useState } from "react";
 import { createTrackedSelector } from "react-tracked";
 import { create } from "zustand";
-import { Button, Card, H5, Modal } from "@/components/Shared/UI";
+import Button from "@/components/Shared/UI/Button";
+import Modal from "@/components/Shared/UI/Modal";
+import cn from "@/helpers/cn";
+import { hapticSelection } from "@/helpers/haptics";
+import { SURFACE_INSET_CLASS } from "@/helpers/surfaceLayers";
+import { useLocale } from "@/hooks/useLocale";
 import CreateGroupModal from "./CreateGroupModal";
 import Minting from "./Minting";
 import Success from "./Success";
@@ -27,29 +32,62 @@ const store = create<CreateGroupState>((set) => ({
 export const useCreateGroupStore = createTrackedSelector(store);
 
 const CreateGroup = () => {
+  const { t } = useLocale();
   const [showModal, setShowModal] = useState(false);
-  const { screen } = useCreateGroupStore();
+  const { screen, setGroupAddress, setScreen, setTransactionHash } =
+    useCreateGroupStore();
+
+  const handleOpenCreate = () => {
+    hapticSelection();
+    umami.track("open_create_group");
+    setShowModal(true);
+  };
+
+  const handleCloseModal = () => {
+    if (screen === "minting") {
+      return;
+    }
+
+    setShowModal(false);
+    setScreen("details");
+    setTransactionHash("");
+    setGroupAddress("");
+  };
+
+  const modalTitle =
+    screen === "minting"
+      ? t("groups.create.mintingTitle")
+      : screen === "success"
+        ? t("groups.create.successTitle")
+        : t("groups.create.title");
 
   return (
     <>
-      <Card as="aside" className="space-y-4 p-5">
+      <aside
+        className={cn(
+          "space-y-3 rounded-control p-4 md:flex md:items-center md:justify-between md:gap-6 md:p-5",
+          SURFACE_INSET_CLASS
+        )}
+      >
         <div className="space-y-1">
-          <H5>Create a group</H5>
-          <div>Create a new group on Hey</div>
+          <h2 className="font-semibold text-sm text-text-primary">
+            {t("groups.create.title")}
+          </h2>
+          <p className="text-sm text-text-secondary">
+            {t("groups.create.description")}
+          </p>
         </div>
         <Button
-          onClick={() => {
-            umami.track("open_create_group");
-            setShowModal(true);
-          }}
+          className="w-full shrink-0 md:w-auto"
+          onClick={handleOpenCreate}
         >
-          Create group
+          {t("groups.create.button")}
         </Button>
-      </Card>
+      </aside>
       <Modal
-        onClose={() => setShowModal(false)}
+        onClose={screen === "minting" ? undefined : handleCloseModal}
         show={showModal}
-        title={screen === "details" ? "Create a group" : undefined}
+        title={modalTitle}
       >
         {screen === "details" ? (
           <CreateGroupModal />

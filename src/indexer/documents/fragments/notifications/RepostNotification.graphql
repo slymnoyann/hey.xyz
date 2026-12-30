@@ -1,12 +1,12 @@
 fragment RepostNotification on RepostNotification {
   id
   post {
-    ...Post
+    ...NotificationPost
   }
   reposts {
     repostedAt
     account {
-      ...Account
+      ...AccountLite
     }
   }
 }

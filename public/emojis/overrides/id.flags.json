@@ -1,0 +1,1046 @@
+{
+  "🇦🇨": {
+    "description": "Bendera Pulau Ascension",
+    "tags": ["bendera", "ascension", "pulau"]
+  },
+  "🇦🇩": {
+    "description": "Bendera Andorra",
+    "tags": ["bendera", "andorra"]
+  },
+  "🇦🇪": {
+    "description": "Bendera Uni Emirat Arab",
+    "tags": ["bendera", "uni emirat arab", "uea", "dubai"]
+  },
+  "🇦🇫": {
+    "description": "Bendera Afganistan",
+    "tags": ["bendera", "afganistan", "afghanistan"]
+  },
+  "🇦🇬": {
+    "description": "Bendera Antigua dan Barbuda",
+    "tags": ["bendera", "antigua", "barbuda", "karibia"]
+  },
+  "🇦🇮": {
+    "description": "Bendera Anguilla",
+    "tags": ["bendera", "anguilla", "karibia"]
+  },
+  "🇦🇱": {
+    "description": "Bendera Albania",
+    "tags": ["bendera", "albania"]
+  },
+  "🇦🇲": {
+    "description": "Bendera Armenia",
+    "tags": ["bendera", "armenia"]
+  },
+  "🇦🇴": {
+    "description": "Bendera Angola",
+    "tags": ["bendera", "angola", "afrika"]
+  },
+  "🇦🇶": {
+    "description": "Bendera Antartika",
+    "tags": ["bendera", "antartika", "antarctica", "kutub selatan"]
+  },
+  "🇦🇷": {
+    "description": "Bendera Argentina",
+    "tags": ["bendera", "argentina"]
+  },
+  "🇦🇸": {
+    "description": "Bendera Samoa Amerika",
+    "tags": ["bendera", "samoa", "amerika", "pasifik"]
+  },
+  "🇦🇹": {
+    "description": "Bendera Austria",
+    "tags": ["bendera", "austria"]
+  },
+  "🇦🇺": {
+    "description": "Bendera Australia",
+    "tags": ["bendera", "australia"]
+  },
+  "🇦🇼": {
+    "description": "Bendera Aruba",
+    "tags": ["bendera", "aruba", "karibia"]
+  },
+  "🇦🇽": {
+    "description": "Bendera Kepulauan Åland",
+    "tags": ["bendera", "aland", "finlandia"]
+  },
+  "🇦🇿": {
+    "description": "Bendera Azerbaijan",
+    "tags": ["bendera", "azerbaijan"]
+  },
+  "🇧🇦": {
+    "description": "Bendera Bosnia dan Herzegovina",
+    "tags": ["bendera", "bosnia", "herzegovina"]
+  },
+  "🇧🇧": {
+    "description": "Bendera Barbados",
+    "tags": ["bendera", "barbados", "karibia"]
+  },
+  "🇧🇩": {
+    "description": "Bendera Bangladesh",
+    "tags": ["bendera", "bangladesh"]
+  },
+  "🇧🇪": {
+    "description": "Bendera Belgia",
+    "tags": ["bendera", "belgia", "belgium"]
+  },
+  "🇧🇫": {
+    "description": "Bendera Burkina Faso",
+    "tags": ["bendera", "burkina faso", "afrika"]
+  },
+  "🇧🇬": {
+    "description": "Bendera Bulgaria",
+    "tags": ["bendera", "bulgaria"]
+  },
+  "🇧🇭": {
+    "description": "Bendera Bahrain",
+    "tags": ["bendera", "bahrain"]
+  },
+  "🇧🇮": {
+    "description": "Bendera Burundi",
+    "tags": ["bendera", "burundi", "afrika"]
+  },
+  "🇧🇯": {
+    "description": "Bendera Benin",
+    "tags": ["bendera", "benin", "afrika"]
+  },
+  "🇧🇱": {
+    "description": "Bendera Saint Barthélemy",
+    "tags": ["bendera", "saint barthelemy", "karibia"]
+  },
+  "🇧🇲": {
+    "description": "Bendera Bermuda",
+    "tags": ["bendera", "bermuda", "atlantik"]
+  },
+  "🇧🇳": {
+    "description": "Bendera Brunei",
+    "tags": ["bendera", "brunei", "asia"]
+  },
+  "🇧🇴": {
+    "description": "Bendera Bolivia",
+    "tags": ["bendera", "bolivia"]
+  },
+  "🇧🇶": {
+    "description": "Bendera Karibia Belanda",
+    "tags": ["bendera", "karibia belanda", "belanda"]
+  },
+  "🇧🇷": {
+    "description": "Bendera Brasil",
+    "tags": ["bendera", "brasil", "brazil"]
+  },
+  "🇧🇸": {
+    "description": "Bendera Bahama",
+    "tags": ["bendera", "bahama", "bahamas", "karibia"]
+  },
+  "🇧🇹": {
+    "description": "Bendera Bhutan",
+    "tags": ["bendera", "bhutan", "asia"]
+  },
+  "🇧🇻": {
+    "description": "Bendera Pulau Bouvet",
+    "tags": ["bendera", "bouvet", "pulau"]
+  },
+  "🇧🇼": {
+    "description": "Bendera Botswana",
+    "tags": ["bendera", "botswana", "afrika"]
+  },
+  "🇧🇾": {
+    "description": "Bendera Belarus",
+    "tags": ["bendera", "belarus"]
+  },
+  "🇧🇿": {
+    "description": "Bendera Belize",
+    "tags": ["bendera", "belize", "amerika tengah"]
+  },
+  "🇨🇦": {
+    "description": "Bendera Kanada",
+    "tags": ["bendera", "kanada", "canada"]
+  },
+  "🇨🇨": {
+    "description": "Bendera Kepulauan Cocos (Keeling)",
+    "tags": ["bendera", "cocos", "keeling", "pulau"]
+  },
+  "🇨🇩": {
+    "description": "Bendera Kongo - Kinshasa",
+    "tags": ["bendera", "kongo", "kinshasa", "kongo demokratik", "afrika"]
+  },
+  "🇨🇫": {
+    "description": "Bendera Republik Afrika Tengah",
+    "tags": ["bendera", "republik afrika tengah", "afrika"]
+  },
+  "🇨🇬": {
+    "description": "Bendera Kongo - Brazzaville",
+    "tags": ["bendera", "kongo", "brazzaville", "afrika"]
+  },
+  "🇨🇭": {
+    "description": "Bendera Swiss",
+    "tags": ["bendera", "swiss", "switzerland"]
+  },
+  "🇨🇮": {
+    "description": "Bendera Pantai Gading",
+    "tags": ["bendera", "pantai gading", "cote divoire", "afrika"]
+  },
+  "🇨🇰": {
+    "description": "Bendera Kepulauan Cook",
+    "tags": ["bendera", "cook", "pulau", "pasifik"]
+  },
+  "🇨🇱": {
+    "description": "Bendera Chili",
+    "tags": ["bendera", "chili", "chile"]
+  },
+  "🇨🇲": {
+    "description": "Bendera Kamerun",
+    "tags": ["bendera", "kamerun", "cameroon", "afrika"]
+  },
+  "🇨🇳": {
+    "description": "Bendera Tiongkok",
+    "tags": ["bendera", "tiongkok", "china", "cina"]
+  },
+  "🇨🇴": {
+    "description": "Bendera Kolombia",
+    "tags": ["bendera", "kolombia", "colombia"]
+  },
+  "🇨🇵": {
+    "description": "Bendera Pulau Clipperton",
+    "tags": ["bendera", "clipperton", "pulau"]
+  },
+  "🇨🇷": {
+    "description": "Bendera Kosta Rika",
+    "tags": ["bendera", "kosta rika", "costa rica"]
+  },
+  "🇨🇺": {
+    "description": "Bendera Kuba",
+    "tags": ["bendera", "kuba", "cuba"]
+  },
+  "🇨🇻": {
+    "description": "Bendera Tanjung Verde",
+    "tags": ["bendera", "tanjung verde", "cape verde", "afrika"]
+  },
+  "🇨🇼": {
+    "description": "Bendera Curaçao",
+    "tags": ["bendera", "curacao", "karibia"]
+  },
+  "🇨🇽": {
+    "description": "Bendera Pulau Natal",
+    "tags": ["bendera", "pulau natal", "christmas island"]
+  },
+  "🇨🇾": {
+    "description": "Bendera Siprus",
+    "tags": ["bendera", "siprus", "cyprus"]
+  },
+  "🇨🇿": {
+    "description": "Bendera Ceko",
+    "tags": ["bendera", "ceko", "republik ceko", "czechia"]
+  },
+  "🇩🇪": {
+    "description": "Bendera Jerman",
+    "tags": ["bendera", "jerman", "germany"]
+  },
+  "🇩🇬": {
+    "description": "Bendera Diego Garcia",
+    "tags": ["bendera", "diego garcia", "samudra hindia"]
+  },
+  "🇩🇯": {
+    "description": "Bendera Djibouti",
+    "tags": ["bendera", "djibouti", "afrika"]
+  },
+  "🇩🇰": {
+    "description": "Bendera Denmark",
+    "tags": ["bendera", "denmark"]
+  },
+  "🇩🇲": {
+    "description": "Bendera Dominika",
+    "tags": ["bendera", "dominika", "dominica", "karibia"]
+  },
+  "🇩🇴": {
+    "description": "Bendera Republik Dominika",
+    "tags": ["bendera", "republik dominika", "dominican republic", "karibia"]
+  },
+  "🇩🇿": {
+    "description": "Bendera Aljazair",
+    "tags": ["bendera", "aljazair", "algeria", "afrika"]
+  },
+  "🇪🇦": {
+    "description": "Bendera Ceuta dan Melilla",
+    "tags": ["bendera", "ceuta", "melilla", "spanyol"]
+  },
+  "🇪🇨": {
+    "description": "Bendera Ekuador",
+    "tags": ["bendera", "ekuador", "ecuador"]
+  },
+  "🇪🇪": {
+    "description": "Bendera Estonia",
+    "tags": ["bendera", "estonia"]
+  },
+  "🇪🇬": {
+    "description": "Bendera Mesir",
+    "tags": ["bendera", "mesir", "egypt"]
+  },
+  "🇪🇭": {
+    "description": "Bendera Sahara Barat",
+    "tags": ["bendera", "sahara barat", "western sahara", "afrika"]
+  },
+  "🇪🇷": {
+    "description": "Bendera Eritrea",
+    "tags": ["bendera", "eritrea", "afrika"]
+  },
+  "🇪🇸": {
+    "description": "Bendera Spanyol",
+    "tags": ["bendera", "spanyol", "spain"]
+  },
+  "🇪🇹": {
+    "description": "Bendera Ethiopia",
+    "tags": ["bendera", "ethiopia", "etiopia", "afrika"]
+  },
+  "🇪🇺": {
+    "description": "Bendera Uni Eropa",
+    "tags": ["bendera", "uni eropa", "ue", "european union"]
+  },
+  "🇫🇮": {
+    "description": "Bendera Finlandia",
+    "tags": ["bendera", "finlandia", "finland"]
+  },
+  "🇫🇯": {
+    "description": "Bendera Fiji",
+    "tags": ["bendera", "fiji", "pasifik"]
+  },
+  "🇫🇰": {
+    "description": "Bendera Kepulauan Falkland",
+    "tags": ["bendera", "falkland", "malvinas", "atlantik"]
+  },
+  "🇫🇲": {
+    "description": "Bendera Mikronesia",
+    "tags": ["bendera", "mikronesia", "micronesia", "pasifik"]
+  },
+  "🇫🇴": {
+    "description": "Bendera Kepulauan Faroe",
+    "tags": ["bendera", "faroe", "denmark"]
+  },
+  "🇫🇷": {
+    "description": "Bendera Prancis",
+    "tags": ["bendera", "prancis", "perancis", "france"]
+  },
+  "🇬🇦": {
+    "description": "Bendera Gabon",
+    "tags": ["bendera", "gabon", "afrika"]
+  },
+  "🇬🇧": {
+    "description": "Bendera Britania Raya",
+    "tags": ["bendera", "britania raya", "inggris", "uk", "united kingdom"]
+  },
+  "🇬🇩": {
+    "description": "Bendera Grenada",
+    "tags": ["bendera", "grenada", "karibia"]
+  },
+  "🇬🇪": {
+    "description": "Bendera Georgia",
+    "tags": ["bendera", "georgia"]
+  },
+  "🇬🇫": {
+    "description": "Bendera Guyana Prancis",
+    "tags": ["bendera", "guyana prancis", "guyana", "prancis"]
+  },
+  "🇬🇬": {
+    "description": "Bendera Guernsey",
+    "tags": ["bendera", "guernsey", "selat inggris"]
+  },
+  "🇬🇭": {
+    "description": "Bendera Ghana",
+    "tags": ["bendera", "ghana", "afrika"]
+  },
+  "🇬🇮": {
+    "description": "Bendera Gibraltar",
+    "tags": ["bendera", "gibraltar"]
+  },
+  "🇬🇱": {
+    "description": "Bendera Greenland",
+    "tags": ["bendera", "greenland", "denmark"]
+  },
+  "🇬🇲": {
+    "description": "Bendera Gambia",
+    "tags": ["bendera", "gambia", "afrika"]
+  },
+  "🇬🇳": {
+    "description": "Bendera Guinea",
+    "tags": ["bendera", "guinea", "afrika"]
+  },
+  "🇬🇵": {
+    "description": "Bendera Guadeloupe",
+    "tags": ["bendera", "guadeloupe", "prancis", "karibia"]
+  },
+  "🇬🇶": {
+    "description": "Bendera Guinea Khatulistiwa",
+    "tags": ["bendera", "guinea khatulistiwa", "equatorial guinea", "afrika"]
+  },
+  "🇬🇷": {
+    "description": "Bendera Yunani",
+    "tags": ["bendera", "yunani", "greece"]
+  },
+  "🇬🇸": {
+    "description": "Bendera Georgia Selatan dan Kepulauan Sandwich Selatan",
+    "tags": ["bendera", "georgia selatan", "sandwich", "atlantik"]
+  },
+  "🇬🇹": {
+    "description": "Bendera Guatemala",
+    "tags": ["bendera", "guatemala", "amerika tengah"]
+  },
+  "🇬🇺": {
+    "description": "Bendera Guam",
+    "tags": ["bendera", "guam", "pasifik"]
+  },
+  "🇬🇼": {
+    "description": "Bendera Guinea-Bissau",
+    "tags": ["bendera", "guinea bissau", "afrika"]
+  },
+  "🇬🇾": {
+    "description": "Bendera Guyana",
+    "tags": ["bendera", "guyana", "amerika selatan"]
+  },
+  "🇭🇰": {
+    "description": "Bendera Hong Kong DAK Tiongkok",
+    "tags": ["bendera", "hong kong", "tiongkok", "china"]
+  },
+  "🇭🇲": {
+    "description": "Bendera Pulau Heard dan Kepulauan McDonald",
+    "tags": ["bendera", "heard", "mcdonald", "australia"]
+  },
+  "🇭🇳": {
+    "description": "Bendera Honduras",
+    "tags": ["bendera", "honduras", "amerika tengah"]
+  },
+  "🇭🇷": {
+    "description": "Bendera Kroasia",
+    "tags": ["bendera", "kroasia", "croatia"]
+  },
+  "🇭🇹": {
+    "description": "Bendera Haiti",
+    "tags": ["bendera", "haiti", "karibia"]
+  },
+  "🇭🇺": {
+    "description": "Bendera Hongaria",
+    "tags": ["bendera", "hongaria", "hungary"]
+  },
+  "🇮🇨": {
+    "description": "Bendera Kepulauan Canary",
+    "tags": ["bendera", "canary", "spanyol"]
+  },
+  "🇮🇩": {
+    "description": "Bendera Indonesia",
+    "tags": ["bendera", "indonesia"]
+  },
+  "🇮🇪": {
+    "description": "Bendera Irlandia",
+    "tags": ["bendera", "irlandia", "ireland"]
+  },
+  "🇮🇱": {
+    "description": "Bendera Israel",
+    "tags": ["bendera", "israel"]
+  },
+  "🇮🇲": {
+    "description": "Bendera Pulau Man",
+    "tags": ["bendera", "pulau man", "isle of man"]
+  },
+  "🇮🇳": {
+    "description": "Bendera India",
+    "tags": ["bendera", "india"]
+  },
+  "🇮🇴": {
+    "description": "Bendera Wilayah Samudra Hindia Britania",
+    "tags": ["bendera", "samudra hindia", "britania"]
+  },
+  "🇮🇶": {
+    "description": "Bendera Irak",
+    "tags": ["bendera", "irak", "iraq"]
+  },
+  "🇮🇷": {
+    "description": "Bendera Iran",
+    "tags": ["bendera", "iran"]
+  },
+  "🇮🇸": {
+    "description": "Bendera Islandia",
+    "tags": ["bendera", "islandia", "iceland"]
+  },
+  "🇮🇹": {
+    "description": "Bendera Italia",
+    "tags": ["bendera", "italia", "italy"]
+  },
+  "🇯🇪": {
+    "description": "Bendera Jersey",
+    "tags": ["bendera", "jersey", "selat inggris"]
+  },
+  "🇯🇲": {
+    "description": "Bendera Jamaika",
+    "tags": ["bendera", "jamaika", "jamaica", "karibia"]
+  },
+  "🇯🇴": {
+    "description": "Bendera Yordania",
+    "tags": ["bendera", "yordania", "jordan"]
+  },
+  "🇯🇵": {
+    "description": "Bendera Jepang",
+    "tags": ["bendera", "jepang", "japan"]
+  },
+  "🇰🇪": {
+    "description": "Bendera Kenya",
+    "tags": ["bendera", "kenya", "afrika"]
+  },
+  "🇰🇬": {
+    "description": "Bendera Kirgizstan",
+    "tags": ["bendera", "kirgizstan", "kyrgyzstan"]
+  },
+  "🇰🇭": {
+    "description": "Bendera Kamboja",
+    "tags": ["bendera", "kamboja", "cambodia"]
+  },
+  "🇰🇮": {
+    "description": "Bendera Kiribati",
+    "tags": ["bendera", "kiribati", "pasifik"]
+  },
+  "🇰🇲": {
+    "description": "Bendera Komoro",
+    "tags": ["bendera", "komoro", "comoros", "afrika"]
+  },
+  "🇰🇳": {
+    "description": "Bendera Saint Kitts dan Nevis",
+    "tags": ["bendera", "saint kitts", "nevis", "karibia"]
+  },
+  "🇰🇵": {
+    "description": "Bendera Korea Utara",
+    "tags": ["bendera", "korea utara", "north korea"]
+  },
+  "🇰🇷": {
+    "description": "Bendera Korea Selatan",
+    "tags": ["bendera", "korea selatan", "south korea"]
+  },
+  "🇰🇼": {
+    "description": "Bendera Kuwait",
+    "tags": ["bendera", "kuwait"]
+  },
+  "🇰🇾": {
+    "description": "Bendera Kepulauan Cayman",
+    "tags": ["bendera", "cayman", "karibia"]
+  },
+  "🇰🇿": {
+    "description": "Bendera Kazakhstan",
+    "tags": ["bendera", "kazakhstan"]
+  },
+  "🇱🇦": {
+    "description": "Bendera Laos",
+    "tags": ["bendera", "laos", "asia"]
+  },
+  "🇱🇧": {
+    "description": "Bendera Lebanon",
+    "tags": ["bendera", "lebanon"]
+  },
+  "🇱🇨": {
+    "description": "Bendera Saint Lucia",
+    "tags": ["bendera", "saint lucia", "karibia"]
+  },
+  "🇱🇮": {
+    "description": "Bendera Liechtenstein",
+    "tags": ["bendera", "liechtenstein"]
+  },
+  "🇱🇰": {
+    "description": "Bendera Sri Lanka",
+    "tags": ["bendera", "sri lanka", "asia"]
+  },
+  "🇱🇷": {
+    "description": "Bendera Liberia",
+    "tags": ["bendera", "liberia", "afrika"]
+  },
+  "🇱🇸": {
+    "description": "Bendera Lesotho",
+    "tags": ["bendera", "lesotho", "afrika"]
+  },
+  "🇱🇹": {
+    "description": "Bendera Lituania",
+    "tags": ["bendera", "lituania", "lithuania"]
+  },
+  "🇱🇺": {
+    "description": "Bendera Luksemburg",
+    "tags": ["bendera", "luksemburg", "luxembourg"]
+  },
+  "🇱🇻": {
+    "description": "Bendera Latvia",
+    "tags": ["bendera", "latvia"]
+  },
+  "🇱🇾": {
+    "description": "Bendera Libya",
+    "tags": ["bendera", "libya", "afrika"]
+  },
+  "🇲🇦": {
+    "description": "Bendera Maroko",
+    "tags": ["bendera", "maroko", "morocco", "afrika"]
+  },
+  "🇲🇨": {
+    "description": "Bendera Monako",
+    "tags": ["bendera", "monako", "monaco"]
+  },
+  "🇲🇩": {
+    "description": "Bendera Moldova",
+    "tags": ["bendera", "moldova"]
+  },
+  "🇲🇪": {
+    "description": "Bendera Montenegro",
+    "tags": ["bendera", "montenegro"]
+  },
+  "🇲🇫": {
+    "description": "Bendera Saint Martin",
+    "tags": ["bendera", "saint martin", "prancis", "karibia"]
+  },
+  "🇲🇬": {
+    "description": "Bendera Madagaskar",
+    "tags": ["bendera", "madagaskar", "madagascar", "afrika"]
+  },
+  "🇲🇭": {
+    "description": "Bendera Kepulauan Marshall",
+    "tags": ["bendera", "marshall", "pasifik"]
+  },
+  "🇲🇰": {
+    "description": "Bendera Makedonia Utara",
+    "tags": ["bendera", "makedonia utara", "makedonia", "north macedonia"]
+  },
+  "🇲🇱": {
+    "description": "Bendera Mali",
+    "tags": ["bendera", "mali", "afrika"]
+  },
+  "🇲🇲": {
+    "description": "Bendera Myanmar (Burma)",
+    "tags": ["bendera", "myanmar", "burma", "asia"]
+  },
+  "🇲🇳": {
+    "description": "Bendera Mongolia",
+    "tags": ["bendera", "mongolia"]
+  },
+  "🇲🇴": {
+    "description": "Bendera Makau DAK Tiongkok",
+    "tags": ["bendera", "makau", "macao", "tiongkok"]
+  },
+  "🇲🇵": {
+    "description": "Bendera Kepulauan Mariana Utara",
+    "tags": ["bendera", "mariana utara", "pasifik"]
+  },
+  "🇲🇶": {
+    "description": "Bendera Martinik",
+    "tags": ["bendera", "martinik", "martinique", "prancis", "karibia"]
+  },
+  "🇲🇷": {
+    "description": "Bendera Mauritania",
+    "tags": ["bendera", "mauritania", "afrika"]
+  },
+  "🇲🇸": {
+    "description": "Bendera Montserrat",
+    "tags": ["bendera", "montserrat", "karibia"]
+  },
+  "🇲🇹": {
+    "description": "Bendera Malta",
+    "tags": ["bendera", "malta"]
+  },
+  "🇲🇺": {
+    "description": "Bendera Mauritius",
+    "tags": ["bendera", "mauritius", "afrika"]
+  },
+  "🇲🇻": {
+    "description": "Bendera Maladewa",
+    "tags": ["bendera", "maladewa", "maldives"]
+  },
+  "🇲🇼": {
+    "description": "Bendera Malawi",
+    "tags": ["bendera", "malawi", "afrika"]
+  },
+  "🇲🇽": {
+    "description": "Bendera Meksiko",
+    "tags": ["bendera", "meksiko", "mexico"]
+  },
+  "🇲🇾": {
+    "description": "Bendera Malaysia",
+    "tags": ["bendera", "malaysia"]
+  },
+  "🇲🇿": {
+    "description": "Bendera Mozambik",
+    "tags": ["bendera", "mozambik", "mozambique", "afrika"]
+  },
+  "🇳🇦": {
+    "description": "Bendera Namibia",
+    "tags": ["bendera", "namibia", "afrika"]
+  },
+  "🇳🇨": {
+    "description": "Bendera Kaledonia Baru",
+    "tags": ["bendera", "kaledonia baru", "new caledonia", "pasifik"]
+  },
+  "🇳🇪": {
+    "description": "Bendera Niger",
+    "tags": ["bendera", "niger", "afrika"]
+  },
+  "🇳🇫": {
+    "description": "Bendera Pulau Norfolk",
+    "tags": ["bendera", "norfolk", "australia"]
+  },
+  "🇳🇬": {
+    "description": "Bendera Nigeria",
+    "tags": ["bendera", "nigeria", "afrika"]
+  },
+  "🇳🇮": {
+    "description": "Bendera Nikaragua",
+    "tags": ["bendera", "nikaragua", "nicaragua", "amerika tengah"]
+  },
+  "🇳🇱": {
+    "description": "Bendera Belanda",
+    "tags": ["bendera", "belanda", "netherlands"]
+  },
+  "🇳🇴": {
+    "description": "Bendera Norwegia",
+    "tags": ["bendera", "norwegia", "norway"]
+  },
+  "🇳🇵": {
+    "description": "Bendera Nepal",
+    "tags": ["bendera", "nepal", "asia"]
+  },
+  "🇳🇷": {
+    "description": "Bendera Nauru",
+    "tags": ["bendera", "nauru", "pasifik"]
+  },
+  "🇳🇺": {
+    "description": "Bendera Niue",
+    "tags": ["bendera", "niue", "pasifik"]
+  },
+  "🇳🇿": {
+    "description": "Bendera Selandia Baru",
+    "tags": ["bendera", "selandia baru", "new zealand"]
+  },
+  "🇴🇲": {
+    "description": "Bendera Oman",
+    "tags": ["bendera", "oman"]
+  },
+  "🇵🇦": {
+    "description": "Bendera Panama",
+    "tags": ["bendera", "panama", "amerika tengah"]
+  },
+  "🇵🇪": {
+    "description": "Bendera Peru",
+    "tags": ["bendera", "peru", "amerika selatan"]
+  },
+  "🇵🇫": {
+    "description": "Bendera Polinesia Prancis",
+    "tags": ["bendera", "polinesia prancis", "tahiti", "pasifik"]
+  },
+  "🇵🇬": {
+    "description": "Bendera Papua Nugini",
+    "tags": ["bendera", "papua nugini", "pasifik"]
+  },
+  "🇵🇭": {
+    "description": "Bendera Filipina",
+    "tags": ["bendera", "filipina", "philippines"]
+  },
+  "🇵🇰": {
+    "description": "Bendera Pakistan",
+    "tags": ["bendera", "pakistan"]
+  },
+  "🇵🇱": {
+    "description": "Bendera Polandia",
+    "tags": ["bendera", "polandia", "poland"]
+  },
+  "🇵🇲": {
+    "description": "Bendera Saint Pierre dan Miquelon",
+    "tags": ["bendera", "saint pierre", "miquelon", "prancis"]
+  },
+  "🇵🇳": {
+    "description": "Bendera Kepulauan Pitcairn",
+    "tags": ["bendera", "pitcairn", "pasifik"]
+  },
+  "🇵🇷": {
+    "description": "Bendera Puerto Riko",
+    "tags": ["bendera", "puerto riko", "puerto rico", "karibia"]
+  },
+  "🇵🇸": {
+    "description": "Bendera Wilayah Palestina",
+    "tags": ["bendera", "palestina", "palestine"]
+  },
+  "🇵🇹": {
+    "description": "Bendera Portugal",
+    "tags": ["bendera", "portugal"]
+  },
+  "🇵🇼": {
+    "description": "Bendera Palau",
+    "tags": ["bendera", "palau", "pasifik"]
+  },
+  "🇵🇾": {
+    "description": "Bendera Paraguay",
+    "tags": ["bendera", "paraguay", "amerika selatan"]
+  },
+  "🇶🇦": {
+    "description": "Bendera Qatar",
+    "tags": ["bendera", "qatar"]
+  },
+  "🇷🇪": {
+    "description": "Bendera Réunion",
+    "tags": ["bendera", "reunion", "prancis"]
+  },
+  "🇷🇴": {
+    "description": "Bendera Rumania",
+    "tags": ["bendera", "rumania", "romania"]
+  },
+  "🇷🇸": {
+    "description": "Bendera Serbia",
+    "tags": ["bendera", "serbia"]
+  },
+  "🇷🇺": {
+    "description": "Bendera Rusia",
+    "tags": ["bendera", "rusia", "russia"]
+  },
+  "🇷🇼": {
+    "description": "Bendera Rwanda",
+    "tags": ["bendera", "rwanda", "afrika"]
+  },
+  "🇸🇦": {
+    "description": "Bendera Arab Saudi",
+    "tags": ["bendera", "arab saudi", "saudi arabia"]
+  },
+  "🇸🇧": {
+    "description": "Bendera Kepulauan Solomon",
+    "tags": ["bendera", "solomon", "pasifik"]
+  },
+  "🇸🇨": {
+    "description": "Bendera Seychelles",
+    "tags": ["bendera", "seychelles", "afrika"]
+  },
+  "🇸🇩": {
+    "description": "Bendera Sudan",
+    "tags": ["bendera", "sudan", "afrika"]
+  },
+  "🇸🇪": {
+    "description": "Bendera Swedia",
+    "tags": ["bendera", "swedia", "sweden"]
+  },
+  "🇸🇬": {
+    "description": "Bendera Singapura",
+    "tags": ["bendera", "singapura", "singapore"]
+  },
+  "🇸🇭": {
+    "description": "Bendera Saint Helena",
+    "tags": ["bendera", "saint helena", "atlantik"]
+  },
+  "🇸🇮": {
+    "description": "Bendera Slovenia",
+    "tags": ["bendera", "slovenia"]
+  },
+  "🇸🇯": {
+    "description": "Bendera Svalbard dan Jan Mayen",
+    "tags": ["bendera", "svalbard", "jan mayen", "norwegia"]
+  },
+  "🇸🇰": {
+    "description": "Bendera Slovakia",
+    "tags": ["bendera", "slovakia"]
+  },
+  "🇸🇱": {
+    "description": "Bendera Sierra Leone",
+    "tags": ["bendera", "sierra leone", "afrika"]
+  },
+  "🇸🇲": {
+    "description": "Bendera San Marino",
+    "tags": ["bendera", "san marino"]
+  },
+  "🇸🇳": {
+    "description": "Bendera Senegal",
+    "tags": ["bendera", "senegal", "afrika"]
+  },
+  "🇸🇴": {
+    "description": "Bendera Somalia",
+    "tags": ["bendera", "somalia", "afrika"]
+  },
+  "🇸🇷": {
+    "description": "Bendera Suriname",
+    "tags": ["bendera", "suriname", "amerika selatan"]
+  },
+  "🇸🇸": {
+    "description": "Bendera Sudan Selatan",
+    "tags": ["bendera", "sudan selatan", "south sudan", "afrika"]
+  },
+  "🇸🇹": {
+    "description": "Bendera São Tomé dan Príncipe",
+    "tags": ["bendera", "sao tome", "principe", "afrika"]
+  },
+  "🇸🇻": {
+    "description": "Bendera El Salvador",
+    "tags": ["bendera", "el salvador", "amerika tengah"]
+  },
+  "🇸🇽": {
+    "description": "Bendera Sint Maarten",
+    "tags": ["bendera", "sint maarten", "belanda", "karibia"]
+  },
+  "🇸🇾": {
+    "description": "Bendera Suriah",
+    "tags": ["bendera", "suriah", "syria"]
+  },
+  "🇸🇿": {
+    "description": "Bendera Eswatini",
+    "tags": ["bendera", "eswatini", "swaziland", "afrika"]
+  },
+  "🇹🇦": {
+    "description": "Bendera Tristan da Cunha",
+    "tags": ["bendera", "tristan da cunha", "atlantik"]
+  },
+  "🇹🇨": {
+    "description": "Bendera Kepulauan Turks dan Caicos",
+    "tags": ["bendera", "turks", "caicos", "karibia"]
+  },
+  "🇹🇩": {
+    "description": "Bendera Chad",
+    "tags": ["bendera", "chad", "afrika"]
+  },
+  "🇹🇫": {
+    "description": "Bendera Wilayah Selatan Prancis",
+    "tags": ["bendera", "wilayah selatan prancis", "prancis"]
+  },
+  "🇹🇬": {
+    "description": "Bendera Togo",
+    "tags": ["bendera", "togo", "afrika"]
+  },
+  "🇹🇭": {
+    "description": "Bendera Thailand",
+    "tags": ["bendera", "thailand"]
+  },
+  "🇹🇯": {
+    "description": "Bendera Tajikistan",
+    "tags": ["bendera", "tajikistan"]
+  },
+  "🇹🇰": {
+    "description": "Bendera Tokelau",
+    "tags": ["bendera", "tokelau", "pasifik"]
+  },
+  "🇹🇱": {
+    "description": "Bendera Timor-Leste",
+    "tags": ["bendera", "timor leste", "timor timur"]
+  },
+  "🇹🇲": {
+    "description": "Bendera Turkmenistan",
+    "tags": ["bendera", "turkmenistan"]
+  },
+  "🇹🇳": {
+    "description": "Bendera Tunisia",
+    "tags": ["bendera", "tunisia", "afrika"]
+  },
+  "🇹🇴": {
+    "description": "Bendera Tonga",
+    "tags": ["bendera", "tonga", "pasifik"]
+  },
+  "🇹🇷": {
+    "description": "Bendera Turki",
+    "tags": ["bendera", "turki", "turkey"]
+  },
+  "🇹🇹": {
+    "description": "Bendera Trinidad dan Tobago",
+    "tags": ["bendera", "trinidad", "tobago", "karibia"]
+  },
+  "🇹🇻": {
+    "description": "Bendera Tuvalu",
+    "tags": ["bendera", "tuvalu", "pasifik"]
+  },
+  "🇹🇼": {
+    "description": "Bendera Taiwan",
+    "tags": ["bendera", "taiwan"]
+  },
+  "🇹🇿": {
+    "description": "Bendera Tanzania",
+    "tags": ["bendera", "tanzania", "afrika"]
+  },
+  "🇺🇦": {
+    "description": "Bendera Ukraina",
+    "tags": ["bendera", "ukraina", "ukraine"]
+  },
+  "🇺🇬": {
+    "description": "Bendera Uganda",
+    "tags": ["bendera", "uganda", "afrika"]
+  },
+  "🇺🇲": {
+    "description": "Bendera Kepulauan Terluar AS",
+    "tags": ["bendera", "kepulauan terluar as", "amerika"]
+  },
+  "🇺🇳": {
+    "description": "Bendera Perserikatan Bangsa-Bangsa",
+    "tags": ["bendera", "perserikatan bangsa-bangsa", "pbb", "united nations"]
+  },
+  "🇺🇸": {
+    "description": "Bendera Amerika Serikat",
+    "tags": ["bendera", "amerika serikat", "as", "usa", "united states"]
+  },
+  "🇺🇾": {
+    "description": "Bendera Uruguay",
+    "tags": ["bendera", "uruguay", "amerika selatan"]
+  },
+  "🇺🇿": {
+    "description": "Bendera Uzbekistan",
+    "tags": ["bendera", "uzbekistan"]
+  },
+  "🇻🇦": {
+    "description": "Bendera Vatikan",
+    "tags": ["bendera", "vatikan", "vatican"]
+  },
+  "🇻🇨": {
+    "description": "Bendera Saint Vincent dan Grenadines",
+    "tags": ["bendera", "saint vincent", "grenadines", "karibia"]
+  },
+  "🇻🇪": {
+    "description": "Bendera Venezuela",
+    "tags": ["bendera", "venezuela", "amerika selatan"]
+  },
+  "🇻🇬": {
+    "description": "Bendera Kepulauan Virgin Britania",
+    "tags": ["bendera", "kepulauan virgin britania", "karibia"]
+  },
+  "🇻🇮": {
+    "description": "Bendera Kepulauan Virgin AS",
+    "tags": ["bendera", "kepulauan virgin as", "karibia"]
+  },
+  "🇻🇳": {
+    "description": "Bendera Vietnam",
+    "tags": ["bendera", "vietnam", "asia"]
+  },
+  "🇻🇺": {
+    "description": "Bendera Vanuatu",
+    "tags": ["bendera", "vanuatu", "pasifik"]
+  },
+  "🇼🇫": {
+    "description": "Bendera Wallis dan Futuna",
+    "tags": ["bendera", "wallis", "futuna", "pasifik"]
+  },
+  "🇼🇸": {
+    "description": "Bendera Samoa",
+    "tags": ["bendera", "samoa", "pasifik"]
+  },
+  "🇽🇰": {
+    "description": "Bendera Kosovo",
+    "tags": ["bendera", "kosovo"]
+  },
+  "🇾🇪": {
+    "description": "Bendera Yaman",
+    "tags": ["bendera", "yaman", "yemen"]
+  },
+  "🇾🇹": {
+    "description": "Bendera Mayotte",
+    "tags": ["bendera", "mayotte", "prancis", "afrika"]
+  },
+  "🇿🇦": {
+    "description": "Bendera Afrika Selatan",
+    "tags": ["bendera", "afrika selatan", "south africa"]
+  },
+  "🇿🇲": {
+    "description": "Bendera Zambia",
+    "tags": ["bendera", "zambia", "afrika"]
+  },
+  "🇿🇼": {
+    "description": "Bendera Zimbabwe",
+    "tags": ["bendera", "zimbabwe", "afrika"]
+  },
+  "🏴󠁧󠁢󠁥󠁮󠁧󠁿": {
+    "description": "Bendera Inggris",
+    "tags": ["bendera", "inggris", "england"]
+  },
+  "🏴󠁧󠁢󠁳󠁣󠁴󠁿": {
+    "description": "Bendera Skotlandia",
+    "tags": ["bendera", "skotlandia", "scotland"]
+  },
+  "🏴󠁧󠁢󠁷󠁬󠁳󠁿": {
+    "description": "Bendera Wales",
+    "tags": ["bendera", "wales"]
+  }
+}

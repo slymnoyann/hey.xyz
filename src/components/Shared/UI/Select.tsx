@@ -2,135 +2,326 @@ import {
   Listbox,
   ListboxButton,
   ListboxOption,
-  ListboxOptions,
-  Transition
+  ListboxOptions
 } from "@headlessui/react";
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import { CheckCircleIcon, ChevronDownIcon } from "@heroicons/react/24/solid";
-import { Fragment, memo, type ReactNode, useState } from "react";
-import { Input } from "@/components/Shared/UI";
+import { memo, type ReactNode, type SyntheticEvent, useState } from "react";
+import Input from "@/components/Shared/UI/Input";
 import cn from "@/helpers/cn";
+import { FIELD_EMPHASIS_BORDER_CLASS } from "@/helpers/designSystem";
+import {
+  DROPDOWN_FOCUS_RING_CLASS,
+  DROPDOWN_FOCUS_WITHIN_RING_CLASS,
+  FIELD_FOCUS_RING_CLASS
+} from "@/helpers/interactionStyles";
+import {
+  SURFACE_CANVAS_CLASS,
+  SURFACE_FLOAT_DROPDOWN_CLASS
+} from "@/helpers/surfaceLayers";
+import { useLocale } from "@/hooks/useLocale";
+
+interface SelectIconProps {
+  alt: string;
+  iconClassName?: string;
+  iconWrapperClassName?: string;
+  src: string;
+}
 
 interface SelectProps {
+  /** Anchor edge for the floating list; only used with buttonClassName triggers. */
+  anchorTo?: "bottom start" | "bottom end";
+  ariaLabel?: string;
+  buttonClassName?: string;
+  chevronClassName?: string;
   className?: string;
   defaultValue?: string;
   iconClassName?: string;
+  iconWrapperClassName?: string;
   onChange: (value: any) => any;
   options?: {
+    action?: ReactNode;
     disabled?: boolean;
     helper?: string;
     icon?: string;
     label: string;
     htmlLabel?: ReactNode;
+    searchTerms?: string[];
     selected?: boolean;
+    subtitle?: string;
+    subtitleNoTranslate?: boolean;
     value: number | string;
   }[];
+  optionsClassName?: string;
+  placeholder?: string;
+  placeholderIcon?: ReactNode;
+  selectedIcon?: ReactNode;
   showSearch?: boolean;
+  onSearchChange?: (value: string) => void;
+  emptySearchMessage?: string;
+  searchLoading?: boolean;
 }
 
+const defaultIconWrapperClassName =
+  "flex size-7 shrink-0 items-center justify-center border border-border-default bg-surface-inset p-1 dark:border-border-default dark:bg-surface-inset";
+
+const defaultIconClassName = "size-full object-contain scale-125";
+
+const handleStopOptionSelect = (event: SyntheticEvent<HTMLElement>): void => {
+  event.preventDefault();
+  event.stopPropagation();
+};
+
+const SelectIcon = ({
+  alt,
+  iconClassName,
+  iconWrapperClassName,
+  src
+}: SelectIconProps) => (
+  <span
+    className={cn(
+      defaultIconWrapperClassName,
+      iconWrapperClassName ?? "rounded-full"
+    )}
+  >
+    <img
+      alt={alt}
+      className={cn(defaultIconClassName, iconClassName ?? "rounded-full")}
+      height={28}
+      src={src}
+      width={28}
+    />
+  </span>
+);
+
 const Select = ({
+  anchorTo = "bottom start",
+  ariaLabel,
+  buttonClassName,
+  chevronClassName,
   className,
   defaultValue,
   iconClassName,
+  iconWrapperClassName,
   onChange,
   options,
-  showSearch = false
+  optionsClassName,
+  placeholder,
+  placeholderIcon,
+  selectedIcon,
+  showSearch = false,
+  onSearchChange,
+  emptySearchMessage,
+  searchLoading = false
 }: SelectProps) => {
+  const { t } = useLocale();
   const [searchValue, setSearchValue] = useState("");
-  const selected = options?.find((option) => option.selected) || options?.[0];
+  const selected =
+    options?.find((option) => option.selected) ??
+    (placeholder || buttonClassName ? undefined : options?.[0]);
+  const listboxValue = defaultValue ?? selected?.value ?? null;
+  const triggerIcon =
+    selectedIcon ??
+    (selected?.icon ? (
+      <SelectIcon
+        alt=""
+        iconClassName={iconClassName}
+        iconWrapperClassName={iconWrapperClassName}
+        src={selected.icon}
+      />
+    ) : (
+      placeholderIcon
+    ));
+
+  const filteredOptions =
+    options?.filter((option) => {
+      const query = searchValue.trim().toLowerCase();
+      if (!query) {
+        return true;
+      }
+
+      return (
+        option.label.toLowerCase().includes(query) ||
+        (option.searchTerms?.some((term) =>
+          term.toLowerCase().includes(query)
+        ) ??
+          false) ||
+        (option.subtitle?.toLowerCase().includes(query) ?? false) ||
+        (option.helper?.toLowerCase().includes(query) ?? false) ||
+        String(option.value).toLowerCase().includes(query)
+      );
+    }) ?? [];
+
+  const optionsContent = (
+    <>
+      {showSearch ? (
+        <div className="mx-4 mt-4">
+          <Input
+            autoComplete="off"
+            className="w-full"
+            iconLeft={<MagnifyingGlassIcon aria-hidden />}
+            name="select-search"
+            onChange={(event) => {
+              const nextValue = event.target.value;
+              setSearchValue(nextValue);
+              onSearchChange?.(nextValue);
+            }}
+            placeholder={t("shared.ui.search")}
+            type="search"
+            value={searchValue}
+            wrapperClassName={DROPDOWN_FOCUS_WITHIN_RING_CLASS}
+          />
+        </div>
+      ) : null}
+      {filteredOptions.length === 0 ? (
+        <div className="m-4 px-1 py-3 text-center text-sm text-text-secondary">
+          {searchLoading
+            ? t("shared.search.searching")
+            : (emptySearchMessage ?? t("shared.search.noMatchingResults"))}
+        </div>
+      ) : null}
+      {filteredOptions.map((option, id) => (
+        <ListboxOption
+          className={({
+            disabled,
+            focus
+          }: {
+            disabled: boolean;
+            focus: boolean;
+          }) =>
+            cn(
+              "m-2 rounded-control",
+              disabled
+                ? "cursor-default data-disabled:opacity-100"
+                : cn("cursor-pointer", { "dropdown-active": focus })
+            )
+          }
+          disabled={option.disabled}
+          key={id}
+          value={option.value}
+        >
+          {({ selected }) => (
+            <div className="mx-2 flex flex-col space-y-0 py-1.5">
+              <span className="flex w-full min-w-0 items-center justify-between gap-3 text-text-primary">
+                <span className="flex min-w-0 flex-1 items-center gap-2">
+                  {option.icon ? (
+                    <SelectIcon
+                      alt=""
+                      iconClassName={iconClassName}
+                      iconWrapperClassName={iconWrapperClassName}
+                      src={option.icon}
+                    />
+                  ) : null}
+                  {option.subtitle ? (
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate leading-tight">
+                        {option.htmlLabel || option.label}
+                      </span>
+                      <span
+                        className="block truncate text-text-secondary text-xs leading-tight"
+                        translate={
+                          option.subtitleNoTranslate ? "no" : undefined
+                        }
+                      >
+                        {option.subtitle}
+                      </span>
+                    </span>
+                  ) : (
+                    <span className="truncate">
+                      {option.htmlLabel || option.label}
+                    </span>
+                  )}
+                </span>
+                {selected && !option.disabled ? (
+                  <CheckCircleIcon className="size-icon-lg shrink-0" />
+                ) : null}
+              </span>
+              {option.helper || option.action ? (
+                <span className="mt-1 flex items-center justify-between gap-2">
+                  {option.helper ? (
+                    <span className="min-w-0 flex-1 text-pretty text-text-secondary text-xs leading-snug">
+                      {option.helper}
+                    </span>
+                  ) : null}
+                  {option.action ? (
+                    <span
+                      className="pointer-events-auto relative z-local shrink-0"
+                      onClick={handleStopOptionSelect}
+                      onKeyDown={handleStopOptionSelect}
+                      onMouseDown={handleStopOptionSelect}
+                      onPointerDown={handleStopOptionSelect}
+                    >
+                      {option.action}
+                    </span>
+                  ) : null}
+                </span>
+              ) : null}
+            </div>
+          )}
+        </ListboxOption>
+      ))}
+    </>
+  );
 
   return (
-    <Listbox onChange={onChange} value={defaultValue || selected?.value}>
-      <div className="relative">
-        <ListboxButton
-          className={cn(
-            "flex w-full items-center justify-between space-x-3 rounded-xl border border-gray-300 bg-white px-3 py-2 text-left outline-hidden focus:border-gray-500 focus:ring-gray-400 dark:border-gray-700 dark:bg-gray-800",
-            className
-          )}
+    <Listbox onChange={onChange} value={listboxValue}>
+      {({ open }) => (
+        <div
+          className={cn("relative", buttonClassName ? "self-start" : undefined)}
         >
-          <span className="flex items-center space-x-2">
-            {selected?.icon && (
-              <img
-                alt={selected?.label}
-                className={iconClassName}
-                src={selected?.icon}
-              />
+          <ListboxButton
+            aria-label={ariaLabel}
+            className={
+              buttonClassName
+                ? cn(buttonClassName, className)
+                : cn(
+                    "flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-control border border-border-default px-3 py-2 text-left outline-hidden transition-[border-color,box-shadow] duration-150 ease-standard dark:border-border-default",
+                    FIELD_EMPHASIS_BORDER_CLASS,
+                    FIELD_FOCUS_RING_CLASS,
+                    "data-open:border-border-strong data-open:ring-4 data-open:ring-brand-500/12",
+                    SURFACE_CANVAS_CLASS,
+                    className
+                  )
+            }
+          >
+            <span className="flex min-w-0 flex-1 items-center gap-2">
+              {triggerIcon}
+              <span
+                className={cn(
+                  "truncate",
+                  !selected && placeholder && !buttonClassName
+                    ? "text-text-secondary"
+                    : undefined
+                )}
+              >
+                {selected?.htmlLabel || selected?.label || placeholder}
+              </span>
+            </span>
+            <ChevronDownIcon
+              aria-hidden
+              className={
+                chevronClassName ?? "size-icon-lg shrink-0 text-text-secondary"
+              }
+            />
+          </ListboxButton>
+          <ListboxOptions
+            anchor={{ gap: 8, to: anchorTo }}
+            className={cn(
+              "t-dropdown no-scrollbar z-menu-modal max-h-60 overflow-auto rounded-control border border-border-default focus:outline-hidden",
+              buttonClassName ? "w-72" : "w-[var(--button-width)]",
+              open ? "is-open" : "is-closing",
+              SURFACE_FLOAT_DROPDOWN_CLASS,
+              DROPDOWN_FOCUS_RING_CLASS,
+              optionsClassName
             )}
-            <span>{selected?.htmlLabel || selected?.label}</span>
-          </span>
-          <ChevronDownIcon className="mr-1 size-5 text-gray-400" />
-        </ListboxButton>
-        <Transition
-          as={Fragment}
-          enter="transition ease-out duration-100"
-          enterFrom="transform opacity-0 scale-95"
-          enterTo="transform opacity-100 scale-100"
-          leave="transition ease-in duration-75"
-          leaveFrom="transform opacity-100 scale-100"
-          leaveTo="transform opacity-0 scale-95"
-        >
-          <ListboxOptions className="no-scrollbar absolute z-[5] mt-2 max-h-60 w-full overflow-auto rounded-xl border border-gray-200 bg-white shadow-xs focus:outline-hidden dark:border-gray-700 dark:bg-gray-900">
-            {showSearch ? (
-              <div className="mx-4 mt-4">
-                <Input
-                  className="w-full"
-                  iconLeft={<MagnifyingGlassIcon />}
-                  onChange={(event) => {
-                    setSearchValue(event.target.value);
-                  }}
-                  placeholder="Search"
-                  type="text"
-                  value={searchValue}
-                />
-              </div>
-            ) : null}
-            {options
-              ?.filter((option) =>
-                option.label.toLowerCase().includes(searchValue.toLowerCase())
-              )
-              .map((option, id) => (
-                <ListboxOption
-                  className={({ focus }: { focus: boolean }) =>
-                    cn(
-                      { "dropdown-active": focus },
-                      "m-2 cursor-pointer rounded-lg"
-                    )
-                  }
-                  disabled={option.disabled}
-                  key={id}
-                  value={option.value}
-                >
-                  {({ selected }) => (
-                    <div className="mx-2 flex flex-col space-y-0 py-1.5">
-                      <span className="flex w-full items-center justify-between space-x-3 text-gray-700 dark:text-gray-200">
-                        <span className="flex items-center space-x-2">
-                          {option.icon && (
-                            <img
-                              alt={option.label}
-                              className={iconClassName}
-                              src={option.icon}
-                            />
-                          )}
-                          <span className="block truncate">
-                            {option.htmlLabel || option.label}
-                          </span>
-                        </span>
-                        {selected ? (
-                          <CheckCircleIcon className="size-5" />
-                        ) : null}
-                      </span>
-                      {option.helper ? (
-                        <span className="text-gray-500 text-xs dark:text-gray-200">
-                          {option.helper}
-                        </span>
-                      ) : null}
-                    </div>
-                  )}
-                </ListboxOption>
-              ))}
+            data-origin={anchorTo === "bottom end" ? "top-right" : "top-left"}
+            modal={false}
+            transition
+          >
+            {optionsContent}
           </ListboxOptions>
-        </Transition>
-      </div>
+        </div>
+      )}
     </Listbox>
   );
 };

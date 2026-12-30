@@ -1,8 +1,10 @@
 import { MenuItem } from "@headlessui/react";
 import { ChatBubbleBottomCenterTextIcon } from "@heroicons/react/24/outline";
-import { toast } from "sonner";
-import { ERRORS } from "@/data/errors";
+import { buildPostAuthIntent } from "@/helpers/buildGuestAuthIntent";
 import cn from "@/helpers/cn";
+import { openLoginModal } from "@/helpers/openLoginModal";
+import { profileOverflowMenuItemClassName } from "@/helpers/profileActionStyles";
+import { useLocale } from "@/hooks/useLocale";
 import type { PostFragment } from "@/indexer/generated";
 import { useNewPostModalStore } from "@/store/non-persisted/modal/useNewPostModalStore";
 import { usePostStore } from "@/store/non-persisted/post/usePostStore";
@@ -13,31 +15,31 @@ interface QuoteProps {
 }
 
 const Quote = ({ post }: QuoteProps) => {
+  const { t } = useLocale();
   const { currentAccount } = useAccountStore();
-  const { setShow: setShowNewPostModal } = useNewPostModalStore();
-  const { setQuotedPost } = usePostStore();
+  const { openComposeModal } = useNewPostModalStore();
+  const { setEditingPost, setQuotedPost } = usePostStore();
 
   return (
     <MenuItem
       as="div"
       className={({ focus }) =>
-        cn(
-          { "dropdown-active": focus },
-          "m-2 block cursor-pointer rounded-lg px-4 py-1.5 text-sm"
-        )
+        cn({ "dropdown-active": focus }, profileOverflowMenuItemClassName)
       }
       onClick={() => {
         if (!currentAccount) {
-          return toast.error(ERRORS.SignWallet);
+          openLoginModal(buildPostAuthIntent(post, "quote"));
+          return;
         }
         umami.track("open_quote_composer");
+        setEditingPost(undefined);
         setQuotedPost(post);
-        setShowNewPostModal(true);
+        openComposeModal();
       }}
     >
-      <div className="flex items-center space-x-2">
-        <ChatBubbleBottomCenterTextIcon className="size-4" />
-        <div>{post.commentOn ? "Quote comment" : "Quote post"}</div>
+      <ChatBubbleBottomCenterTextIcon className="size-icon-sm shrink-0" />
+      <div>
+        {post.commentOn ? t("post.quote.comment") : t("post.quote.post")}
       </div>
     </MenuItem>
   );

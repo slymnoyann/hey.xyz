@@ -1,41 +1,615 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-cold-boot>
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="text-scale" content="scale" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#131316" media="(prefers-color-scheme: dark)" id="_hey_theme_color">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <!-- Not "black-translucent": installed on iPhone, it can make the viewport one status bar too short, leaving the bottom bar floating. -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="apple-touch-icon" href="/logo-app-180.png" sizes="180x180">
+    <!-- iPhone launch images: the boot splash (canvas + 56px logo), so an installed app opens without a white flash. Regenerate with script/generateAppleStartupImages.mjs. -->
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1320x2868-dark.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1320x2868-light.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1290x2796-dark.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1290x2796-light.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1284x2778-dark.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1284x2778-light.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1206x2622-dark.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1206x2622-light.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1179x2556-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1179x2556-light.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1170x2532-dark.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1170x2532-light.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1242x2688-dark.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1242x2688-light.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-828x1792-dark.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-828x1792-light.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1125x2436-dark.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1125x2436-light.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-750x1334-dark.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-750x1334-light.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
+    <!-- Polyfills for browsers frozen on Windows 7 (Chrome/Opera 109, Firefox
+         ESR 115) and phones on iOS 16.4 to 17.3. The app and its dependencies
+         call these without checking; there Chrome stopped on the splash
+         (toSorted), Firefox failed every post (Promise.withResolvers) and all of
+         them lost borrowing against stocks (AbortSignal.any). A classic script
+         runs before any module chunk, so every chunk sees them. Each is added
+         only when missing. -->
+    <script>
+      (() => {
+        const define = (target, name, value) => {
+          if (typeof target[name] !== "function") {
+            Object.defineProperty(target, name, {
+              configurable: true,
+              value,
+              writable: true
+            });
+          }
+        };
+        const A = Array.prototype;
+        define(A, "toSorted", function (compare) {
+          return A.slice.call(this).sort(compare);
+        });
+        define(A, "toReversed", function () {
+          return A.slice.call(this).reverse();
+        });
+        define(A, "toSpliced", function (...args) {
+          const copy = A.slice.call(this);
+          copy.splice(...args);
+          return copy;
+        });
+        define(A, "with", function (index, value) {
+          const copy = A.slice.call(this);
+          const at = index < 0 ? copy.length + index : index;
+          if (at < 0 || at >= copy.length) throw new RangeError("Invalid index");
+          copy[at] = value;
+          return copy;
+        });
+        define(Promise, "withResolvers", function () {
+          let resolve;
+          let reject;
+          const promise = new this((res, rej) => {
+            resolve = res;
+            reject = rej;
+          });
+          return { promise, reject, resolve };
+        });
+        define(AbortSignal, "any", (signals) => {
+          const controller = new AbortController();
+          for (const signal of signals) {
+            if (signal.aborted) {
+              controller.abort(signal.reason);
+              break;
+            }
+            signal.addEventListener(
+              "abort",
+              () => controller.abort(signal.reason),
+              { once: true, signal: controller.signal }
+            );
+          }
+          return controller.signal;
+        });
+        const group = (items, key, make, add) => {
+          const out = make();
+          let i = 0;
+          for (const item of items) add(out, key(item, i++), item);
+          return out;
+        };
+        define(Object, "groupBy", (items, key) =>
+          group(items, key, () => Object.create(null), (o, k, v) => {
+            (o[k] || (o[k] = [])).push(v);
+          })
+        );
+        define(Map, "groupBy", (items, key) =>
+          group(items, key, () => new Map(), (m, k, v) => {
+            m.has(k) ? m.get(k).push(v) : m.set(k, [v]);
+          })
+        );
+      })();
+    </script>
+    <script>
+      (() => {
+        // `theme-color` matches the sticky header; `bootBg` is the page canvas.
+        const LIGHT = "#ffffff";
+        const DARK = "#131316";
+        const LIGHT_CANVAS = "#f2f2f7";
+        const DARK_CANVAS = "#0f0f12";
+        const LOCALES = {
+          de: 1,
+          en: 1,
+          es: 1,
+          fr: 1,
+          id: 1,
+          ja: 1,
+          ms: 1,
+          ru: 1,
+          ta: 1,
+          tr: 1,
+          uk: 1,
+          vi: 1,
+          zh: 1
+        };
+        const mapBrowserLanguage = (tag) => {
+          if (!tag) return null;
+          const lower = String(tag).toLowerCase();
+          if (lower.startsWith("zh")) return "zh";
+          const base = lower.split("-")[0];
+          return LOCALES[base] ? base : null;
+        };
+        let preference = "system";
+        let locale = "en";
+        try {
+          const savedTheme = localStorage.getItem("theme");
+          if (
+            savedTheme === "light" ||
+            savedTheme === "dark" ||
+            savedTheme === "system"
+          ) {
+            preference = savedTheme;
+          }
+          const savedLocale = localStorage.getItem("locale");
+          if (savedLocale && LOCALES[savedLocale]) {
+            locale = savedLocale;
+          } else {
+            const languages = navigator.languages?.length
+            ? navigator.languages
+            : navigator.language
+              ? [navigator.language]
+              : [];
+            for (let i = 0; i < languages.length; i++) {
+              const mapped = mapBrowserLanguage(languages[i]);
+              if (mapped) {
+                locale = mapped;
+                break;
+              }
+            }
+          }
+        } catch {}
+        const prefersDark =
+          typeof window.matchMedia === "function" &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const theme =
+          preference === "dark" || (preference === "system" && prefersDark)
+            ? "dark"
+            : "light";
+        const root = document.documentElement;
+        root.lang = locale;
+        root.classList.remove("light", "dark");
+        root.classList.add(theme);
+        root.style.colorScheme = theme;
+        const color = theme === "dark" ? DARK : LIGHT;
+        // The app can be light while the OS is dark (and vice versa). Leaving
+        // `media` on the tags made Chrome pick the OS scheme, so an explicitly
+        // light page got a black toolbar. Strip the media query and drive every
+        // tag from the resolved app theme instead.
+        for (const tag of document.querySelectorAll('meta[name="theme-color"]')) {
+          tag.removeAttribute("media");
+          tag.setAttribute("content", color);
+        }
+        root.dataset.bootBg = theme === "dark" ? DARK_CANVAS : LIGHT_CANVAS;
+        // Non-sensitive hints for PHP (lang/class, early-feed gate, cache).
+        const year = 60 * 60 * 24 * 365;
+        try {
+          const authRaw = localStorage.getItem("auth.store");
+          const signedIn =
+            authRaw &&
+            authRaw.indexOf('"accessToken"') !== -1 &&
+            authRaw.indexOf('"accessToken":null') === -1;
+          // biome-ignore lint/suspicious/noDocumentCookie: PHP boot hint, not a token
+          document.cookie = `hey_theme=${encodeURIComponent(preference)}; path=/; max-age=${year}; SameSite=Lax`;
+          // biome-ignore lint/suspicious/noDocumentCookie: PHP boot hint, not a token
+          document.cookie = `hey_locale=${encodeURIComponent(locale)}; path=/; max-age=${year}; SameSite=Lax`;
+          // biome-ignore lint/suspicious/noDocumentCookie: PHP boot hint, not a token
+          document.cookie = signedIn
+            ? `hey_auth=1; path=/; max-age=${year}; SameSite=Lax`
+            : "hey_auth=; path=/; max-age=0; SameSite=Lax";
+        } catch {
+          // localStorage/cookie can throw in private mode.
+        }
+      })();
+    </script>
+    <script>
+      (() => {
+        const locale = document.documentElement.lang || "en";
+        if (locale === "ja" || locale === "zh" || locale === "ta") {
+          return;
+        }
+        const link = document.createElement("link");
+        link.rel = "preload";
+        link.as = "font";
+        link.type = "font/woff2";
+        link.href = "/fonts/sofia-pro/SofiaProSoftReg.woff2";
+        link.crossOrigin = "anonymous";
+        document.head.appendChild(link);
+      })();
+    </script>
+    <script>
+      (() => {
+        if (!window.trustedTypes || !trustedTypes.createPolicy) {
+          return;
+        }
+        try {
+          trustedTypes.createPolicy("default", {
+            createHTML: (value) => value,
+            createScript: (value) => value,
+            createScriptURL: (value) => value
+          });
+        } catch {}
+      })();
+    </script>
 
-    <title>Hey</title>
-    <meta name="title" content="Hey">
-    <meta name="description" content="Hey.xyz is a decentralized and permissionless social media app built with Lens">
+    <title>Hey - Decentralized Social Media</title>
+    <meta name="description" content="Hey is a decentralized social media app where users post, interact, and earn through social payments on a permissionless onchain social graph.">
 
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://hey.xyz/">
-    <meta property="og:title" content="Hey">
-    <meta property="og:description" content="Hey.xyz is a decentralized and permissionless social media app built with Lens">
+    <meta property="og:url" content="%SITE_URL%/">
+    <meta property="og:title" content="Hey - Decentralized Social Media">
+    <meta property="og:description" content="Hey is a decentralized social media app where users post, interact, and earn through social payments on a permissionless onchain social graph.">
     <meta property="og:image" content="https://static.hey.xyz/images/og/cover.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Hey - decentralized social media platform">
+    <meta property="og:site_name" content="Hey">
+    <meta property="og:logo" content="%SITE_URL%/logo.png">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:url" content="https://hey.xyz/">
-    <meta name="twitter:title" content="Hey">
-    <meta name="twitter:description" content="Hey.xyz is a decentralized and permissionless social media app built with Lens">
+    <meta name="twitter:site" content="@heydotxyz">
+    <meta name="twitter:url" content="%SITE_URL%/">
+    <meta name="twitter:title" content="Hey - Decentralized Social Media">
+    <meta name="twitter:description" content="Hey is a decentralized social media app where users post, interact, and earn through social payments on a permissionless onchain social graph.">
     <meta name="twitter:image" content="https://static.hey.xyz/images/og/cover.png">
 
-    <link rel="icon" href="/favicon.ico">
-    <link rel="preload" href="/assets/fonts/SofiaProSoftReg.woff2" type="font/woff2" as="font" crossorigin="anonymous" />
-    <link rel="preload" href="/assets/fonts/SofiaProSoftMed.woff2" type="font/woff2" as="font" crossorigin="anonymous" />
-    <link rel="preload" href="/assets/fonts/SofiaProSoftBold.woff2" type="font/woff2" as="font" crossorigin="anonymous" />
-    <link rel="stylesheet" href="/src/font.css" />
-    <link rel="stylesheet" href="/src/styles.css" />
-    <script
-      defer
-      src="https://analytics.hey.xyz/script.js"
-      data-website-id="66a1d982-93cd-47a8-9e59-42e9a5f08023"
-    ></script>
+    <!-- No static canonical: SPA fallback serves this HTML on every route, so a
+         hardcoded canonical would mark deep pages as duplicates of the homepage.
+         Per-page canonicals are injected client-side by MetaTags. -->
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@id":"%SITE_URL%/#organization","@type":"Organization","logo":{"@type":"ImageObject","url":"%SITE_URL%/logo.png"},"name":"Hey","url":"%SITE_URL%"},{"@id":"%SITE_URL%/#website","@type":"WebSite","description":"Hey is a decentralized social media app where users post, interact, and earn through social payments on a permissionless onchain social graph.","name":"Hey","publisher":{"@id":"%SITE_URL%/#organization"},"url":"%SITE_URL%"}]}</script>
+
+    <!-- Tab icon: 64px copy (32px at 2x); the 270px logo was fetched before LCP. -->
+    <link rel="icon" href="/logo-icon.png" type="image/png" sizes="64x64">
+    <link rel="describedby" href="%SITE_URL%/llms.txt">
+    <link rel="preconnect" href="https://api.lens.xyz" crossorigin>
+    <link rel="dns-prefetch" href="https://api.lens.xyz">
+    <link rel="preconnect" href="https://api.grove.storage" crossorigin>
+    <link rel="dns-prefetch" href="https://api.grove.storage">
+    <!-- Image hosts: no `crossorigin`. <img> and the LCP <link rel="preload" as="image">
+         fetch in no-cors mode, which cannot reuse an anonymous (crossorigin) socket,
+         so a crossorigin preconnect here warmed a connection nothing used. -->
+    <link rel="preconnect" href="https://media.orbapi.xyz">
+    <link rel="dns-prefetch" href="https://media.orbapi.xyz">
+    <link rel="preconnect" href="https://ik.imagekit.io">
+    <link rel="dns-prefetch" href="https://ik.imagekit.io">
+    <link rel="dns-prefetch" href="https://static.hey.xyz">
+    <!-- Navbar logo renders at 24px: preload the 72px (3x) copy, not the 270px icon. -->
+    <link rel="preload" href="/logo-nav.png" as="image" type="image/png">
+    <!-- CSS is injected via main.tsx (Vite) - avoid duplicate render-blocking links -->
+    <!-- Speed record: LCP, takeover (React answers taps) and the slowest tap,
+         sent straight to /vitals when the page is first hidden. Inline, so a
+         reader who leaves before the bundles arrive is counted too.
+         No identity, no address: docs/speed-targets.md. -->
     <script>
-      window.umami = window.umami || { track: () => {} };
+      (() => {
+        const { performance: perf, navigator: nav } = window;
+        if (!nav.sendBeacon || nav.webdriver || document.visibilityState === "hidden") return;
+        let lcp = 0;
+        let tap = 0;
+        const watch = (type, each, extra) => {
+          try {
+            new PerformanceObserver((list) => list.getEntries().forEach(each)).observe({
+              buffered: true,
+              type,
+              ...extra
+            });
+          } catch {}
+        };
+        watch("largest-contentful-paint", (entry) => {
+          lcp = entry.startTime;
+        });
+        watch(
+          "event",
+          (entry) => {
+            if (entry.interactionId) tap = Math.max(tap, entry.duration);
+          },
+          { durationThreshold: 40 }
+        );
+        const path = location.pathname;
+        const page =
+          path === "/"
+            ? "home"
+            : path.startsWith("/posts/")
+              ? "post"
+              : path.startsWith("/u/") || path.startsWith("/account/")
+                ? "profile"
+                : "other";
+        let tapped = false;
+        for (const type of ["pointerup", "keydown"]) {
+          addEventListener(type, () => { tapped = true; }, { capture: true, once: true, passive: true });
+        }
+        let sent = false;
+        const send = () => {
+          if (sent) return;
+          sent = true;
+          const start = perf.getEntriesByType("navigation")[0]?.activationStart || 0;
+          const since = (time) => (time ? Math.max(1, Math.round(time - start)) : 0);
+          const owned = perf.getEntriesByName("hey-takeover")[0]?.startTime;
+          nav.sendBeacon(
+            "/vitals",
+            JSON.stringify({
+              device: matchMedia("(pointer: coarse)").matches ? "phone" : "computer",
+              lcp: since(lcp),
+              page,
+              takeover: since(owned),
+              // Taps faster than the browser reports still count as fast ones.
+              tap: tapped ? Math.max(1, Math.round(tap)) : 0
+            })
+          );
+        };
+        addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "hidden") send();
+        });
+        addEventListener("pagehide", send);
+      })();
+    </script>
+    <!-- Google tag: stub now, load after idle/interaction so it stays off LCP. -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  // Analytics measurement ID only. Perf/diagnostic events must never fan out to
+  // linked Google Ads (AW-…) destinations via the default gtag routing.
+  var HEY_GA4_MEASUREMENT_ID = "G-XXXXXXXXXX";
+  var isHeyPerfAnalyticsEvent = (eventName) =>
+    /^(perf_|lcp_|nav_|cls_|inp_|tbt_|ttfb_)/.test(eventName) ||
+    /mismatch|preload|web_vital|webvital/i.test(eventName);
+  // Sent just after the tap or page change that caused them: the tag's own work
+  // (~25ms an event on a slow phone) must not hold up the next frame.
+  const pendingEvents = [];
+  const flushEvents = () => {
+    for (const args of pendingEvents.splice(0)) {
+      gtag(...args);
+    }
+  };
+  window.addEventListener("pagehide", flushEvents);
+  window.umami = {
+    track: (name, data) => {
+      const eventName = String(name)
+        .replace(/[^A-Za-z0-9_]/g, "_")
+        .replace(/^[^A-Za-z]+/, "")
+        .slice(0, 40);
+      if (!eventName) {
+        return;
+      }
+      const payload = Object.assign({}, data || {});
+      if (isHeyPerfAnalyticsEvent(eventName)) {
+        payload.send_to = HEY_GA4_MEASUREMENT_ID;
+      }
+      pendingEvents.push(["event", eventName, payload]);
+      if (pendingEvents.length === 1) {
+        setTimeout(flushEvents, document.hidden ? 0 : 500);
+      }
+    }
+  };
+  (() => {
+    let loaded = false;
+    const loadGtag = () => {
+      if (loaded) return;
+      loaded = true;
+      const script = document.createElement("script");
+      script.async = true;
+      script.src = `https://www.googletagmanager.com/gtag/js?id=${HEY_GA4_MEASUREMENT_ID}`;
+      document.head.appendChild(script);
+      gtag("js", new Date());
+      gtag("config", HEY_GA4_MEASUREMENT_ID);
+    };
+    const arm = () => {
+      window.removeEventListener("pointerdown", arm, true);
+      window.removeEventListener("keydown", arm, true);
+      window.removeEventListener("wheel", arm, true);
+      // Not inside the gesture: starting the tag takes ~170ms on a slow phone
+      // and froze the first swipe. Wait for a quiet moment right after it.
+      setTimeout(() => {
+        if ("requestIdleCallback" in window) {
+          requestIdleCallback(loadGtag, { timeout: 4000 });
+        } else {
+          loadGtag();
+        }
+      }, 2000);
+    };
+    window.addEventListener("pointerdown", arm, { capture: true, once: true });
+    window.addEventListener("keydown", arm, { capture: true, once: true });
+    // A desktop reader scrolls with the wheel and may never press anything.
+    window.addEventListener("wheel", arm, { capture: true, once: true, passive: true });
+    // An idle callback alone fired at ~0.4s: the main thread is "idle" while
+    // the first bundles download, so the 190 KB tag competed with them for
+    // bandwidth and ran its long tasks before the feed painted. It now loads
+    // shortly after the first interaction, or 10s after the load event (docs/perf-js.md:
+    // never a fallback inside the LCP window). Events queued in dataLayer
+    // meanwhile are sent when the tag arrives.
+    const scheduleAfterLoad = () => {
+      setTimeout(() => {
+        if ("requestIdleCallback" in window) {
+          requestIdleCallback(loadGtag, { timeout: 5000 });
+        } else {
+          loadGtag();
+        }
+      }, 10000);
+    };
+    if (document.readyState === "complete") {
+      scheduleAfterLoad();
+    } else {
+      window.addEventListener("load", scheduleAfterLoad, { once: true });
+    }
+  })();
+</script>
+    <style>
+      /*
+       * The app stylesheet loads after first paint (media="print" swap), so
+       * until then the body kept the UA's 8px margin; when the sheet landed
+       * the whole page moved 8px — a layout shift of ~0.15 on every cold load.
+       */
+      html,
+      body,
+      #_hey_boot {
+        margin: 0;
+        /*
+         * The app reset sets `border: 0 solid`. Arriving late, it made the
+         * reduced-motion transition start from the UA's 3px width for a frame.
+         */
+        border: 0 solid;
+      }
+      #_hey_boot {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        background: var(--hey-boot-bg, #f2f2f7);
+        opacity: 1;
+        /*
+         * Keep in sync with `--motion-duration-base` and `--motion-ease` in
+         * src/styles.css. This style is inlined ahead of the app stylesheet so
+         * the splash paints before any bundle loads, which means it cannot read
+         * the tokens — a 200ms standard-ease crossfade, copied by hand.
+         * BootSplashRemover waits `duration + 50ms`; do not add a second value.
+         */
+        transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #_hey_boot.hey-boot--exiting {
+        opacity: 0;
+      }
+      html.dark #_hey_boot {
+        --hey-boot-bg: #0f0f12;
+        background: var(--hey-boot-bg, #0f0f12);
+      }
+      #_hey_boot .boot-brand {
+        display: block;
+        width: 56px;
+        height: 56px;
+        object-fit: contain;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #_hey_boot {
+          transition: none;
+        }
+      }
+    </style>
+    <script>
+      (() => {
+        const bg = document.documentElement.dataset.bootBg;
+        if (bg) document.documentElement.style.setProperty("--hey-boot-bg", bg);
+      })();
     </script>
   </head>
   <body>
-    <main id="_hey_"></main>
+    <!-- Boot lives outside #_hey_ so React createRoot does not wipe the LCP brand.
+         56px on screen: logo-boot.webp is the 168px (3x) copy, not the 270px icon. -->
+    <div id="_hey_boot" aria-hidden="true">
+      <img
+        alt=""
+        class="boot-brand"
+        decoding="sync"
+        fetchpriority="high"
+        height="56"
+        src="/logo-boot.webp"
+        width="56"
+      />
+    </div>
+    <main class="isolate" id="_hey_">
+      <div class="flex h-full min-h-0 flex-1 flex-col" id="_hey_root"></div>
+    </main>
+    <!-- Splash failsafe, independent of React. BootSplashRemover normally fades
+         #_hey_boot within ~4s of mount. If the app never mounted (a chunk failed to load,
+         or a crawler stopped fetching scripts) the fixed splash would cover the
+         page forever; drop it and reveal the server prerender instead. Waits
+         for the app stylesheet when React did mount, so a slow network never
+         reveals an unstyled shell. -->
+    <script>
+      (() => {
+        const check = () => {
+          const boot = document.getElementById("_hey_boot");
+          if (!boot) return;
+          const root = document.getElementById("_hey_root");
+          const sheet = document.querySelector('link[rel="stylesheet"][href*="/assets/index-"]');
+          const mounted = Boolean(root?.firstElementChild);
+          if (mounted && sheet && !sheet.sheet) return;
+          boot.remove();
+          document.documentElement.removeAttribute("data-cold-boot");
+          if (mounted) return;
+          // The app never mounted: show the server prerender instead of a blank
+          // page. Its inline hide style is !important, so drop it here; the
+          // html[data-hey-app-failed] rules in hey-prerender-style lay it out.
+          // If React mounts later, #_hey_[data-hey-ui-ready] hides it again.
+          document.documentElement.setAttribute("data-hey-app-failed", "");
+          for (const node of document.querySelectorAll("[data-hey-prerender]")) {
+            node.removeAttribute("style");
+            node.removeAttribute("aria-hidden");
+          }
+          // People (not crawlers) get told why, instead of a page that looks
+          // loaded but does nothing; usually an outdated browser.
+          if (/bot|crawler|spider|slurp|Google-InspectionTool/i.test(navigator.userAgent)) return;
+          const tr = /^tr/i.test(navigator.language || "");
+          const note = document.createElement("div");
+          note.setAttribute("role", "alert");
+          note.style.cssText =
+            "position:fixed;left:12px;right:12px;bottom:12px;z-index:10000;max-width:560px;margin:0 auto;padding:14px 16px;border-radius:14px;background:#1a1a1f;color:#fff;font:14px/1.45 system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25)";
+          note.textContent = tr
+            ? "Hey bu tarayıcıda tam olarak yüklenemedi. Sayfayı yenileyin; sorun sürerse Chrome, Firefox, Edge veya Safari'nin güncel bir sürümünü kullanın."
+            : "Hey couldn't fully load in this browser. Refresh the page; if it keeps happening, use an up-to-date Chrome, Firefox, Edge or Safari.";
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = tr ? "Yenile" : "Refresh";
+          button.style.cssText =
+            "display:block;margin-top:10px;padding:6px 16px;border:1px solid #fff;border-radius:999px;background:transparent;color:#fff;font:inherit;cursor:pointer";
+          button.onclick = () => location.reload();
+          note.appendChild(button);
+          document.body.appendChild(note);
+        };
+        // `load` waits for the entry's static module graph, so a slow phone
+        // still downloading the bundle keeps its splash; 3s after load the app
+        // has had BootSplashRemover's full hold. 15s caps a stuck load event;
+        // with the server's page on screen there is something to read, and a
+        // slow line must not be told to start over.
+        const afterLoad = () => setTimeout(check, 3000);
+        if (document.readyState === "complete") afterLoad();
+        else addEventListener("load", afterLoad, { once: true });
+        setTimeout(check, document.getElementById("_hey_sv") ? 45000 : 15000);
+      })();
+    </script>
+    <!-- Native prefetch of safe public routes. Chrome only acts on anchor links the
+         user engages with, and prefetch never executes the page, so it warms the
+         document without touching analytics or side effects. -->
+    <script type="speculationrules">
+      {
+        "prefetch": [
+          {
+            "eagerness": "moderate",
+            "where": {
+              "or": [
+                { "href_matches": "/" },
+                { "href_matches": "/u/*" },
+                { "href_matches": "/posts/*" },
+                { "href_matches": "/g/*" },
+                { "href_matches": "/community" },
+                { "href_matches": "/leaderboard" },
+                { "href_matches": "/premium" },
+                { "href_matches": "/search" },
+                { "href_matches": "/notifications" },
+                { "href_matches": "/wallet" },
+                { "href_matches": "/stock" },
+                { "href_matches": "/connect" },
+                { "href_matches": "/my-community" },
+                { "href_matches": "/bookmarks" }
+              ]
+            }
+          }
+        ]
+      }
+    </script>
+    <script type="module" src="/src/earlyFeed/entry.ts"></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

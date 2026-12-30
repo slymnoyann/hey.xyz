@@ -1,0 +1,10 @@
+query PostsDiscussionsFeedLite($request: PostsRequest!) {
+  posts(request: $request) {
+    items {
+      ...FeedDiscussionAnyPost
+    }
+    pageInfo {
+      ...PaginatedResultInfo
+    }
+  }
+}

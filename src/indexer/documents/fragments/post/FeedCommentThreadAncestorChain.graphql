@@ -1,0 +1,15 @@
+fragment FeedCommentThreadAncestorChain on Post {
+  ...FeedCommentThreadReferencedPost
+  commentOn {
+    ...FeedCommentThreadReferencedPost
+    commentOn {
+      ...FeedCommentThreadReferencedPost
+      commentOn {
+        ...FeedCommentThreadReferencedPost
+        commentOn {
+          ...FeedCommentThreadReferencedPost
+        }
+      }
+    }
+  }
+}

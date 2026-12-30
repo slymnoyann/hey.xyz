@@ -1,0 +1,43 @@
+# Nested quote targets in feed lists — no rules (parent/root carry social-payment rules).
+fragment FeedNestedQuotePost on Post {
+  id
+  slug
+  isDeleted
+  isEdited
+  feed {
+    ...PostFeedInfo
+  }
+  app {
+    address
+    metadata {
+      name
+    }
+  }
+  author {
+    ...AccountLite
+    operations {
+      ...LoggedInAccountOperations
+    }
+  }
+  metadata {
+    ...FeedPostMetadata
+  }
+  # Upstream: replace with HEY_POST_STATS_REQUEST_INTENDED_GQL when Lens
+  # PostStatsParams gains visibilityFilter / relevancyFilter / apps.
+  stats(request: { includeModeratorFlagged: false }) {
+    ...FeedPostStats
+  }
+  operations {
+    ...LoggedInPostOperations
+  }
+  actions {
+    ... on UnknownPostAction {
+      __typename
+      address
+    }
+  }
+  mentions {
+    ...PostMention
+  }
+  timestamp
+}

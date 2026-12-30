@@ -1,12 +1,19 @@
-import { UsersIcon } from "@heroicons/react/24/outline";
+import {
+  MagnifyingGlassIcon,
+  UsersIcon,
+  XMarkIcon
+} from "@heroicons/react/24/outline";
 import { motion } from "motion/react";
-import { useCallback } from "react";
-import { Virtualizer } from "virtua";
+import { useCallback, useMemo, useState } from "react";
 import SingleAccount from "@/components/Shared/Account/SingleAccount";
+import ListLoadMoreFooter from "@/components/Shared/ListLoadMoreFooter";
 import AccountListShimmer from "@/components/Shared/Shimmer/AccountListShimmer";
-import { EmptyState, ErrorMessage } from "@/components/Shared/UI";
+import EmptyState from "@/components/Shared/UI/EmptyState";
+import ErrorMessage from "@/components/Shared/UI/ErrorMessage";
+import Input from "@/components/Shared/UI/Input";
 import cn from "@/helpers/cn";
-import useLoadMoreOnIntersect from "@/hooks/useLoadMoreOnIntersect";
+import { useDebounce } from "@/hooks/browserHooks";
+import { useLocale } from "@/hooks/useLocale";
 import {
   type GroupFragment,
   type GroupMembersRequest,
@@ -18,17 +25,36 @@ import { useAccountStore } from "@/store/persisted/useAccountStore";
 import { accountsList } from "@/variants";
 import AdminActions from "./Actions";
 
+const SEARCH_DEBOUNCE_MS = 200;
+
 interface MembersProps {
   group: GroupFragment;
+  /** Modal keeps an inner scrollport; page uses the main column scroll. */
+  layout?: "modal" | "page";
 }
 
-const Members = ({ group }: MembersProps) => {
+const Members = ({ group, layout = "modal" }: MembersProps) => {
+  const { t } = useLocale();
   const { currentAccount } = useAccountStore();
+  const [searchText, setSearchText] = useState("");
+  const debouncedQuery = useDebounce(searchText.trim(), SEARCH_DEBOUNCE_MS);
+  const isSearching = debouncedQuery.length > 0;
 
-  const request: GroupMembersRequest = {
-    group: group.address,
-    pageSize: PageSize.Fifty
-  };
+  const request = useMemo((): GroupMembersRequest => {
+    const nextRequest: GroupMembersRequest = {
+      group: group.address,
+      pageSize: PageSize.Fifty
+    };
+
+    if (!isSearching) {
+      return nextRequest;
+    }
+
+    return {
+      ...nextRequest,
+      filter: { searchBy: { localNameQuery: debouncedQuery } }
+    };
+  }, [debouncedQuery, group.address, isSearching]);
 
   const { data, error, fetchMore, loading } = useGroupMembersQuery({
     skip: !group.address,
@@ -36,7 +62,7 @@ const Members = ({ group }: MembersProps) => {
   });
 
   const { data: admins } = useAdminsForQuery({
-    skip: currentAccount?.address !== group.owner,
+    skip: !currentAccount?.address || !group.address,
     variables: {
       request: {
         address: group.address,
@@ -60,35 +86,41 @@ const Members = ({ group }: MembersProps) => {
     }
   }, [fetchMore, hasMore, pageInfo?.next, request]);
 
-  const loadMoreRef = useLoadMoreOnIntersect(handleEndReached);
+  const handleClearSearch = () => {
+    setSearchText("");
+  };
 
-  if (loading) {
-    return <AccountListShimmer />;
-  }
+  const renderBody = () => {
+    if (loading) {
+      return <AccountListShimmer />;
+    }
 
-  if (error) {
+    if (error) {
+      return (
+        <ErrorMessage
+          className="m-5"
+          error={error}
+          title={t("group.members.failedToLoad")}
+        />
+      );
+    }
+
+    if (!groupMembers?.length) {
+      return (
+        <EmptyState
+          hideCard
+          icon={<UsersIcon className="size-icon-3xl" />}
+          message={
+            isSearching
+              ? t("group.members.searchEmpty")
+              : t("group.members.empty")
+          }
+        />
+      );
+    }
+
     return (
-      <ErrorMessage
-        className="m-5"
-        error={error}
-        title="Failed to load members"
-      />
-    );
-  }
-
-  if (!groupMembers?.length) {
-    return (
-      <EmptyState
-        hideCard
-        icon={<UsersIcon className="size-8" />}
-        message="Group doesn't have any members."
-      />
-    );
-  }
-
-  return (
-    <div className="max-h-[80vh] overflow-y-auto">
-      <Virtualizer>
+      <>
         {groupMembers.map((member, index) => (
           <motion.div
             animate="visible"
@@ -120,8 +152,50 @@ const Members = ({ group }: MembersProps) => {
             />
           </motion.div>
         ))}
-        {hasMore && <div className="h-0.5" ref={loadMoreRef} />}
-      </Virtualizer>
+        <ListLoadMoreFooter
+          compact
+          hasMore={Boolean(hasMore)}
+          onLoadMore={handleEndReached}
+        />
+      </>
+    );
+  };
+
+  return (
+    <div>
+      <div className="border-border-default border-b p-3">
+        <Input
+          aria-label={t("group.members.searchPlaceholder")}
+          className="rounded-control px-3 py-2"
+          iconLeft={<MagnifyingGlassIcon aria-hidden />}
+          iconRight={
+            searchText ? (
+              <button
+                aria-label={t("common.accessibility.clearSearch")}
+                className="relative inline-flex items-center justify-center before:absolute before:-inset-3 before:content-['']"
+                onClick={handleClearSearch}
+                type="button"
+              >
+                <XMarkIcon
+                  aria-hidden
+                  className="size-icon-lg cursor-pointer"
+                />
+              </button>
+            ) : undefined
+          }
+          onChange={(event) => setSearchText(event.target.value)}
+          placeholder={t("group.members.searchPlaceholder")}
+          type="search"
+          value={searchText}
+        />
+      </div>
+      <div
+        className={
+          layout === "page" ? "min-h-0 w-full" : "max-h-[80vh] overflow-y-auto"
+        }
+      >
+        {renderBody()}
+      </div>
     </div>
   );
 };

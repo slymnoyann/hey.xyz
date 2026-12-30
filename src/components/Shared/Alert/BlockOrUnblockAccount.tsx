@@ -1,10 +1,10 @@
 import { useApolloClient } from "@apollo/client";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
-import { Alert } from "@/components/Shared/UI";
-import { ERRORS } from "@/data/errors";
+import Alert from "@/components/Shared/UI/Alert";
 import getAccount from "@/helpers//getAccount";
 import errorToast from "@/helpers/errorToast";
+import { useLocale } from "@/hooks/useLocale";
 import useTransactionLifecycle from "@/hooks/useTransactionLifecycle";
 import { useBlockMutation, useUnblockMutation } from "@/indexer/generated";
 import { useBlockAlertStore } from "@/store/non-persisted/alert/useBlockAlertStore";
@@ -12,6 +12,7 @@ import { useAccountStore } from "@/store/persisted/useAccountStore";
 import type { ApolloClientError } from "@/types/errors";
 
 const BlockOrUnblockAccount = () => {
+  const { t } = useLocale();
   const { currentAccount } = useAccountStore();
   const {
     blockingOrUnblockingAccount,
@@ -44,7 +45,9 @@ const BlockOrUnblockAccount = () => {
     setHasBlocked(!hasBlocked);
     setShowBlockOrUnblockAlert(false);
     toast.success(
-      hasBlocked ? "Unblocked successfully" : "Blocked successfully"
+      hasBlocked
+        ? t("shared.alert.unblock.success")
+        : t("shared.alert.block.success")
     );
   };
 
@@ -85,7 +88,7 @@ const BlockOrUnblockAccount = () => {
 
   const blockOrUnblock = async () => {
     if (!currentAccount) {
-      return toast.error(ERRORS.SignWallet);
+      return toast.error(t("common.errors.signWallet"));
     }
 
     setIsSubmitting(true);
@@ -110,15 +113,18 @@ const BlockOrUnblockAccount = () => {
 
   return (
     <Alert
-      confirmText={hasBlocked ? "Unblock" : "Block"}
-      description={`Are you sure you want to ${
-        hasBlocked ? "unblock" : "block"
-      } ${getAccount(blockingOrUnblockingAccount).username}?`}
+      confirmText={
+        hasBlocked ? t("account.menu.unblock") : t("account.menu.block")
+      }
+      description={t("shared.alert.block.description").replace(
+        "{username}",
+        getAccount(blockingOrUnblockingAccount).username ?? ""
+      )}
       isPerformingAction={isSubmitting}
       onClose={() => setShowBlockOrUnblockAlert(false)}
       onConfirm={blockOrUnblock}
       show={showBlockOrUnblockAlert}
-      title="Block Account"
+      title={t("shared.alert.block.title")}
     />
   );
 };

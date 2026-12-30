@@ -1,34 +1,97 @@
-import dayjs from "dayjs";
+import { resolveLocaleTag } from "@/helpers/intl/localeTag";
+import type { Locale } from "@/i18n/types";
 
-const formatRelativeOrAbsolute = (date: Date | string) => {
-  const now = dayjs();
-  const targetDate = dayjs(date);
-  const diffInDays = now.diff(targetDate, "day");
-  const diffInHours = now.diff(targetDate, "hour");
-  const diffInMinutes = now.diff(targetDate, "minute");
-  const diffInSeconds = now.diff(targetDate, "second");
+type CompactDurationUnit = "hour" | "minute" | "second";
 
-  if (diffInDays >= 1) {
-    // More than a day
-    return diffInDays < 7
-      ? `${diffInDays}d`
-      : targetDate.format(
-          now.isSame(targetDate, "year") ? "MMM D" : "MMM D, YYYY"
-        );
+const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
+
+const durationFormatterCache = new Map<string, Intl.NumberFormat>();
+const dateFormatterCache = new Map<string, Intl.DateTimeFormat>();
+
+const getDurationFormatter = (
+  locale: Locale,
+  unit: CompactDurationUnit
+): Intl.NumberFormat => {
+  const tag = resolveLocaleTag(locale);
+  const key = `${tag}:${unit}`;
+  const cached = durationFormatterCache.get(key);
+
+  if (cached) {
+    return cached;
   }
 
-  if (diffInHours >= 1) {
-    // More than an hour
-    return `${diffInHours}h`;
+  const formatter = new Intl.NumberFormat(tag, {
+    style: "unit",
+    unit,
+    unitDisplay: "short"
+  });
+  durationFormatterCache.set(key, formatter);
+  return formatter;
+};
+
+const getDateFormatter = (
+  locale: Locale,
+  includeYear: boolean
+): Intl.DateTimeFormat => {
+  const tag = resolveLocaleTag(locale);
+  const key = `${tag}:${includeYear ? "year" : "date"}`;
+  const cached = dateFormatterCache.get(key);
+
+  if (cached) {
+    return cached;
   }
 
-  if (diffInMinutes >= 1) {
-    // More than a minute
-    return `${diffInMinutes}m`;
+  const formatter = new Intl.DateTimeFormat(tag, {
+    day: "numeric",
+    month: "short",
+    ...(includeYear ? { year: "numeric" } : {})
+  });
+  dateFormatterCache.set(key, formatter);
+  return formatter;
+};
+
+const formatCompactDuration = (
+  value: number,
+  unit: CompactDurationUnit,
+  locale: Locale
+): string => getDurationFormatter(locale, unit).format(value);
+
+const formatCompactDate = (date: Date, locale: Locale, now: number): string => {
+  const includeYear = date.getFullYear() !== new Date(now).getFullYear();
+
+  return getDateFormatter(locale, includeYear).format(date);
+};
+
+const formatRelativeOrAbsolute = (
+  date: Date | string,
+  locale: Locale = "en",
+  now = Date.now()
+) => {
+  const target = new Date(date);
+
+  if (!Number.isFinite(target.valueOf())) {
+    return "";
   }
 
-  // Seconds
-  return `${diffInSeconds}s`;
+  const diffMs = Math.max(0, now - target.getTime());
+  const diffSec = Math.floor(diffMs / 1000);
+  const diffMin = Math.floor(diffSec / 60);
+  const diffHour = Math.floor(diffMin / 60);
+
+  if (diffMs > DAY_MS) {
+    return formatCompactDate(target, locale, now);
+  }
+
+  if (diffHour >= 1) {
+    return formatCompactDuration(Math.min(24, diffHour), "hour", locale);
+  }
+
+  if (diffMin >= 1) {
+    return formatCompactDuration(diffMin, "minute", locale);
+  }
+
+  return formatCompactDuration(Math.max(1, diffSec), "second", locale);
 };
 
 export default formatRelativeOrAbsolute;

@@ -5,6 +5,16 @@ mutation JoinGroup($request: JoinGroupRequest!) {
     }
     ... on GroupOperationValidationFailed {
       reason
+      unsatisfiedRules {
+        required {
+          reason
+          message
+        }
+        anyOf {
+          reason
+          message
+        }
+      }
     }
     ... on SelfFundedTransactionRequest {
       ...SelfFundedTransactionRequest

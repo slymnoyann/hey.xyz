@@ -1,4 +1,5 @@
 fragment AccountManager on AccountManager {
+  addedAt
   manager
   isLensManager
   permissions {

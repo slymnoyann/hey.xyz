@@ -1,0 +1,7 @@
+query FounderGroups($request: GroupsRequest!) {
+  groups(request: $request) {
+    items {
+      ...FounderGroup
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import { H4 } from "@/components/Shared/UI";
+import { H4 } from "@/components/Shared/UI/Typography";
 
 interface AuthMessageProps {
   description: string;
@@ -8,9 +8,7 @@ interface AuthMessageProps {
 const AuthMessage = ({ description, title }: AuthMessageProps) => (
   <div className="space-y-2">
     <H4>{title}</H4>
-    <div className="text-gray-500 text-sm dark:text-gray-200">
-      {description}
-    </div>
+    <div className="text-sm text-text-secondary">{description}</div>
   </div>
 );
 

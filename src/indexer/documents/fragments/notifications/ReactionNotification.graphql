@@ -1,11 +1,11 @@
 fragment ReactionNotification on ReactionNotification {
   id
   post {
-    ...Post
+    ...NotificationPost
   }
   reactions {
     account {
-      ...Account
+      ...AccountLite
     }
     reactions {
       reactedAt

@@ -1,26 +1,54 @@
-import { Menu, MenuButton, MenuItems } from "@headlessui/react";
-import { ArrowsRightLeftIcon } from "@heroicons/react/24/outline";
-import { AnimateNumber } from "motion-plus-react";
 import { useState } from "react";
-import MenuTransition from "@/components/Shared/MenuTransition";
-import { Spinner, Tooltip } from "@/components/Shared/UI";
-import { isRepost } from "@/helpers//postHelpers";
+import PostActionControl from "@/components/Post/Actions/PostActionControl";
+import {
+  getPostActionChipGlyphFrameClassName,
+  getPostActionChipPillClassName,
+  getPostActionChromeToneClassName,
+  isPostActionChipChrome,
+  type PostActionChrome,
+  postActionActiveCountClassName,
+  resolvePostActionIconClassName
+} from "@/components/Post/Actions/postActionStyles";
+import { RepostIcon } from "@/components/Shared/Icons/RepostIcon";
+import Spinner from "@/components/Shared/UI/Spinner";
+import Tooltip from "@/components/Shared/UI/Tooltip";
+import { buildPostAuthIntent } from "@/helpers/buildGuestAuthIntent";
 import cn from "@/helpers/cn";
-import humanize from "@/helpers/humanize";
+import { isPostInteractionValidationPermitted } from "@/helpers/isPostInteractionValidationPermitted";
+import { openLoginModal } from "@/helpers/openLoginModal";
+import { isRepost } from "@/helpers/postHelpers";
+import { sanitizePostStatCount } from "@/helpers/sanitizePostStatCount";
 import stopEventPropagation from "@/helpers/stopEventPropagation";
+import { useActivateMotion } from "@/hooks/useActivateMotion";
+import { createMenuLoader, useLazyMenu } from "@/hooks/useLazyMenu";
+import { useLocale } from "@/hooks/useLocale";
+import { usePostShareStats } from "@/hooks/usePostShareStats";
 import type { AnyPostFragment } from "@/indexer/generated";
-import Quote from "./Quote";
-import Repost from "./Repost";
-import UndoRepost from "./UndoRepost";
+import { useAccountStore } from "@/store/persisted/useAccountStore";
+import type { RepostMenuProps } from "./RepostMenu";
+
+const repostMenuLoader = createMenuLoader<RepostMenuProps>(
+  () => import("./RepostMenu")
+);
 
 interface ShareMenuProps {
+  chrome?: PostActionChrome;
   post: AnyPostFragment;
   showCount: boolean;
 }
 
-const ShareMenu = ({ post, showCount }: ShareMenuProps) => {
+const ShareMenu = ({ chrome = "default", post, showCount }: ShareMenuProps) => {
+  const { t } = useLocale();
+  const { currentAccount } = useAccountStore();
+  const {
+    buttonProps,
+    Menu: RepostMenu,
+    open,
+    preload
+  } = useLazyMenu(repostMenuLoader);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const targetPost = isRepost(post) ? post?.repostOf : post;
+  const { shares, sharesPending } = usePostShareStats(targetPost);
   const hasReposted =
     targetPost.operations?.hasReposted.optimistic ||
     targetPost.operations?.hasReposted.onChain;
@@ -28,91 +56,136 @@ const ShareMenu = ({ post, showCount }: ShareMenuProps) => {
     targetPost.operations?.hasQuoted.optimistic ||
     targetPost.operations?.hasQuoted.onChain;
   const hasShared = hasReposted || hasQuoted;
-  const shares = targetPost.stats.reposts + targetPost.stats.quotes;
 
-  const canRepost =
-    targetPost.operations?.canRepost.__typename ===
-    "PostOperationValidationPassed";
-  const canQuote =
-    targetPost.operations?.canQuote.__typename ===
-    "PostOperationValidationPassed";
+  const canRepost = isPostInteractionValidationPermitted(
+    targetPost,
+    targetPost.operations?.canRepost
+  );
+  const canQuote = isPostInteractionValidationPermitted(
+    targetPost,
+    targetPost.operations?.canQuote
+  );
+  const canShare = canRepost || canQuote;
+  // A guest has no repost permissions yet, but the button is an invitation
+  // like Like and Comment, not a dead control: it opens sign-in.
+  const isGuest = !currentAccount;
+  const looksActive = canShare || isGuest;
 
-  const iconClassName = "w-[15px] sm:w-[18px]";
+  const iconClassName = resolvePostActionIconClassName(chrome, showCount);
+  const wrapperClassName = isPostActionChipChrome(chrome)
+    ? "flex h-full w-full"
+    : "relative";
+  const visibleShareCount = sharesPending ? 0 : sanitizePostStatCount(shares);
 
-  if (!canRepost && !canQuote) {
-    return null;
-  }
+  const glyphRef = useActivateMotion<HTMLSpanElement>(
+    Boolean(hasShared),
+    "spin"
+  );
+
+  const shareGlyph = (
+    <span
+      className={cn(
+        getPostActionChipGlyphFrameClassName(chrome, "repost"),
+        !looksActive && "opacity-50"
+      )}
+      ref={glyphRef}
+    >
+      {isSubmitting ? (
+        <Spinner className="text-current" size="xs" />
+      ) : (
+        <RepostIcon aria-hidden className={iconClassName} />
+      )}
+    </span>
+  );
+
+  const shareButtonClassName = getPostActionChipPillClassName(
+    chrome,
+    !showCount && visibleShareCount > 0
+  );
 
   return (
-    <div className="flex items-center space-x-1">
-      <Menu as="div" className="relative">
-        <MenuButton
-          aria-label="Repost"
-          className={cn(
-            hasShared
-              ? "text-brand-500 hover:bg-brand-300/20"
-              : "text-gray-500 hover:bg-gray-300/20 dark:text-gray-200",
-            "rounded-full p-1.5 outline-offset-2"
-          )}
-          onClick={(e) => {
-            stopEventPropagation(e);
-            umami.track("open_share_menu");
-          }}
-        >
-          {isSubmitting ? (
-            <Spinner className="mr-0.5" size="xs" />
-          ) : (
-            <Tooltip
-              content={
-                shares > 0
-                  ? `${humanize(shares)} Reposts and Quotes`
-                  : "Repost or Quote"
-              }
-              placement="top"
-              withDelay
-            >
-              <ArrowsRightLeftIcon className={iconClassName} />
-            </Tooltip>
-          )}
-        </MenuButton>
-        <MenuTransition>
-          <MenuItems
-            anchor="bottom start"
-            className="z-[5] mt-2 w-max origin-top-left rounded-xl border border-gray-200 bg-white shadow-xs focus:outline-hidden dark:border-gray-700 dark:bg-gray-900"
-            static
+    <PostActionControl
+      chrome={chrome}
+      className={
+        looksActive
+          ? getPostActionChromeToneClassName(chrome, "repost", hasShared)
+          : chrome === "reels"
+            ? "text-white"
+            : "text-text-secondary"
+      }
+      count={visibleShareCount}
+      countClassName={hasShared ? postActionActiveCountClassName : undefined}
+      showInlineCount={!showCount}
+    >
+      {(countNode) =>
+        isGuest ? (
+          <button
+            aria-label={t("post.actions.repost")}
+            className={shareButtonClassName}
+            onClick={(event) => {
+              stopEventPropagation(event);
+              openLoginModal(buildPostAuthIntent(targetPost, "repost"));
+            }}
+            type="button"
           >
-            {canRepost && (
-              <Repost
-                isSubmitting={isSubmitting}
-                post={targetPost}
-                setIsSubmitting={setIsSubmitting}
-              />
-            )}
-            {canQuote && <Quote post={targetPost} />}
-            {hasReposted && targetPost.id !== post.id && (
-              <UndoRepost
-                isSubmitting={isSubmitting}
-                post={post}
-                setIsSubmitting={setIsSubmitting}
-              />
-            )}
-          </MenuItems>
-        </MenuTransition>
-      </Menu>
-      {shares > 0 && !showCount ? (
-        <AnimateNumber
-          className={cn(
-            hasShared ? "text-brand-500" : "text-gray-500 dark:text-gray-200",
-            "w-3 text-[11px] sm:text-xs"
-          )}
-          format={{ notation: "compact" }}
-          key={`share-count-${post.id}`}
-          transition={{ type: "tween" }}
-        >
-          {shares}
-        </AnimateNumber>
-      ) : null}
-    </div>
+            {shareGlyph}
+            {countNode}
+          </button>
+        ) : canShare ? (
+          RepostMenu ? (
+            <RepostMenu
+              autoOpen
+              buttonClassName={shareButtonClassName}
+              canQuote={canQuote}
+              canRepost={canRepost}
+              chrome={chrome}
+              hasReposted={Boolean(hasReposted)}
+              isSubmitting={isSubmitting}
+              post={post}
+              setIsSubmitting={setIsSubmitting}
+              targetPost={targetPost}
+              wrapperClassName={wrapperClassName}
+            >
+              {shareGlyph}
+              {countNode}
+            </RepostMenu>
+          ) : (
+            <div className={wrapperClassName}>
+              <button
+                {...buttonProps}
+                aria-label={t("post.actions.repost")}
+                className={shareButtonClassName}
+                onClick={(event) => {
+                  stopEventPropagation(event);
+                  open();
+                }}
+                onPointerDown={preload}
+                type="button"
+              >
+                {shareGlyph}
+                {countNode}
+              </button>
+            </div>
+          )
+        ) : (
+          <Tooltip content={t("post.actions.repost")} placement="top" withDelay>
+            <span className="inline-flex h-full w-full">
+              <button
+                aria-disabled="true"
+                aria-label={t("post.actions.repost")}
+                className={cn(shareButtonClassName, "cursor-not-allowed")}
+                disabled
+                onClick={stopEventPropagation}
+                type="button"
+              >
+                {shareGlyph}
+                {countNode}
+              </button>
+            </span>
+          </Tooltip>
+        )
+      }
+    </PostActionControl>
   );
 };
 

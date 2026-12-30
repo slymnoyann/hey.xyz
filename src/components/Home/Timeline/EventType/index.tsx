@@ -1,4 +1,3 @@
-import stopEventPropagation from "@/helpers/stopEventPropagation";
 import type { TimelineItemFragment } from "@/indexer/generated";
 import Combined from "./Combined";
 import Reposted from "./Reposted";
@@ -16,15 +15,15 @@ const ActionType = ({ timelineItem }: ActionTypeProps) => {
   const { reposts } = timelineItem;
   const canCombined = getCanCombined([reposts?.length || 0]);
 
-  return (
-    <span onClick={stopEventPropagation}>
-      {canCombined ? (
-        <Combined timelineItem={timelineItem} />
-      ) : reposts?.length ? (
-        <Reposted reposts={reposts} />
-      ) : null}
-    </span>
-  );
+  if (canCombined) {
+    return <Combined timelineItem={timelineItem} />;
+  }
+
+  if (reposts?.length) {
+    return <Reposted reposts={reposts} />;
+  }
+
+  return null;
 };
 
 export default ActionType;

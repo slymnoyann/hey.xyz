@@ -1,0 +1,21 @@
+fragment FeedRepost on Repost {
+  id
+  slug
+  isDeleted
+  app {
+    address
+    metadata {
+      name
+    }
+  }
+  author {
+    ...AccountLite
+    operations {
+      ...LoggedInAccountOperations
+    }
+  }
+  repostOf {
+    ...FeedRepostTarget
+  }
+  timestamp
+}

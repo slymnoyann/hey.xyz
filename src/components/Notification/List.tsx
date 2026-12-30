@@ -1,209 +1,610 @@
+import { useApolloClient } from "@apollo/client";
 import { BellIcon } from "@heroicons/react/24/outline";
-import { memo, useCallback, useEffect, useMemo, useRef } from "react";
-import { WindowVirtualizer } from "virtua";
-import AccountActionExecutedNotification from "@/components/Notification/Type/AccountActionExecutedNotification";
-import CommentNotification from "@/components/Notification/Type/CommentNotification";
-import FollowNotification from "@/components/Notification/Type/FollowNotification";
-import GroupMembershipRequestApprovedNotification from "@/components/Notification/Type/GroupMembershipRequestApprovedNotification";
-import GroupMembershipRequestRejectedNotification from "@/components/Notification/Type/GroupMembershipRequestRejectedNotification";
-import MentionNotification from "@/components/Notification/Type/MentionNotification";
-import PostActionExecutedNotification from "@/components/Notification/Type/PostActionExecutedNotification";
-import QuoteNotification from "@/components/Notification/Type/QuoteNotification";
-import ReactionNotification from "@/components/Notification/Type/ReactionNotification";
-import RepostNotification from "@/components/Notification/Type/RepostNotification";
-import { Card, EmptyState, ErrorMessage } from "@/components/Shared/UI";
+import type { MouseEvent } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router";
+import NotificationFollowersModal from "@/components/Notification/NotificationFollowersModal";
+import NotificationListRow from "@/components/Notification/NotificationListRow";
+import { NOTIFICATION_HEADING_CLASS } from "@/components/Notification/notificationSurface";
+import ListLoadMoreFooter from "@/components/Shared/ListLoadMoreFooter";
+import Button from "@/components/Shared/UI/Button";
+import EmptyState from "@/components/Shared/UI/EmptyState";
+import ErrorMessage from "@/components/Shared/UI/ErrorMessage";
+import { useOptionalMainColumnScrollRef } from "@/context/MainColumnScrollRefContext";
 import { NotificationFeedType } from "@/data/enums";
 import cn from "@/helpers/cn";
+import { groupByTimeline } from "@/helpers/datetime/timelineSection";
 import { getNotificationTimestamp } from "@/helpers/getNotificationTimestamp";
-import { clearNotificationAppBadge } from "@/helpers/notificationBadging";
-import useLoadMoreOnIntersect from "@/hooks/useLoadMoreOnIntersect";
+import isNotificationUnread from "@/helpers/notifications/isNotificationUnread";
+import {
+  buildNotificationFeedRows,
+  getEmptyNotificationMessageKey,
+  getNotificationStableId
+} from "@/helpers/notifications/notificationFeed";
+import {
+  allNotificationsRequest,
+  notificationFilter
+} from "@/helpers/notifications/notificationIndicatorRequest";
+import {
+  ensureMinVisibleNotifications,
+  fetchMoreNotificationsWithFilterRetry,
+  refreshNotificationsPreservingPagination
+} from "@/helpers/notifications/notificationListPipeline";
+import {
+  isSparseNotificationFeedType,
+  prepareNotificationListItems
+} from "@/helpers/notifications/prepareNotificationListItems";
+import { resolveLastSeenNotificationTimestamp } from "@/helpers/notifications/resolveLastSeenNotificationTimestamp";
+import { prefetchNavigationTarget } from "@/helpers/prefetchNavigationTarget";
+import { resolveNotificationInteraction } from "@/helpers/resolveNotificationInteraction";
+import safeStartViewTransition from "@/helpers/safeStartViewTransition";
+import { scrollMainColumnToTop } from "@/helpers/scrollMainColumnToTop";
+import useIsMobileViewport from "@/hooks/useIsMobileViewport";
+import { useLocale } from "@/hooks/useLocale";
+import useMainColumnScrollLock from "@/hooks/useMainColumnScrollLock";
+import type { NotificationInboxData } from "@/hooks/useNotificationInboxData";
 import {
   type NotificationRequest,
+  NotificationsDocument,
+  type NotificationsQuery,
   NotificationType,
   useNotificationsQuery
 } from "@/indexer/generated";
+import { useNewPostModalStore } from "@/store/non-persisted/modal/useNewPostModalStore";
 import { useAccountStore } from "@/store/persisted/useAccountStore";
-import { useNotificationStore } from "@/store/persisted/useNotificationStore";
-import { usePreferencesStore } from "@/store/persisted/usePreferencesStore";
+import {
+  markNotificationReadWithBroadcast,
+  useNotificationStore
+} from "@/store/persisted/useNotificationStore";
+import type { AccountLike } from "@/types/lensFragments";
 import type { AnyNotificationFragment } from "@/types/notifications";
 import NotificationShimmer from "./Shimmer";
-import TokenDistributedNotification from "./Type/TokenDistributedNotification";
 
-const notificationComponentMap = {
-  AccountActionExecutedNotification,
-  CommentNotification,
-  FollowNotification,
-  GroupMembershipRequestApprovedNotification,
-  GroupMembershipRequestRejectedNotification,
-  MentionNotification,
-  PostActionExecutedNotification,
-  QuoteNotification,
-  ReactionNotification,
-  RepostNotification,
-  TokenDistributedNotification
-};
+interface LoadedUnreadState {
+  allLoadedNotificationIds: string[];
+  hasUnread: boolean;
+  unreadNotificationIds: string[];
+}
 
 interface ListProps {
   feedType: NotificationFeedType;
+  inbox?: NotificationInboxData;
+  onLoadedUnreadChange?: (state: LoadedUnreadState) => void;
 }
 
-const List = ({ feedType }: ListProps) => {
+const createNotificationRequest = (
+  notificationTypes: NotificationType[]
+): NotificationRequest => ({
+  filter: {
+    ...notificationFilter,
+    notificationTypes
+  }
+});
+
+const List = ({ feedType, inbox, onLoadedUnreadChange }: ListProps) => {
+  const { openComposeModal } = useNewPostModalStore();
+  const { locale, t } = useLocale();
+  const apolloClient = useApolloClient();
+  const navigate = useNavigate();
+  const isMobile = useIsMobileViewport();
   const {
-    getLastSeenNotificationTimestamp,
     notificationRefreshSignal,
-    setLastSeenNotificationTimestamp
+    lastSeenNotificationTimestamps,
+    readNotificationIds: readNotificationIdsByAccount
   } = useNotificationStore();
   const { currentAccount } = useAccountStore();
-  const { includeLowScore } = usePreferencesStore();
+  const mainColumnScrollRef = useOptionalMainColumnScrollRef();
+  const isAllFeed = feedType === NotificationFeedType.All;
+  const hoverPrefetchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
+  const hoverPrefetchedHrefsRef = useRef(new Set<string>());
+  const previousAccountAddressRef = useRef<string | undefined>(undefined);
+  const previousRefreshSignalRef = useRef(notificationRefreshSignal);
+  const [followersModalAccounts, setFollowersModalAccounts] = useState<
+    AccountLike[] | null
+  >(null);
 
-  const currentSeenTimestamp = useCallback(
-    () =>
-      currentAccount
-        ? getLastSeenNotificationTimestamp(currentAccount.address)
-        : new Date().toISOString(),
-    [currentAccount, getLastSeenNotificationTimestamp]
+  const cancelHoverPrefetch = useCallback(() => {
+    if (hoverPrefetchTimeoutRef.current) {
+      clearTimeout(hoverPrefetchTimeoutRef.current);
+      hoverPrefetchTimeoutRef.current = null;
+    }
+  }, []);
+
+  const handleNotificationRowPointerEnter = useCallback(
+    (href: string | null) => {
+      if (!href || isMobile) {
+        return;
+      }
+
+      cancelHoverPrefetch();
+      hoverPrefetchTimeoutRef.current = setTimeout(() => {
+        if (hoverPrefetchedHrefsRef.current.has(href)) {
+          return;
+        }
+
+        hoverPrefetchedHrefsRef.current.add(href);
+        prefetchNavigationTarget(apolloClient, href);
+      }, 120);
+    },
+    [apolloClient, cancelHoverPrefetch, isMobile]
   );
 
-  const seenAtMountRef = useRef(currentSeenTimestamp());
+  const handleNotificationRowPointerDown = useCallback(
+    (href: string | null) => {
+      cancelHoverPrefetch();
+      prefetchNavigationTarget(apolloClient, href);
+    },
+    [apolloClient, cancelHoverPrefetch]
+  );
 
-  useEffect(() => {
-    seenAtMountRef.current = currentSeenTimestamp();
-    clearNotificationAppBadge();
-  }, [currentSeenTimestamp, notificationRefreshSignal]);
+  const handleOpen = useCallback(
+    (event: MouseEvent<HTMLElement>, notification: AnyNotificationFragment) => {
+      if (currentAccount) {
+        markNotificationReadWithBroadcast(
+          currentAccount.address,
+          getNotificationStableId(notification)
+        );
+      }
 
-  const getNotificationType = useCallback(() => {
-    switch (feedType) {
-      case NotificationFeedType.All:
+      const interaction = resolveNotificationInteraction(notification);
+
+      if (interaction?.type === "followers-modal") {
+        setFollowersModalAccounts(interaction.accounts);
         return;
+      }
+
+      // A new tab, a new window: the browser knows what to do with a link.
+      if (
+        !interaction ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      safeStartViewTransition(() => navigate(interaction.href));
+    },
+    [currentAccount, navigate]
+  );
+
+  const filteredNotificationTypes = useMemo(() => {
+    switch (feedType) {
       case NotificationFeedType.Mentions:
         return [NotificationType.Mentioned];
       case NotificationFeedType.Comments:
         return [NotificationType.Commented];
       case NotificationFeedType.Likes:
         return [NotificationType.Reacted];
+      case NotificationFeedType.Tips:
       case NotificationFeedType.PostActions:
         return [
           NotificationType.ExecutedPostAction,
           NotificationType.ExecutedAccountAction
         ];
-      case NotificationFeedType.Rewards:
-        return [NotificationType.TokenDistributed];
       default:
         return;
     }
   }, [feedType]);
 
-  const request: NotificationRequest = useMemo(
-    () => ({
-      filter: {
-        includeLowScore,
-        notificationTypes: getNotificationType()
-      }
-    }),
-    [getNotificationType, includeLowScore]
+  const filteredRequest = useMemo(
+    () =>
+      filteredNotificationTypes
+        ? createNotificationRequest(filteredNotificationTypes)
+        : undefined,
+    [filteredNotificationTypes]
   );
 
-  const { data, error, fetchMore, loading } = useNotificationsQuery({
-    variables: { request }
+  const usesSharedInbox = isAllFeed && Boolean(inbox);
+
+  const {
+    data: filteredData,
+    error: filteredError,
+    fetchMore: fetchMoreFiltered,
+    loading: filteredLoading,
+    refetch: refetchFiltered
+  } = useNotificationsQuery({
+    fetchPolicy: "cache-first",
+    skip: isAllFeed || !filteredRequest,
+    variables: {
+      request: filteredRequest ?? allNotificationsRequest
+    }
   });
 
-  const notifications = data?.notifications?.items;
-  const pageInfo = data?.notifications?.pageInfo;
-  const hasMore = !!pageInfo?.next;
+  const {
+    data: allData,
+    error: allError,
+    fetchMore: fetchMoreAll,
+    loading: allLoading,
+    refetch: refetchAll
+  } = useNotificationsQuery({
+    fetchPolicy: "cache-first",
+    skip: !isAllFeed || Boolean(inbox),
+    variables: { request: allNotificationsRequest }
+  });
 
   useEffect(() => {
-    const firstNotification = notifications?.[0];
-    if (
-      !firstNotification ||
-      typeof firstNotification !== "object" ||
-      !("id" in firstNotification)
-    ) {
+    if (usesSharedInbox) {
       return;
     }
-    const timestamp = getNotificationTimestamp(
-      firstNotification as AnyNotificationFragment
-    );
-    if (currentAccount && timestamp) {
-      setLastSeenNotificationTimestamp(currentAccount.address, timestamp);
+
+    if (!currentAccount) {
+      previousAccountAddressRef.current = undefined;
+      return;
     }
-    clearNotificationAppBadge();
-  }, [currentAccount, notifications, setLastSeenNotificationTimestamp]);
+
+    const accountChanged =
+      previousAccountAddressRef.current !== currentAccount.address;
+    previousAccountAddressRef.current = currentAccount.address;
+
+    if (accountChanged) {
+      previousRefreshSignalRef.current = notificationRefreshSignal;
+
+      if (isAllFeed) {
+        void refetchAll();
+      } else {
+        void refetchFiltered();
+      }
+
+      return;
+    }
+
+    if (previousRefreshSignalRef.current === notificationRefreshSignal) {
+      return;
+    }
+
+    previousRefreshSignalRef.current = notificationRefreshSignal;
+
+    if (isAllFeed) {
+      void refreshNotificationsPreservingPagination(
+        apolloClient,
+        allNotificationsRequest
+      );
+      return;
+    }
+
+    if (filteredRequest) {
+      void refreshNotificationsPreservingPagination(
+        apolloClient,
+        filteredRequest
+      );
+    }
+  }, [
+    apolloClient,
+    currentAccount,
+    filteredRequest,
+    isAllFeed,
+    notificationRefreshSignal,
+    refetchAll,
+    refetchFiltered,
+    usesSharedInbox
+  ]);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      scrollMainColumnToTop(mainColumnScrollRef?.current ?? null);
+    });
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+    };
+  }, [feedType, mainColumnScrollRef]);
+
+  const notifications = useMemo(() => {
+    if (usesSharedInbox && inbox) {
+      return inbox.notifications;
+    }
+
+    const sourceItems = isAllFeed
+      ? ((allData?.notifications?.items ?? []) as AnyNotificationFragment[])
+      : ((filteredData?.notifications?.items ??
+          []) as AnyNotificationFragment[]);
+
+    return prepareNotificationListItems(
+      sourceItems,
+      currentAccount?.address,
+      feedType
+    );
+  }, [
+    allData?.notifications?.items,
+    currentAccount?.address,
+    feedType,
+    filteredData?.notifications?.items,
+    inbox,
+    isAllFeed,
+    usesSharedInbox
+  ]);
+
+  const sections = useMemo(
+    () =>
+      groupByTimeline(
+        buildNotificationFeedRows(notifications),
+        ({ notification }) => getNotificationTimestamp(notification),
+        locale
+      ),
+    [locale, notifications]
+  );
+
+  const hasMore = usesSharedInbox
+    ? Boolean(inbox?.hasMore)
+    : isAllFeed
+      ? Boolean(allData?.notifications?.pageInfo?.next)
+      : Boolean(filteredData?.notifications?.pageInfo?.next);
+
+  const loading = usesSharedInbox
+    ? Boolean(inbox?.loading)
+    : isAllFeed
+      ? allLoading
+      : filteredLoading;
+  const error = usesSharedInbox
+    ? undefined
+    : isAllFeed
+      ? allError
+      : filteredError;
+
+  useMainColumnScrollLock(true, loading, {
+    hasContent: notifications.length > 0
+  });
+
+  const readNotificationPage = useCallback(
+    (request: NotificationRequest) => {
+      const cached = apolloClient.readQuery<NotificationsQuery>({
+        query: NotificationsDocument,
+        variables: { request }
+      });
+
+      return {
+        items: cached?.notifications?.items ?? [],
+        nextCursor: cached?.notifications?.pageInfo?.next
+      };
+    },
+    [apolloClient]
+  );
+
+  useEffect(() => {
+    if (usesSharedInbox || isAllFeed || !filteredRequest) {
+      return;
+    }
+
+    if (!isSparseNotificationFeedType(feedType)) {
+      return;
+    }
+
+    if (filteredLoading && !filteredData?.notifications?.items?.length) {
+      return;
+    }
+
+    let cancelled = false;
+    const backfillTimer = window.setTimeout(() => {
+      if (cancelled) {
+        return;
+      }
+
+      void ensureMinVisibleNotifications({
+        feedType,
+        fetchMore: fetchMoreFiltered,
+        getPage: () => readNotificationPage(filteredRequest),
+        request: filteredRequest,
+        viewerAddress: currentAccount?.address
+      }).catch(() => {
+        if (cancelled) {
+          return;
+        }
+      });
+    }, 0);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(backfillTimer);
+    };
+  }, [
+    currentAccount?.address,
+    feedType,
+    fetchMoreFiltered,
+    filteredData?.notifications?.items?.length,
+    filteredLoading,
+    filteredRequest,
+    isAllFeed,
+    readNotificationPage,
+    usesSharedInbox
+  ]);
 
   const handleEndReached = useCallback(async () => {
-    if (hasMore) {
-      await fetchMore({
-        variables: { request: { ...request, cursor: pageInfo?.next } }
-      });
+    if (usesSharedInbox && inbox) {
+      await inbox.fetchMore();
+      return;
     }
-  }, [fetchMore, hasMore, pageInfo?.next, request]);
 
-  const loadMoreRef = useLoadMoreOnIntersect(handleEndReached);
+    if (isAllFeed) {
+      await fetchMoreNotificationsWithFilterRetry({
+        feedType: NotificationFeedType.All,
+        fetchMore: fetchMoreAll,
+        getPage: () => readNotificationPage(allNotificationsRequest),
+        request: allNotificationsRequest,
+        viewerAddress: currentAccount?.address
+      });
+      return;
+    }
+
+    if (!filteredRequest) {
+      return;
+    }
+
+    await fetchMoreNotificationsWithFilterRetry({
+      feedType,
+      fetchMore: fetchMoreFiltered,
+      getPage: () => readNotificationPage(filteredRequest),
+      request: filteredRequest,
+      viewerAddress: currentAccount?.address
+    });
+  }, [
+    currentAccount?.address,
+    feedType,
+    fetchMoreAll,
+    fetchMoreFiltered,
+    filteredRequest,
+    inbox,
+    isAllFeed,
+    readNotificationPage,
+    usesSharedInbox
+  ]);
+
+  const getIsUnread = useCallback(
+    (notification: AnyNotificationFragment) => {
+      if (!currentAccount) {
+        return false;
+      }
+
+      const lastSeenTimestamp = resolveLastSeenNotificationTimestamp(
+        lastSeenNotificationTimestamps,
+        currentAccount.address
+      );
+      const readNotificationIds =
+        readNotificationIdsByAccount[currentAccount.address] ?? [];
+
+      return isNotificationUnread({
+        lastSeenTimestamp,
+        notification,
+        readNotificationIds
+      });
+    },
+    [
+      currentAccount,
+      lastSeenNotificationTimestamps,
+      readNotificationIdsByAccount
+    ]
+  );
+
+  useEffect(() => {
+    if (!onLoadedUnreadChange) {
+      return;
+    }
+
+    const allLoadedNotificationIds = [
+      ...new Set(
+        notifications.flatMap((notification) => {
+          const stableId = getNotificationStableId(notification);
+
+          if (!stableId) {
+            return [];
+          }
+
+          return [stableId];
+        })
+      )
+    ];
+    const unreadNotificationIds = [
+      ...new Set(
+        notifications.flatMap((notification) => {
+          const stableId = getNotificationStableId(notification);
+
+          if (!stableId || !getIsUnread(notification)) {
+            return [];
+          }
+
+          return [stableId];
+        })
+      )
+    ];
+
+    onLoadedUnreadChange({
+      allLoadedNotificationIds,
+      hasUnread: unreadNotificationIds.length > 0,
+      unreadNotificationIds
+    });
+  }, [getIsUnread, notifications, onLoadedUnreadChange]);
 
   if (loading) {
-    return (
-      <Card className="divide-y divide-gray-200 dark:divide-gray-700">
-        <NotificationShimmer />
-        <NotificationShimmer />
-        <NotificationShimmer />
-        <NotificationShimmer />
-      </Card>
-    );
+    return <NotificationShimmer />;
   }
 
   if (error) {
-    return <ErrorMessage error={error} title="Failed to load notifications" />;
+    return (
+      <ErrorMessage
+        error={error}
+        onRetry={() => (isAllFeed ? refetchAll() : refetchFiltered())}
+        title={t("notifications.failedToLoad")}
+      />
+    );
   }
 
-  if (!notifications?.length) {
+  if (!notifications.length) {
     return (
       <EmptyState
-        icon={<BellIcon className="size-8" />}
-        message="Inbox zero!"
+        hideCard
+        icon={<BellIcon />}
+        message={
+          <>
+            <span className="block font-semibold text-text-primary">
+              {t(getEmptyNotificationMessageKey(feedType))}
+            </span>
+            {isAllFeed ? (
+              <>
+                <span className="mt-1 block">
+                  {t("notifications.emptyInboxHint")}
+                </span>
+                <Button className="mt-4" onClick={() => openComposeModal()}>
+                  {t("navbar.createPost")}
+                </Button>
+              </>
+            ) : null}
+          </>
+        }
       />
     );
   }
 
   return (
-    <Card className="virtual-divider-list-window">
-      <WindowVirtualizer>
-        {notifications.map((notification) => {
-          if (!("id" in notification)) {
-            return null;
-          }
-
-          const Component =
-            notificationComponentMap[
-              notification.__typename as keyof typeof notificationComponentMap
-            ];
-
-          if (!Component) {
-            return null;
-          }
-
-          const timestamp = getNotificationTimestamp(
-            notification as AnyNotificationFragment
-          );
-          const isNew = timestamp
-            ? new Date(timestamp) > new Date(seenAtMountRef.current)
-            : false;
-
-          return (
-            <div
-              className={cn("relative", {
-                "p-5": notification.__typename !== "FollowNotification"
-              })}
-              key={notification.id}
-            >
-              {isNew && (
-                <span className="absolute top-6 left-2 size-2 rounded-full bg-red-500" />
-              )}
-              <Component notification={notification as never} />
-            </div>
-          );
-        })}
-        {hasMore && <span ref={loadMoreRef} />}
-      </WindowVirtualizer>
-    </Card>
+    <>
+      <div className="pb-1">
+        {sections.map(({ items, section }, index) => (
+          <section
+            aria-label={section?.label}
+            key={section?.key ?? `undated-${index}`}
+          >
+            {section ? (
+              <h2
+                className={cn(
+                  NOTIFICATION_HEADING_CLASS,
+                  "font-bold text-base text-text-primary tracking-tight"
+                )}
+              >
+                {section.label}
+              </h2>
+            ) : null}
+            <ul className="m-0 list-none p-0">
+              {items.map(({ id, notification }) => (
+                <NotificationListRow
+                  id={id}
+                  isUnread={getIsUnread(notification)}
+                  key={id}
+                  notification={notification}
+                  onOpen={handleOpen}
+                  onPointerDown={handleNotificationRowPointerDown}
+                  onPointerEnter={handleNotificationRowPointerEnter}
+                  onPointerLeave={cancelHoverPrefetch}
+                />
+              ))}
+            </ul>
+          </section>
+        ))}
+        <ListLoadMoreFooter
+          disabled={loading}
+          hasMore={hasMore}
+          onLoadMore={handleEndReached}
+          scrollRootRef={mainColumnScrollRef ?? undefined}
+        />
+      </div>
+      <NotificationFollowersModal
+        accounts={followersModalAccounts ?? []}
+        onClose={() => setFollowersModalAccounts(null)}
+        show={followersModalAccounts !== null}
+      />
+    </>
   );
 };
 

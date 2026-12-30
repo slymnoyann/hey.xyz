@@ -1,0 +1,382 @@
+# Force HTTPS and strip www (301). www is handled first so
+# http://www.hey.xyz collapses to https://hey.xyz in one hop.
+# SPA fallback: serve index.html for client-side routes (e.g. /settings)
+# Universal SSR: public/og/*.php injects meta + hidden prerender for all UAs
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Redirect /u/aaveaave -> /u/aave
+  RewriteRule ^u/aaveaave/?$ /u/aave [R=301,L]
+
+  # www → apex (always HTTPS; canonical is hey.xyz)
+  RewriteCond %{HTTP_HOST} ^www\.hey\.xyz$ [NC]
+  RewriteRule ^ https://hey.xyz%{REQUEST_URI} [L,R=301]
+
+  # Force HTTPS on the production apex. Do not honor untrusted Host.
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP_HOST} ^hey\.xyz$ [NC]
+  RewriteRule ^ https://hey.xyz%{REQUEST_URI} [L,R=301]
+
+  # One URL: /posts/abc/ and /u/name/ 301 to the path without a trailing slash.
+  RewriteCond %{REQUEST_URI} ^/.+/$
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^(.+)/$ /$1 [R=301,L]
+
+  # Universal server HTML for public SEO routes (browsers + bots).
+  # Kill-switch ?ssr=0 / cookie hey_ssr=0 is handled inside PHP (SPA shell).
+  # Markdown alternates (.md / .html.md) follow https://llmstxt.org/ (v2).
+  # Real markdown files in document root so /how-it-works.md is not a 404.
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteRule \.md$ - [L]
+  RewriteRule ^social-payment/leaderboard(\.html)?\.md$ /social-payment-leaderboard.md [L]
+
+  RewriteRule ^index(\.html)?\.md$ og/home.php [L,QSA]
+  RewriteRule ^posts/([A-Za-z0-9]+)/quotes(\.html)?\.md$ og/post.php?slug=$1&view=quotes [L,QSA]
+  RewriteRule ^posts/([A-Za-z0-9]+)(\.html)?\.md$ og/post.php?slug=$1 [L,QSA]
+  RewriteRule ^embed/posts/([A-Za-z0-9]+)(\.html)?\.md$ og/post.php?slug=$1&view=embed [L,QSA]
+  RewriteRule ^u/([^/]+?)(?:\.html)?\.md$ og/profile.php?username=$1 [L,QSA]
+  RewriteRule ^account/(0x[a-fA-F0-9]{40})(\.html)?\.md$ og/profile.php?address=$1 [L,QSA]
+  RewriteRule ^g/(0x[a-fA-F0-9]{40})(\.html)?\.md$ og/group.php?address=$1 [L,QSA]
+  RewriteRule ^g/([A-Za-z0-9][A-Za-z0-9-]{0,59})(\.html)?\.md$ og/group.php?slug=$1 [L,QSA]
+  RewriteRule ^community(\.html)?\.md$ og/community.php [L,QSA]
+  RewriteRule ^Developer(\.html)?\.md$ og/page.php?path=developer [L,QSA]
+  RewriteRule ^(how-it-works|social-payment/leaderboard|social-payment|leaderboard|user-rewards|referral|premium|support|terms|privacy|guidelines|copyright|embed|developer|bot)(\.html)?\.md$ og/page.php?path=$1 [L,QSA]
+
+  RewriteRule ^$ og/home.php [L,QSA]
+  RewriteRule ^posts/([A-Za-z0-9]+)/quotes/?$ og/post.php?slug=$1&view=quotes [L,QSA]
+  RewriteRule ^posts/([A-Za-z0-9]+)/?$ og/post.php?slug=$1 [L,QSA]
+  RewriteRule ^embed/posts/([A-Za-z0-9]+)/?$ og/post.php?slug=$1&view=embed [L,QSA]
+  RewriteRule ^u/([^/]+)/rss/?$ og/profile-rss.php?username=$1 [L,QSA]
+  RewriteRule ^u/([^/]+)/?$ og/profile.php?username=$1 [L,QSA]
+  RewriteRule ^account/(0x[a-fA-F0-9]{40})/rss/?$ og/profile-rss.php?address=$1 [L,QSA]
+  RewriteRule ^account/(0x[a-fA-F0-9]{40})/?$ og/profile.php?address=$1 [L,QSA]
+  RewriteRule ^g/(0x[a-fA-F0-9]{40})/?$ og/group.php?address=$1 [L,QSA]
+  # Readable community URLs (/g/crypto); og/group.php resolves the slug or 404s.
+  RewriteRule ^g/([A-Za-z0-9][A-Za-z0-9-]{0,59})/?$ og/group.php?slug=$1 [L,QSA]
+  # One page per hashtag/cashtag (both are the same stored tag).
+  RewriteRule ^topic/([A-Za-z0-9_]{1,50})/?$ og/topic.php?tag=$1 [L,QSA]
+  RewriteRule ^community/?$ og/community.php [L,QSA]
+  RewriteRule ^Developer/?$ og/page.php?path=developer [L,QSA]
+  RewriteRule ^(how-it-works|social-payment/leaderboard|social-payment|leaderboard|user-rewards|referral|premium|support|terms|privacy|guidelines|copyright|embed|developer|bot)/?$ og/page.php?path=$1 [L,QSA]
+
+  # oEmbed is a public syndication endpoint.
+  RewriteRule ^oembed/?$ oembed.php [L,QSA]
+
+  # Link unfurl JSON for post preview cards. Cache at Cloudflare by the `url`
+  # query string (Cache Rule: /unfurl*, include query string in cache key).
+  # Also add a Cloudflare Rate Limiting rule on /unfurl* — each miss triggers
+  # a server-side fetch (origin throttle is only a backstop).
+  RewriteRule ^unfurl/?$ unfurl.php [L,QSA]
+
+  # HeyBot's public key (https://hey.xyz/bot). Its signature is good for five
+  # minutes, so nothing may cache this address, and no challenge may stand in
+  # front of it: leave it out of Bot Fight Mode and WAF challenges.
+  RewriteRule ^\.well-known/http-message-signatures-directory$ bot-keys.php [L]
+
+  # Speed record: POST one page view, GET the three totals (docs/speed-targets.md).
+  RewriteRule ^vitals/?$ vitals.php [L]
+
+  # Premium members, excluded accounts and view totals, the same for everyone.
+  RewriteRule ^shared-lists\.json$ shared-lists.php [L]
+
+  # X post covers. The browser loads this same-origin path; PHP fetches
+  # jf.x.com, which refuses the image when the page is not X.
+  RewriteRule ^x-post-image/(\d{1,19})\.png$ x-post-image.php?id=$1 [L]
+
+  # Stock logos for the shared portfolio image: a canvas cannot read them from
+  # Coinbase, which allows only its own site.
+  RewriteRule ^stock-logo/([A-Za-z0-9][A-Za-z0-9.-]{0,15})\.png$ stock-logo.php?symbol=$1 [L]
+
+  # Tokenized stock lookups for $cashtag cards. Cache at Cloudflare by the
+  # `symbol` + `range` query string (Cache Rule: /stocks*, include query
+  # string in cache key). Also add a Cloudflare Rate Limiting rule on
+  # /stocks* — each miss reads Coinbase and Base RPC (origin throttle is only
+  # a backstop).
+  RewriteRule ^stocks/?$ stocks.php [L,QSA]
+
+  # Same-origin bridge to the hosted lens-simplex inbox for direct messages.
+  # Never cache (`chat.php` sends no-store); Authorization is passed for login.
+  RewriteRule ^api/chat/(accept|download-file|ignore|login|logout|prepare-file|receive-file|send|thread|threads)$ chat.php?action=$1 [L,E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+  RewriteRule ^api/chat/attachments/([0-9a-f-]{36})$ chat.php?action=attachments&upload=$1 [L]
+  RewriteCond %{ENV:REDIRECT_STATUS} ^$
+  RewriteRule ^chat\.php$ - [R=404,L]
+  RewriteRule ^stocks-sitemap/?$ stocks-sitemap.php [L]
+  RewriteRule ^bridge-sitemap/?$ bridge-sitemap.php [L]
+
+  # Generated share cards (1200×630 PNG) for pages without their own artwork.
+  # Content-addressed by the `t`/`d`/`k`/`s`/`i` query string, so it is safe to
+  # cache aggressively at Cloudflare (Cache Rule: /og-card*, include query).
+  RewriteRule ^og-card/?$ og-card.php [L,QSA]
+
+  RewriteCond %{QUERY_STRING} (?:^|&)type=posts(?:&|$)
+  RewriteCond %{QUERY_STRING} (?:^|&)q=%24
+  RewriteRule ^search/?$ og/stockSearch.php [L,QSA]
+  RewriteRule ^search/?$ og/stockSearch.php [L,QSA]
+  RewriteRule ^bridge/?$ og/bridge.php [L,QSA]
+  RewriteRule ^bridge/([a-z0-9-]+)/?$ og/bridge.php?network=$1 [L,QSA]
+
+  # Guest-visible app routes: keep the SPA boot, but ship real share metadata.
+  RewriteRule ^stock/?$ og/appRoute.php?route=stock [L,QSA]
+  RewriteRule ^stock/([A-Za-z0-9.]+)/?$ og/appRoute.php?route=stock&symbol=$1 [L,QSA]
+  RewriteRule ^connect/?$ og/appRoute.php?route=connect [L,QSA]
+  RewriteRule ^my-community/?$ og/appRoute.php?route=my-community [L,QSA]
+  RewriteRule ^lens-wrapped/?$ og/appRoute.php?route=lens-wrapped [L,QSA]
+  RewriteRule ^lens-wrapped/([^/]+)/?$ og/appRoute.php?route=lens-wrapped&username=$1 [L,QSA]
+
+  # Signed-in routes still need their own title/description instead of the shell
+  # defaults, even though robots.txt keeps them out of the index.
+  RewriteRule ^bookmarks/?$ og/appRoute.php?route=bookmarks [L,QSA]
+  RewriteRule ^messages(/0x[a-fA-F0-9]{40})?/?$ og/appRoute.php?route=messages [L,QSA]
+  RewriteRule ^notifications/?$ og/appRoute.php?route=notifications [L,QSA]
+  RewriteRule ^wallet/?$ og/appRoute.php?route=wallet [L,QSA]
+  RewriteRule ^settings/?$ og/appRoute.php?route=settings [L,QSA]
+  RewriteRule ^settings/([a-z-]+)/?$ og/appRoute.php?route=settings&section=$1 [L,QSA]
+
+  # /explore is an alias of the home timeline in the SPA; redirect so crawlers
+  # do not index a second URL with the shell's default metadata.
+  RewriteRule ^explore/?$ / [R=301,L]
+
+  # Unknown .md URLs must not SPA-fallback as HTML.
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule \.md$ - [R=404,L]
+
+  # PHP test scripts ship with the build; never execute them on the origin.
+  RewriteRule \.test\.php$ - [R=404,L]
+
+  # Never SPA-fallback hashed Vite assets. Missing /assets/* must 404 as a real
+  # miss (not index.html), or browsers throw MIME "Expected JS, got text/html".
+  # Precompressed Brotli copies; headers are set further down.
+  <IfModule mod_headers.c>
+    RewriteCond %{HTTP:Accept-Encoding} \bbr\b
+    RewriteCond %{DOCUMENT_ROOT}/assets/$1.br -f
+    RewriteRule ^assets/([A-Za-z0-9._~-]+\.(?:js|mjs))$ /assets/$1.br [T=application/javascript,L]
+
+    RewriteCond %{HTTP:Accept-Encoding} \bbr\b
+    RewriteCond %{DOCUMENT_ROOT}/assets/$1.br -f
+    RewriteRule ^assets/([A-Za-z0-9._~-]+\.css)$ /assets/$1.br [T=text/css,L]
+  </IfModule>
+
+  RewriteRule ^assets/ - [L]
+
+  # Static embed loader must be served as a real file (not SPA index.html).
+  # /embed/posts/:slug is handled by og/post.php?view=embed above.
+  RewriteRule ^widgets\.js$ - [L]
+
+  RewriteRule ^index\.html$ - [L]
+
+  # BEGIN hey-spa-routes
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_URI} ^/embed/posts/[A-Za-z0-9]+/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/explore/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/search/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/groups/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/my-community/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/community/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/bookmarks/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/connect/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/wallet/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/bridge/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/bridge/[a-z0-9-]+/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/stock/[A-Za-z0-9.]+/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/stock/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/topic/[^/]+/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/messages/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/messages/0x[a-fA-F0-9]{40}/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/notifications/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/account/0x[a-fA-F0-9]{40}/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/account/0x[a-fA-F0-9]{40}/followers/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/account/0x[a-fA-F0-9]{40}/following/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/u/[^/]+/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/u/[^/]+/followers/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/u/[^/]+/following/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/g/(?:0x[a-fA-F0-9]{40}|[a-z0-9][a-z0-9-]{0,59})/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/g/(?:0x[a-fA-F0-9]{40}|[a-z0-9][a-z0-9-]{0,59})/members/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/g/(?:0x[a-fA-F0-9]{40}|[a-z0-9][a-z0-9-]{0,59})/managers/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/g/(?:0x[a-fA-F0-9]{40}|[a-z0-9][a-z0-9-]{0,59})/settings/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/g/(?:0x[a-fA-F0-9]{40}|[a-z0-9][a-z0-9-]{0,59})/settings/personalize/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/g/(?:0x[a-fA-F0-9]{40}|[a-z0-9][a-z0-9-]{0,59})/settings/monetize/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/g/(?:0x[a-fA-F0-9]{40}|[a-z0-9][a-z0-9-]{0,59})/settings/rules/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/posts/[A-Za-z0-9]+/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/posts/[A-Za-z0-9]+/quotes/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/settings/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/settings/personalize/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/settings/monetize/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/settings/blocked/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/settings/muted-words/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/settings/developer/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/settings/language/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/settings/notifications/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/settings/referral/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/settings/manager/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/settings/sessions/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/settings/username/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/support/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/how-it-works/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/developer/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/Developer/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/social-payment/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/referral/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/social-payment/leaderboard/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/leaderboard/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/user-rewards/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/premium/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/analytics/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/lens-wrapped/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/lens-wrapped/[^/]+/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/terms/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/privacy/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/guidelines/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/embed/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/bot/?$ [OR]
+  RewriteCond %{REQUEST_URI} ^/copyright/?$
+  RewriteRule . /index.html [L]
+
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /og/spa.php [L]
+  # END hey-spa-routes
+</IfModule>
+
+# ---------------------------------------------------------------------------
+# Compression (gzip via mod_deflate, brotli via mod_brotli when available)
+# ---------------------------------------------------------------------------
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/markdown text/css text/xml
+  AddOutputFilterByType DEFLATE application/javascript application/x-javascript text/javascript
+  AddOutputFilterByType DEFLATE application/json application/xml application/rss+xml
+  AddOutputFilterByType DEFLATE image/svg+xml font/ttf font/otf application/vnd.ms-fontobject
+</IfModule>
+
+<IfModule mod_brotli.c>
+  AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/markdown text/css text/xml
+  AddOutputFilterByType BROTLI_COMPRESS application/javascript application/x-javascript text/javascript
+  AddOutputFilterByType BROTLI_COMPRESS application/json application/xml application/rss+xml
+  AddOutputFilterByType BROTLI_COMPRESS image/svg+xml font/ttf font/otf application/vnd.ms-fontobject
+</IfModule>
+
+# ---------------------------------------------------------------------------
+# Precompressed Brotli copies of hashed assets (script/precompressAssets.mjs).
+# To turn this off, delete dist/assets/*.br on the server.
+# ---------------------------------------------------------------------------
+<IfModule mod_rewrite.c>
+  <IfModule mod_headers.c>
+    # Flags set by a RewriteRule are renamed REDIRECT_* on the rewritten request,
+    # so without these lines the copy was compressed a second time.
+    <IfModule mod_setenvif.c>
+      SetEnvIf Request_URI "\.(?:js|mjs|css)\.br$" no-gzip=1 no-brotli=1
+    </IfModule>
+
+    <FilesMatch "\.(js|mjs|css)\.br$">
+      Header set Content-Encoding "br"
+      Header set Cache-Control "public, max-age=31536000, immutable"
+      Header append Vary "Accept-Encoding"
+    </FilesMatch>
+  </IfModule>
+</IfModule>
+
+# ---------------------------------------------------------------------------
+# Cache-Control + security headers
+# /assets/* filenames are content-hashed by Vite -> safe to cache forever.
+# PHP SSR sets its own Cache-Control and CSP. The SPA shell (index.html, also
+# served as the fallback for app routes) must always revalidate. This used to be
+# `Header setifempty`, which the production server does not support: it went out
+# as a literal `setifempty: Cache-Control ...` header and the rule never applied.
+# Scoping to .html keeps it off PHP responses without needing setifempty.
+# HSTS/COOP apply to all responses.
+# ---------------------------------------------------------------------------
+<IfModule mod_headers.c>
+  <FilesMatch "\.html?$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+
+  # Stage 2 HSTS (1 day). Raise further / add preload after a stable cooldown.
+  Header always set Strict-Transport-Security "max-age=86400; includeSubDomains"
+
+  # Allow WalletConnect / Web3Modal popups while isolating from cross-origin openers.
+  Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
+
+  # Do not set X-Frame-Options here. /embed/posts/* must stay frameable by
+  # third-party hosts; the CSP below splits frame-ancestors for that path.
+  # PHP OG responses set their own enforcing CSP with a per-request nonce
+  # (including JSON-LD <script> tags). This block only applies to the SPA shell.
+
+  SetEnvIf Request_URI "^/embed/posts/" hey_embed_frame
+
+  # Keep hashes in sync with index.html inline scripts. Include both the
+  # %SITE_URL% JSON-LD hash and the production https://hey.xyz replacement.
+  # `pnpm build` runs script/syncCspHashes.mjs, which appends any hash the built
+  # document needs; `pnpm check:csp-hashes` fails when this block drifts.
+  # CSS deferral uses /boot-activate-css.js (script-src 'self'); no unsafe-hashes.
+  # Trusted Types: Report-Only only (default policy boot script is hashed below).
+  # lit-html and goog#html are the third-party named policies; allow them so
+  # they stop logging report-only violations under `trusted-types default`.
+  # Cloudflare Web Analytics is injected by the edge (beacon.min.js); Google Ads
+  # conversion pings come from gtag on every SPA route change.
+  <Files "index.html">
+    Header set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; img-src 'self' https: data: blob:; media-src 'self' https: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' https://static.cloudflareinsights.com https://cloudflareinsights.com https://*.doubleclick.net https://www.googleadservices.com https://api.lens.xyz https://api.grove.storage https://rpc.lens.xyz https://*.supabase.co https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.google.com https://your-firebase-project.firebaseapp.com https://your-firebase-project.firebasestorage.app https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com https://firebase.googleapis.com https://firebase.google.com https://www.googleapis.com https://us-central1-your-firebase-project.cloudfunctions.net https://*.walletconnect.com https://*.walletconnect.org wss://*.walletconnect.com wss://*.walletconnect.org https://api.web3modal.org https://*.web3modal.com https://mainnet.base.org https://base.drpc.org https://gateway.tenderly.co https://base.public.blockpi.network https://base.api.onfinality.io https://base-mainnet.public.blastapi.io https://api.zan.top https://eth.drpc.org https://polygon.drpc.org https://56.rpc.thirdweb.com https://api.avax.network https://api.infra.mainnet.somnia.network https://api.roninchain.com https://arb1.arbitrum.io https://evm-rpc.sei-apis.com https://evm.cronos.org https://evm.donut.rpc.push.org https://evmrpc.0g.ai https://flare-api.flare.network https://forno.celo.org https://json-rpc.uno.sentry.testnet.v3.kiivalidator.com https://li.quest https://aggregator-api.kyberswap.com https://api.paraswap.io https://api.v4.aave.com https://liteforge.rpc.caldera.xyz https://maculatus-rpc.x1eco.com https://mainnet.boba.network https://mainnet.era.zksync.io https://mainnet.evm.nodes.onflow.org https://mainnet.megaeth.com https://mainnet.mode.network https://mainnet.optimism.io https://mainnet.unichain.org https://metis.drpc.org https://node.mainnet.etherlink.com https://nova.arbitrum.io https://opbnb-mainnet-rpc.bnbchain.org https://public-en.node.kaia.io https://public-node.rsk.co https://rpc-c.simplechain.com https://rpc-gel.inkonchain.com https://rpc.apechain.com https://lisk.drpc.org https://rpc.berachain.com https://rpc.drpc.mainnet.arc.io https://rpc.frax.com https://rpc.fuse.io https://rpc.gnosischain.com https://rpc.gobob.xyz https://rpc.gravity.xyz https://rpc.hemi.network https://rpc.hyperliquid.xyz https://rpc.immutable.com https://rpc.katana.network https://rpc.linea.build https://rpc.mainnet.chain.robinhood.com https://rpc.mantle.xyz https://rpc.monad.xyz https://rpc.morphl2.io https://rpc.pharos.xyz https://rpc.plasma.to https://rpc.plume.org https://rpc.plumenetwork.xyz https://rpc.tempo.xyz https://rpc.scroll.io https://rpc.soneium.org https://rpc.soniclabs.com https://rpc.stable.xyz https://rpc.telos.net https://rpc.testnet.arc.network https://rpc.testnet.chain.robinhood.com https://rpc.vana.org https://rpc.viction.xyz https://rpc.ankr.com https://rpc.elysium.kinetiq.xyz https://alpen.mainnet.alpen.org https://rpc.xlayer.tech https://rpctest.dachain.tech https://sentry.evm-rpc.injective.network https://sepolia-rpc.giwa.io https://testnet-rpc.iopn.tech https://testnet.riselabs.xyz https://testnet.rpc.neuraprotocol.io https://worldchain-mainnet.g.alchemy.com https://ik.imagekit.io https://static.hey.xyz https://gw.ipfs-lens.dev https://orbapi.xyz https://*.livepeer.studio https://livepeer.studio https://*.livepeer.com https://explorer.lens.xyz https://api.giphy.com https://www.youtube.com https://publish.x.com https://www.tiktok.com https://open.spotify.com; frame-src 'self' https://www.youtube.com https://youtube.com https://*.youtube.com https://www.youtube-nocookie.com https://*.youtube-nocookie.com https://player.vimeo.com https://*.vimeo.com https://platform.twitter.com https://syndication.twitter.com https://*.twitter.com https://*.x.com https://open.spotify.com https://embed.spotify.com https://*.tiktok.com https://instagram.com https://*.instagram.com https://embed.reddit.com https://*.reddit.com https://*.redditmedia.com https://player.twitch.tv https://*.twitch.tv https://*.dailymotion.com https://*.soundcloud.com; script-src 'self' https://static.cloudflareinsights.com https://*.doubleclick.net https://www.googleadservices.com 'sha256-g1eNK7jDcQkit61QlMuP5THoGyoe33zzB7hWdKl6ukU=' 'sha256-uvmxSAf4FtNdZmtRwW+lE+qKdB1kKay2VKEwH+Eh82Y=' 'sha256-V7XZVvbMPEbpzrHGWJd1/nA7LMbzpSqKgQMgCz5w7HQ=' 'sha256-7+Wb8p+VXGyCF6hNF/oXUQX5hA86+1o2fjO6H+vCiEA=' 'sha256-MwgrPQfoo+cH3xyk4Pz0N4x4vIUFxYGbXNgsacfXsHc=' 'sha256-WuNDrDCUqFAPLg0khFR1hPGSMujuH3dgaomcZNioUJU=' 'sha256-YOHgzRZAYFOPyvD2cPoI79vbSzvLypm6P937JCzaTaI=' 'sha256-GiP6AhhklaYv2d4EFMEjXQ6rlSNn2lQO94O0cF4FhfM=' 'sha256-uWTISLrlk/NwuNq7w3mIu8SJl76BwMjkhPjPEvRtOk4=' 'sha256-1Y721J7tHQ1oQOrl1QXt7FcdaRLI3ZK6WVvkpkNeC2s=' 'sha256-2Qpj5yhWE0p/j71oqKz2RCwBxEr+tZYvLJEbDwWrjwo=' 'sha256-XyvFAugMj8mBqz0KmiPINZZRb1bT4mMAyDLnTaHq0yM=' 'sha256-zNx21AWaaBOWPiFZ2hN1PKL6iyHXrWm/iiAEYth/4Sc=' 'sha256-Hh4Vz4EIPAPWbrdVNorArRIWQQGaTvI8Qf7jEl2G/zo=' 'sha256-4thXwWBiNgMJtty3aonPIMsNMwfP1n6zBwK0hbSJdLs=' 'sha256-XyDftjPW/M2bqMKPRMe3LpmLhCyqChRJWdjL3ftlYmY=' 'sha256-/tv/EM+ztYV1pO3bdJoR4PZez72ul0MafbwL0i8ounA=' 'sha256-PJoKcSKWMCBHcfiEHIMwEGT7mwW8B8/VSfFMsAkJ4eo=' 'sha256-xNnJgkfIhbnszU2Y8AzjqrTldJzY0EzZB00joxV+y7o=' 'sha256-COLrqsY+jNcI7QV8Ndoq3Mff+XpMr6LnE/wYbdGtMJA=' 'sha256-yibBwAHV3dcxRfFmGtRxymgFR4Zmjyc44OH0mxqkKzI=' 'sha256-i6deexz426nNQ3G9KZGHEd5RyUKRCOCF6H2PLTKQhro=' 'sha256-ts7R+jGAMNUEx8CBD3rWODTo6+PXBputAPXIJrN7JZI=' 'sha256-BZ/4vrJuZynvFgtfdp4yKCaz8DcMdPquzGLLYBhm8i8=' 'sha256-H9w1ob5u+wFxJxMdgeEKcNXLxBM/7ZF/oefT8I3nI/A=' 'sha256-PGYXgPRJiLXKCe06tYJhXaoL44Vv2CI7zSR11qotQv8=' 'sha256-iNjJkOqkb55h7T0ob2Q4jmIQO1jLg+rzS1dwU1evZBE=' 'sha256-xzEckXuMSZDzKSWHmGSbk3/IFFuIaTA2bUvQaBOMGkU=' 'sha256-Sa8BCSQs89vfdV5XsvCRlMSEULeocyJG9TH5be4f3Kk=' 'sha256-RqeQ17O1PMdl5nG8v+ZyaTotu7hXEnrGTzJLUk8opNw=' 'sha256-N9XNlCqzHNwEDhcf/Ez5s1p7zbGy06Olq6xpBj9SUQs=' 'sha256-4KksJEcJeIRjhKJq9KPsYmtjMBgvjrAop5q0uqqsHA4=' 'sha256-ooX2uSQgiZmsbyBexAw0auJHbiZ0dm1U+K4fwiSk8a8=' 'sha256-0Fj2iwoIquKvU5YFXTS9wFoIzFiaok+wxsSRbbiLOfI=' 'sha256-Lg1tTJRqM3jZ3QDReAzQmgenTs9ug12xw7Q8pVHVKUk=' 'sha256-fDRk27lxtxewiSSOvFUgUgtAa73JI+RMtXpWGSkybog=' 'sha256-A85n+HXi60TNhQKNsMUwk74gvD8i+3lQ0M1aJFJvLik=' 'sha256-00q0GlrlFEKnuWhkwPpcxJMX4JoAdIKU0sislwbwczo=' 'sha256-HRcRIvx8dJluy51fXNaB5Q1c8X+rdz/n9xlZyuWYidA=' 'sha256-0dElUOTuwdx9eRf6Vf8tZMPzeYsLsnqkn416EBX658U=' 'sha256-lwZIB2TKmCuk2WWmv8q4AtAdqjKLBBFW4ZtA+oUfR8Q=' 'sha256-GKtB8/ZhkUrnXGgLvjDscuSgIh7y3K6Y7ML0OvRNEB8=' 'sha256-ltXR1BMbsfUzBMQS8A5UORuuy72VR1lrVsE+jzZduFQ=' 'sha256-9IXPF8J8x/New+1zkMVfJm3p8O0NY/Xgz1qc4d2Vl+0=' 'sha256-9gb3OdyuE9VyYSnmZdJPwShM04EN8zYUaHuCQAYU4lA=' 'sha256-AYf0YWXQrAGxAEErmsmm3GmvtzInqN+fO92zuD4lh+U=' 'sha256-/pK1gwZsrk1VJHO37iwkr6T5PAJWtxxiS5MG80jTWWs=' https://www.googletagmanager.com; frame-ancestors 'self'" env=!hey_embed_frame
+    Header set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; img-src 'self' https: data: blob:; media-src 'self' https: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' https://static.cloudflareinsights.com https://cloudflareinsights.com https://*.doubleclick.net https://www.googleadservices.com https://api.lens.xyz https://api.grove.storage https://rpc.lens.xyz https://*.supabase.co https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.google.com https://your-firebase-project.firebaseapp.com https://your-firebase-project.firebasestorage.app https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com https://firebase.googleapis.com https://firebase.google.com https://www.googleapis.com https://us-central1-your-firebase-project.cloudfunctions.net https://*.walletconnect.com https://*.walletconnect.org wss://*.walletconnect.com wss://*.walletconnect.org https://api.web3modal.org https://*.web3modal.com https://mainnet.base.org https://base.drpc.org https://gateway.tenderly.co https://base.public.blockpi.network https://base.api.onfinality.io https://base-mainnet.public.blastapi.io https://api.zan.top https://eth.drpc.org https://polygon.drpc.org https://56.rpc.thirdweb.com https://api.avax.network https://api.infra.mainnet.somnia.network https://api.roninchain.com https://arb1.arbitrum.io https://evm-rpc.sei-apis.com https://evm.cronos.org https://evm.donut.rpc.push.org https://evmrpc.0g.ai https://flare-api.flare.network https://forno.celo.org https://json-rpc.uno.sentry.testnet.v3.kiivalidator.com https://li.quest https://aggregator-api.kyberswap.com https://api.paraswap.io https://api.v4.aave.com https://liteforge.rpc.caldera.xyz https://maculatus-rpc.x1eco.com https://mainnet.boba.network https://mainnet.era.zksync.io https://mainnet.evm.nodes.onflow.org https://mainnet.megaeth.com https://mainnet.mode.network https://mainnet.optimism.io https://mainnet.unichain.org https://metis.drpc.org https://node.mainnet.etherlink.com https://nova.arbitrum.io https://opbnb-mainnet-rpc.bnbchain.org https://public-en.node.kaia.io https://public-node.rsk.co https://rpc-c.simplechain.com https://rpc-gel.inkonchain.com https://rpc.apechain.com https://lisk.drpc.org https://rpc.berachain.com https://rpc.drpc.mainnet.arc.io https://rpc.frax.com https://rpc.fuse.io https://rpc.gnosischain.com https://rpc.gobob.xyz https://rpc.gravity.xyz https://rpc.hemi.network https://rpc.hyperliquid.xyz https://rpc.immutable.com https://rpc.katana.network https://rpc.linea.build https://rpc.mainnet.chain.robinhood.com https://rpc.mantle.xyz https://rpc.monad.xyz https://rpc.morphl2.io https://rpc.pharos.xyz https://rpc.plasma.to https://rpc.plume.org https://rpc.plumenetwork.xyz https://rpc.tempo.xyz https://rpc.scroll.io https://rpc.soneium.org https://rpc.soniclabs.com https://rpc.stable.xyz https://rpc.telos.net https://rpc.testnet.arc.network https://rpc.testnet.chain.robinhood.com https://rpc.vana.org https://rpc.viction.xyz https://rpc.ankr.com https://rpc.elysium.kinetiq.xyz https://alpen.mainnet.alpen.org https://rpc.xlayer.tech https://rpctest.dachain.tech https://sentry.evm-rpc.injective.network https://sepolia-rpc.giwa.io https://testnet-rpc.iopn.tech https://testnet.riselabs.xyz https://testnet.rpc.neuraprotocol.io https://worldchain-mainnet.g.alchemy.com https://ik.imagekit.io https://static.hey.xyz https://gw.ipfs-lens.dev https://orbapi.xyz https://*.livepeer.studio https://livepeer.studio https://*.livepeer.com https://explorer.lens.xyz https://api.giphy.com https://www.youtube.com https://publish.x.com https://www.tiktok.com https://open.spotify.com; frame-src 'self' https://www.youtube.com https://youtube.com https://*.youtube.com https://www.youtube-nocookie.com https://*.youtube-nocookie.com https://player.vimeo.com https://*.vimeo.com https://platform.twitter.com https://syndication.twitter.com https://*.twitter.com https://*.x.com https://open.spotify.com https://embed.spotify.com https://*.tiktok.com https://instagram.com https://*.instagram.com https://embed.reddit.com https://*.reddit.com https://*.redditmedia.com https://player.twitch.tv https://*.twitch.tv https://*.dailymotion.com https://*.soundcloud.com; script-src 'self' https://static.cloudflareinsights.com https://*.doubleclick.net https://www.googleadservices.com 'sha256-g1eNK7jDcQkit61QlMuP5THoGyoe33zzB7hWdKl6ukU=' 'sha256-uvmxSAf4FtNdZmtRwW+lE+qKdB1kKay2VKEwH+Eh82Y=' 'sha256-V7XZVvbMPEbpzrHGWJd1/nA7LMbzpSqKgQMgCz5w7HQ=' 'sha256-7+Wb8p+VXGyCF6hNF/oXUQX5hA86+1o2fjO6H+vCiEA=' 'sha256-MwgrPQfoo+cH3xyk4Pz0N4x4vIUFxYGbXNgsacfXsHc=' 'sha256-WuNDrDCUqFAPLg0khFR1hPGSMujuH3dgaomcZNioUJU=' 'sha256-YOHgzRZAYFOPyvD2cPoI79vbSzvLypm6P937JCzaTaI=' 'sha256-GiP6AhhklaYv2d4EFMEjXQ6rlSNn2lQO94O0cF4FhfM=' 'sha256-uWTISLrlk/NwuNq7w3mIu8SJl76BwMjkhPjPEvRtOk4=' 'sha256-1Y721J7tHQ1oQOrl1QXt7FcdaRLI3ZK6WVvkpkNeC2s=' 'sha256-2Qpj5yhWE0p/j71oqKz2RCwBxEr+tZYvLJEbDwWrjwo=' 'sha256-XyvFAugMj8mBqz0KmiPINZZRb1bT4mMAyDLnTaHq0yM=' 'sha256-zNx21AWaaBOWPiFZ2hN1PKL6iyHXrWm/iiAEYth/4Sc=' 'sha256-Hh4Vz4EIPAPWbrdVNorArRIWQQGaTvI8Qf7jEl2G/zo=' 'sha256-4thXwWBiNgMJtty3aonPIMsNMwfP1n6zBwK0hbSJdLs=' 'sha256-XyDftjPW/M2bqMKPRMe3LpmLhCyqChRJWdjL3ftlYmY=' 'sha256-/tv/EM+ztYV1pO3bdJoR4PZez72ul0MafbwL0i8ounA=' 'sha256-PJoKcSKWMCBHcfiEHIMwEGT7mwW8B8/VSfFMsAkJ4eo=' 'sha256-xNnJgkfIhbnszU2Y8AzjqrTldJzY0EzZB00joxV+y7o=' 'sha256-COLrqsY+jNcI7QV8Ndoq3Mff+XpMr6LnE/wYbdGtMJA=' 'sha256-yibBwAHV3dcxRfFmGtRxymgFR4Zmjyc44OH0mxqkKzI=' 'sha256-i6deexz426nNQ3G9KZGHEd5RyUKRCOCF6H2PLTKQhro=' 'sha256-ts7R+jGAMNUEx8CBD3rWODTo6+PXBputAPXIJrN7JZI=' 'sha256-BZ/4vrJuZynvFgtfdp4yKCaz8DcMdPquzGLLYBhm8i8=' 'sha256-H9w1ob5u+wFxJxMdgeEKcNXLxBM/7ZF/oefT8I3nI/A=' 'sha256-PGYXgPRJiLXKCe06tYJhXaoL44Vv2CI7zSR11qotQv8=' 'sha256-iNjJkOqkb55h7T0ob2Q4jmIQO1jLg+rzS1dwU1evZBE=' 'sha256-xzEckXuMSZDzKSWHmGSbk3/IFFuIaTA2bUvQaBOMGkU=' 'sha256-Sa8BCSQs89vfdV5XsvCRlMSEULeocyJG9TH5be4f3Kk=' 'sha256-RqeQ17O1PMdl5nG8v+ZyaTotu7hXEnrGTzJLUk8opNw=' 'sha256-N9XNlCqzHNwEDhcf/Ez5s1p7zbGy06Olq6xpBj9SUQs=' 'sha256-4KksJEcJeIRjhKJq9KPsYmtjMBgvjrAop5q0uqqsHA4=' 'sha256-ooX2uSQgiZmsbyBexAw0auJHbiZ0dm1U+K4fwiSk8a8=' 'sha256-0Fj2iwoIquKvU5YFXTS9wFoIzFiaok+wxsSRbbiLOfI=' 'sha256-Lg1tTJRqM3jZ3QDReAzQmgenTs9ug12xw7Q8pVHVKUk=' 'sha256-fDRk27lxtxewiSSOvFUgUgtAa73JI+RMtXpWGSkybog=' 'sha256-A85n+HXi60TNhQKNsMUwk74gvD8i+3lQ0M1aJFJvLik=' 'sha256-00q0GlrlFEKnuWhkwPpcxJMX4JoAdIKU0sislwbwczo=' 'sha256-HRcRIvx8dJluy51fXNaB5Q1c8X+rdz/n9xlZyuWYidA=' 'sha256-0dElUOTuwdx9eRf6Vf8tZMPzeYsLsnqkn416EBX658U=' 'sha256-lwZIB2TKmCuk2WWmv8q4AtAdqjKLBBFW4ZtA+oUfR8Q=' 'sha256-GKtB8/ZhkUrnXGgLvjDscuSgIh7y3K6Y7ML0OvRNEB8=' 'sha256-ltXR1BMbsfUzBMQS8A5UORuuy72VR1lrVsE+jzZduFQ=' 'sha256-9IXPF8J8x/New+1zkMVfJm3p8O0NY/Xgz1qc4d2Vl+0=' 'sha256-9gb3OdyuE9VyYSnmZdJPwShM04EN8zYUaHuCQAYU4lA=' 'sha256-AYf0YWXQrAGxAEErmsmm3GmvtzInqN+fO92zuD4lh+U=' 'sha256-/pK1gwZsrk1VJHO37iwkr6T5PAJWtxxiS5MG80jTWWs=' https://www.googletagmanager.com; frame-ancestors *" env=hey_embed_frame
+    Header set Content-Security-Policy-Report-Only "require-trusted-types-for 'script'; trusted-types default lit-html goog#html"
+  </Files>
+
+  <FilesMatch "\.(js|mjs|css|woff2?|ttf|otf)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+
+  # widgets.js is not content-hashed — keep a short TTL so embed hosts pick up updates.
+  <Files "widgets.js">
+    Header set Cache-Control "public, max-age=3600, stale-while-revalidate=86400"
+  </Files>
+
+  <FilesMatch "\.(png|jpe?g|gif|webp|avif|svg|ico)$">
+    Header set Cache-Control "public, max-age=604800, stale-while-revalidate=86400"
+  </FilesMatch>
+
+  # Baked share cards. The filename is the page, so a year-long cache is safe.
+  SetEnvIf Request_URI "^/og/cards/[a-z0-9-]+\.png$" hey_stable_og_card
+  Header set Cache-Control "public, max-age=31536000, immutable" env=hey_stable_og_card
+
+  <FilesMatch "\.(xml|txt)$">
+    Header set Cache-Control "public, max-age=3600, stale-while-revalidate=86400"
+  </FilesMatch>
+
+  <FilesMatch "^(sw|firebase-messaging-sw)\.js$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+
+  # The app manifest: an installed app should see icon and name changes soon.
+  <FilesMatch "\.webmanifest$">
+    Header set Cache-Control "public, max-age=3600, stale-while-revalidate=86400"
+  </FilesMatch>
+
+  <FilesMatch "\.(json)$">
+    Header set Cache-Control "public, max-age=604800, stale-while-revalidate=86400"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType image/png "access plus 7 days"
+  ExpiresByType image/jpeg "access plus 7 days"
+  ExpiresByType image/webp "access plus 7 days"
+  ExpiresByType image/avif "access plus 7 days"
+  ExpiresByType image/svg+xml "access plus 7 days"
+  ExpiresByType image/x-icon "access plus 7 days"
+  ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+
+# Correct MIME types (some Apache builds miss these)
+<IfModule mod_mime.c>
+  AddType application/javascript .mjs
+  AddType application/manifest+json .webmanifest
+  AddType font/woff2 .woff2
+  AddType image/avif .avif
+  AddType image/webp .webp
+  AddType text/markdown .md
+</IfModule>

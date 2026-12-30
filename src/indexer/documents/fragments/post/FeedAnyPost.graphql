@@ -1,0 +1,8 @@
+fragment FeedAnyPost on AnyPost {
+  ... on Post {
+    ...FeedPost
+  }
+  ... on Repost {
+    ...FeedRepost
+  }
+}

@@ -1,106 +1,93 @@
-import plur from "plur";
-import { type FC, useEffect, useState } from "react";
-import { useLocation } from "react-router";
-import Followers from "@/components/Shared/Modal/Followers";
-import Following from "@/components/Shared/Modal/Following";
+import { Link } from "react-router";
 import GraphStatsShimmer from "@/components/Shared/Shimmer/GraphStatsShimmer";
-import { Modal } from "@/components/Shared/UI";
-import getAccount from "@/helpers//getAccount";
+import { buildAccountGraphListPath } from "@/helpers/accountMatchesProfileRoute";
+import getAccount from "@/helpers/getAccount";
+import { hapticSelection } from "@/helpers/haptics";
 import humanize from "@/helpers/humanize";
+import { profileStatLinkClassName } from "@/helpers/profileActionStyles";
+import sanitizeGraphFollowCount from "@/helpers/sanitizeGraphFollowCount";
+import { useLocale } from "@/hooks/useLocale";
 import {
   type AccountFragment,
   useAccountStatsQuery
 } from "@/indexer/generated";
 
-interface FolloweringsProps {
-  account: AccountFragment;
+interface GraphFollowStats {
+  followers: number;
+  following: number;
 }
 
-const Followerings = ({ account }: FolloweringsProps) => {
-  const location = useLocation();
-  const [showFollowingModal, setShowFollowingModal] = useState(false);
-  const [showFollowersModal, setShowFollowersModal] = useState(false);
+interface FolloweringsProps {
+  account: AccountFragment;
+  graphFollowStats?: GraphFollowStats | null;
+}
 
-  useEffect(() => {
-    setShowFollowersModal(false);
-    setShowFollowingModal(false);
-  }, [location.key]);
+const Followerings = ({ account, graphFollowStats }: FolloweringsProps) => {
+  const { t } = useLocale();
 
   const { data, loading } = useAccountStatsQuery({
+    fetchPolicy: "cache-first",
+    notifyOnNetworkStatusChange: false,
+    skip: Boolean(graphFollowStats),
     variables: { request: { account: account.address } }
   });
 
-  if (loading) {
+  const rawStats = graphFollowStats ?? data?.accountStats.graphFollowStats;
+
+  if (loading && !rawStats) {
     return (
-      <div className="pt-1">
+      <div className="pt-0.5">
         <GraphStatsShimmer count={2} />
       </div>
     );
   }
 
-  if (!data) {
+  if (!rawStats) {
     return null;
   }
 
-  const stats = data.accountStats.graphFollowStats;
+  const following = sanitizeGraphFollowCount(rawStats.following);
+  const followers = sanitizeGraphFollowCount(rawStats.followers);
+  const accountLink = getAccount(account).link;
+  const followingPath = buildAccountGraphListPath(accountLink, "following");
+  const followersPath = buildAccountGraphListPath(accountLink, "followers");
 
-  type ModalContentProps = {
-    username: string;
-    address: string;
-  };
-
-  const renderModal = (
-    show: boolean,
-    setShow: (value: boolean) => void,
-    title: string,
-    Content: FC<ModalContentProps>
-  ) => (
-    <Modal onClose={() => setShow(false)} show={show} title={title}>
-      <Content
-        address={String(account.address)}
-        username={getAccount(account).username}
-      />
-    </Modal>
-  );
+  const statLinkClassName = profileStatLinkClassName;
 
   return (
-    <div className="flex gap-8">
-      <button
-        className="flex gap-x-1"
+    <div className="-mx-0.5 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+      <Link
+        aria-label={`${humanize(following)} ${t("account.following")}`}
+        className={statLinkClassName}
         onClick={() => {
+          hapticSelection();
           umami.track("open_following");
-          setShowFollowingModal(true);
         }}
-        type="button"
+        to={followingPath}
       >
-        <b>{humanize(stats?.following)}</b>
-        <span className="text-gray-500 dark:text-gray-200">Following</span>
-      </button>
-      <button
-        className="flex gap-x-1"
-        onClick={() => {
-          umami.track("open_followers");
-          setShowFollowersModal(true);
-        }}
-        type="button"
-      >
-        <b>{humanize(stats?.followers)}</b>
-        <span className="text-gray-500 dark:text-gray-200">
-          {plur("Follower", stats?.followers)}
+        <span className="font-semibold text-text-primary tabular-nums">
+          {humanize(following)}
         </span>
-      </button>
-      {renderModal(
-        showFollowingModal,
-        setShowFollowingModal,
-        "Following",
-        Following
-      )}
-      {renderModal(
-        showFollowersModal,
-        setShowFollowersModal,
-        "Followers",
-        Followers
-      )}
+        <span className="text-text-secondary">{t("account.following")}</span>
+      </Link>
+      <Link
+        aria-label={`${humanize(followers)} ${
+          followers === 1 ? t("account.follower") : t("account.followers")
+        }`}
+        className={statLinkClassName}
+        onClick={() => {
+          hapticSelection();
+          umami.track("open_followers");
+        }}
+        to={followersPath}
+      >
+        <span className="font-semibold text-text-primary tabular-nums">
+          {humanize(followers)}
+        </span>
+        <span className="text-text-secondary">
+          {followers === 1 ? t("account.follower") : t("account.followers")}
+        </span>
+      </Link>
     </div>
   );
 };

@@ -1,0 +1,10 @@
+query PostsHighlightsRankOnly($request: PostsRequest!) {
+  posts(request: $request) {
+    items {
+      ...HighlightsRankAnyPost
+    }
+    pageInfo {
+      ...PaginatedResultInfo
+    }
+  }
+}

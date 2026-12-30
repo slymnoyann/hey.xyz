@@ -1,14 +1,17 @@
-import type { AccountFragment } from "@/indexer/generated";
 import { createTrackedStore } from "@/store/createTrackedStore";
+import type { AccountLike } from "@/types/lensFragments";
 
 interface State {
-  cachedAccount: AccountFragment | null;
-  setCachedAccount: (account: AccountFragment | null) => void;
+  cachedAccount: AccountLike | null;
+  setCachedAccount: (account: AccountLike | null) => void;
+  viewTransitionAccountId: string | null;
 }
 
-const { useStore: useAccountLinkStore } = createTrackedStore<State>((set) => ({
-  cachedAccount: null,
-  setCachedAccount: (account) => set(() => ({ cachedAccount: account }))
-}));
+const { store: accountLinkStore, useStore: useAccountLinkStore } =
+  createTrackedStore<State>((set) => ({
+    cachedAccount: null,
+    setCachedAccount: (account) => set(() => ({ cachedAccount: account })),
+    viewTransitionAccountId: null
+  }));
 
-export { useAccountLinkStore };
+export { accountLinkStore, useAccountLinkStore };

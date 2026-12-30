@@ -1,0 +1,70 @@
+/*
+ * Paint and motion shared by every sheet and page that moves money: trades,
+ * loans, the bridge.
+ */
+
+/*
+ * An amount as large as its room allows. Each character takes at most 0.6em, so
+ * a long figure gets smaller instead of running into the chip beside it. The
+ * field never drops under 16px: iOS zooms into anything smaller.
+ */
+.money-amount-room {
+  container-type: inline-size;
+}
+
+.money-amount {
+  font-size: clamp(
+    1rem,
+    calc(100cqi / (var(--amount-length, 1) * 0.6)),
+    var(--amount-size, 1.5rem)
+  );
+}
+
+/* The last answer steps back for the next one, and breathes if that is slow. */
+@keyframes money-wait {
+  to {
+    opacity: 0.2;
+  }
+}
+
+.money-wait {
+  opacity: 0.4;
+  animation: money-wait 900ms var(--motion-ease) 400ms infinite alternate;
+}
+
+/* The check lands on the logo of what has just moved. */
+@keyframes money-badge-in {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+.money-badge-in {
+  animation: money-badge-in var(--motion-duration-slow)
+    var(--motion-ease-spring) 160ms backwards;
+}
+
+/* Opens to its own height where the browser can; elsewhere it just opens. */
+.money-details::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition:
+    block-size var(--motion-duration-slow) var(--motion-ease),
+    content-visibility var(--motion-duration-slow) allow-discrete;
+}
+
+.money-details[open]::details-content {
+  block-size: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .money-wait,
+  .money-badge-in {
+    animation: none;
+  }
+
+  .money-details::details-content {
+    transition: none;
+  }
+}

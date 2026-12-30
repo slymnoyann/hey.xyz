@@ -1,15 +1,17 @@
-import { HeartIcon } from "@heroicons/react/24/outline";
 import { motion } from "motion/react";
 import { useCallback } from "react";
-import { Virtualizer } from "virtua";
 import SingleAccount from "@/components/Shared/Account/SingleAccount";
+import { LikeIcon } from "@/components/Shared/Icons/LikeIcon";
+import ListLoadMoreFooter from "@/components/Shared/ListLoadMoreFooter";
 import AccountListShimmer from "@/components/Shared/Shimmer/AccountListShimmer";
-import { EmptyState, ErrorMessage } from "@/components/Shared/UI";
+import EmptyState from "@/components/Shared/UI/EmptyState";
+import ErrorMessage from "@/components/Shared/UI/ErrorMessage";
 import cn from "@/helpers/cn";
-import useLoadMoreOnIntersect from "@/hooks/useLoadMoreOnIntersect";
+import { useLocale } from "@/hooks/useLocale";
 import {
   PageSize,
   type PostReactionsRequest,
+  PostReactionType,
   usePostReactionsQuery
 } from "@/indexer/generated";
 import { useAccountStore } from "@/store/persisted/useAccountStore";
@@ -20,14 +22,17 @@ interface LikesProps {
 }
 
 const Likes = ({ postId }: LikesProps) => {
+  const { t } = useLocale();
   const { currentAccount } = useAccountStore();
 
   const request: PostReactionsRequest = {
+    filter: { anyOf: [PostReactionType.Upvote] },
     pageSize: PageSize.Fifty,
     post: postId
   };
 
-  const { data, error, fetchMore, loading } = usePostReactionsQuery({
+  const { data, error, fetchMore, loading, refetch } = usePostReactionsQuery({
+    fetchPolicy: "network-only",
     skip: !postId,
     variables: { request }
   });
@@ -44,8 +49,6 @@ const Likes = ({ postId }: LikesProps) => {
     }
   }, [fetchMore, hasMore, pageInfo?.next, request]);
 
-  const loadMoreRef = useLoadMoreOnIntersect(handleEndReached);
-
   if (loading) {
     return <AccountListShimmer />;
   }
@@ -55,8 +58,8 @@ const Likes = ({ postId }: LikesProps) => {
       <div className="p-5">
         <EmptyState
           hideCard
-          icon={<HeartIcon className="size-8" />}
-          message="No likes."
+          icon={<LikeIcon className="size-icon-3xl" />}
+          message={t("shared.modal.likes.empty")}
         />
       </div>
     );
@@ -67,40 +70,41 @@ const Likes = ({ postId }: LikesProps) => {
       <ErrorMessage
         className="m-5"
         error={error}
-        title="Failed to load likes"
+        onRetry={refetch}
+        title={t("shared.modal.likes.failedToLoad")}
       />
     );
   }
 
   return (
     <div className="max-h-[80vh] overflow-y-auto">
-      <Virtualizer>
-        {accounts.map((like, index) => (
-          <motion.div
-            animate="visible"
-            className={cn(
-              "divider p-5",
-              index === accounts.length - 1 && "border-b-0"
-            )}
-            initial="hidden"
-            key={like.account.address}
-            variants={accountsList}
-          >
-            <SingleAccount
-              account={like.account}
-              hideFollowButton={
-                currentAccount?.address === like.account.address
-              }
-              hideUnfollowButton={
-                currentAccount?.address === like.account.address
-              }
-              showBio
-              showUserPreview={false}
-            />
-          </motion.div>
-        ))}
-        {hasMore && <span ref={loadMoreRef} />}
-      </Virtualizer>
+      {accounts.map((like, index) => (
+        <motion.div
+          animate="visible"
+          className={cn(
+            "divider p-5",
+            index === accounts.length - 1 && "border-b-0"
+          )}
+          initial="hidden"
+          key={like.account.address}
+          variants={accountsList}
+        >
+          <SingleAccount
+            account={like.account}
+            hideFollowButton={currentAccount?.address === like.account.address}
+            hideUnfollowButton={
+              currentAccount?.address === like.account.address
+            }
+            showBio
+            showUserPreview={false}
+          />
+        </motion.div>
+      ))}
+      <ListLoadMoreFooter
+        compact
+        hasMore={Boolean(hasMore)}
+        onLoadMore={handleEndReached}
+      />
     </div>
   );
 };

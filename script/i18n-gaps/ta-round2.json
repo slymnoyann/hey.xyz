@@ -1,0 +1,4 @@
+{
+  "common.datetime.accountJoined": "MMMM yyyy",
+  "post.collect.platformFeeAmount": "~{fee} {currency} (2,5%)"
+}

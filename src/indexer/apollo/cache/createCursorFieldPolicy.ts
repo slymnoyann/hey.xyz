@@ -1,7 +1,11 @@
 import type { FieldPolicy } from '@apollo/client';
-import cursorBasedPagination from '../helpers/cursorBasedPagination';
+import cursorBasedPagination, {
+  type CursorBasedPaginationOptions
+} from '../helpers/cursorBasedPagination';
 
-const createCursorFieldPolicy = (keyArgs: FieldPolicy['keyArgs']): FieldPolicy =>
-  cursorBasedPagination(keyArgs);
+const createCursorFieldPolicy = (
+  keyArgs: FieldPolicy['keyArgs'],
+  options?: CursorBasedPaginationOptions
+): FieldPolicy => cursorBasedPagination(keyArgs, options);
 
 export default createCursorFieldPolicy;

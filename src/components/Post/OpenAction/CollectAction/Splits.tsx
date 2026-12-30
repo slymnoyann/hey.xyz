@@ -2,11 +2,12 @@ import { Link } from "react-router";
 import AccountLink from "@/components/Shared/Account/AccountLink";
 import Skeleton from "@/components/Shared/Skeleton";
 import Slug from "@/components/Shared/Slug";
-import { Image } from "@/components/Shared/UI";
+import { AvatarImage } from "@/components/Shared/UI/Image";
 import { BLOCK_EXPLORER_URL, TRANSFORMS } from "@/data/constants";
 import formatAddress from "@/helpers//formatAddress";
 import getAccount from "@/helpers//getAccount";
 import getAvatar from "@/helpers//getAvatar";
+import { useLocale } from "@/hooks/useLocale";
 import {
   type RecipientPercent,
   useAccountsBulkQuery
@@ -17,6 +18,7 @@ interface SplitsProps {
 }
 
 const Splits = ({ recipients }: SplitsProps) => {
+  const { t } = useLocale();
   const { data: recipientAccountsData, loading } = useAccountsBulkQuery({
     skip: !recipients?.length,
     variables: {
@@ -37,7 +39,7 @@ const Splits = ({ recipients }: SplitsProps) => {
 
   return (
     <div className="space-y-2 pt-3">
-      <div className="mb-2 font-bold">Fee recipients</div>
+      <div className="mb-2 font-bold">{t("post.collect.feeRecipients")}</div>
       {recipients.map((recipient) => {
         const { address, percent } = recipient;
         const account = getAccountByAddress(address);
@@ -55,10 +57,12 @@ const Splits = ({ recipients }: SplitsProps) => {
                 </>
               ) : (
                 <>
-                  <Image
-                    alt="Avatar"
-                    className="size-5 rounded-full border border-gray-200 bg-gray-200 dark:border-gray-700"
+                  <AvatarImage
+                    alt={t("shared.avatarAlt")}
+                    className="size-5 rounded-avatar border border-border-default bg-surface-inset"
+                    height={20}
                     src={getAvatar(account, TRANSFORMS.AVATAR_TINY)}
+                    width={20}
                   />
                   {account ? (
                     <AccountLink account={account}>

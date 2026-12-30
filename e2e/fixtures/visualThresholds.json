@@ -1,0 +1,5 @@
+{
+  "chromeMaxDiffPixelRatio": 0.02,
+  "mediaMaxDiffPixelRatio": 0.08,
+  "notes": "Media regions use a higher pixel ratio as a perceptual (SSIM-like) proxy. Chrome/UI uses the strict ratio. Intermediate frames are DOM-signal only; allowed diffs need human approval (skipped stage or CLS removal)."
+}

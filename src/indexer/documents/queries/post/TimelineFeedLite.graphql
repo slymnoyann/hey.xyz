@@ -1,0 +1,10 @@
+query TimelineFeedLite($request: TimelineRequest!) {
+  timeline(request: $request) {
+    items {
+      ...FeedTimelineItem
+    }
+    pageInfo {
+      ...PaginatedResultInfo
+    }
+  }
+}

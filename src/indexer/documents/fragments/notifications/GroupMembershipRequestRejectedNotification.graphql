@@ -2,9 +2,9 @@ fragment GroupMembershipRequestRejectedNotification on GroupMembershipRequestRej
   id
   rejectedAt
   rejectedBy {
-    ...Account
+    ...AccountLite
   }
   group {
-    ...Group
+    ...GroupLite
   }
 }

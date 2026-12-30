@@ -2,6 +2,12 @@ fragment Repost on Repost {
   id
   slug
   isDeleted
+  app {
+    address
+    metadata {
+      name
+    }
+  }
   author {
     ...Account
   }

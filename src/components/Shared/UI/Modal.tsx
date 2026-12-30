@@ -7,23 +7,56 @@ import {
 } from "@headlessui/react";
 import { XMarkIcon } from "@heroicons/react/24/outline";
 import { cva, type VariantProps } from "class-variance-authority";
-import type { ReactNode, SyntheticEvent } from "react";
-import { Fragment, memo } from "react";
+import type { CSSProperties, ReactNode, SyntheticEvent } from "react";
+import { Fragment, memo, useRef } from "react";
+import DialogContent from "@/components/Shared/UI/DialogContent";
+import OverlayBackdrop from "@/components/Shared/UI/OverlayBackdrop";
+import SheetGrabber from "@/components/Shared/UI/SheetGrabber";
+import cn from "@/helpers/cn";
+import { COMPACT_COMPOSER_MAX_WIDTH_QUERY } from "@/helpers/mobileFeedPerformance";
+import { SURFACE_FLOAT_MODAL_CLASS } from "@/helpers/surfaceLayers";
+import {
+  T_MODAL_ENTER,
+  T_MODAL_LEAVE,
+  T_PANEL_ENTER,
+  T_PANEL_LEAVE
+} from "@/helpers/transitionsDev";
+import { useMediaQuery } from "@/hooks/browserHooks";
+import useCloseOnRouteChange from "@/hooks/useCloseOnRouteChange";
+import useDialogLeave from "@/hooks/useDialogLeave";
+import useFreezeBackgroundScroll from "@/hooks/useFreezeBackgroundScroll";
+import useLastShown from "@/hooks/useLastShown";
+import { useLocale } from "@/hooks/useLocale";
+import useSheetDragDismiss from "@/hooks/useSheetDragDismiss";
+import useVisualViewportFrame, {
+  getSheetPanelMaxHeight,
+  getSheetViewportFrameStyle
+} from "@/hooks/useVisualViewportFrame";
 
 const modalVariants = cva(
-  "inline-block w-full scale-100 rounded-xl bg-white text-left align-bottom shadow-xl transition-all sm:my-8 sm:align-middle dark:bg-gray-800",
+  cn(
+    "relative z-local w-full text-left",
+    "ring-1 ring-border-default",
+    SURFACE_FLOAT_MODAL_CLASS
+  ),
   {
     defaultVariants: { size: "sm" },
     variants: {
       size: {
-        lg: "sm:max-w-5xl",
-        md: "sm:max-w-3xl",
-        sm: "sm:max-w-lg",
-        xs: "sm:max-w-sm"
+        lg: "lg:max-w-5xl",
+        md: "lg:max-w-3xl",
+        sm: "lg:max-w-[32.5rem]",
+        xs: "lg:max-w-[25rem]"
       }
     }
   }
 );
+
+/**
+ * A sheet spans a phone. On a tablet a short form that wide is a row of bars, so
+ * the small dialogs keep the width of a page there, in the middle.
+ */
+const TABLET_SHEET_CLASS = "self-center sm:max-w-[32.5rem]";
 
 interface ModalProps extends VariantProps<typeof modalVariants> {
   children: ReactNode | ReactNode[];
@@ -32,55 +65,137 @@ interface ModalProps extends VariantProps<typeof modalVariants> {
   title?: ReactNode;
 }
 
-const Modal = ({ children, onClose, show, size = "sm", title }: ModalProps) => {
+const Modal = (props: ModalProps) => {
+  const { t } = useLocale();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const isCompactSheet = useMediaQuery(COMPACT_COMPOSER_MAX_WIDTH_QUERY);
+  const { dialogProps, isClosing, isOpen, isShown, mounted, transitionProps } =
+    useDialogLeave(props.show);
+  const {
+    children,
+    onClose,
+    size = "sm",
+    title
+  } = useLastShown(isShown, props);
+  const viewportFrame = useVisualViewportFrame(isShown && isCompactSheet);
+
+  useFreezeBackgroundScroll(mounted);
+  useCloseOnRouteChange(isShown, onClose);
+
+  const { grabberTouchHandlers, isDragging, panelDragStyle } =
+    useSheetDragDismiss({
+      enabled: isCompactSheet && isShown,
+      onDismiss: onClose
+    });
+
+  const panelMaxHeight = isCompactSheet
+    ? getSheetPanelMaxHeight(viewportFrame)
+    : "min(92dvh, 720px)";
+
   const handleClose = (event: SyntheticEvent) => {
-    event.stopPropagation(); // This stops the event from propagating further
+    event.stopPropagation();
     onClose?.();
   };
 
+  const sheetFrameStyle = isCompactSheet
+    ? getSheetViewportFrameStyle(viewportFrame)
+    : undefined;
+
+  const panelStyle = {
+    maxHeight: panelMaxHeight,
+    ...panelDragStyle,
+    transition: isDragging ? "none" : undefined
+  } satisfies CSSProperties;
+
+  const panelClassName = isCompactSheet
+    ? cn(
+        modalVariants({ size }),
+        "t-panel-slide !my-0 !rounded-b-none flex max-w-none flex-col overflow-hidden rounded-t-panel pb-[env(safe-area-inset-bottom,0px)] align-bottom shadow-elevated",
+        (size === "sm" || size === "xs") && TABLET_SHEET_CLASS,
+        isOpen && "is-open"
+      )
+    : cn(
+        modalVariants({ size }),
+        "t-modal my-0 flex flex-col overflow-hidden rounded-panel align-top sm:my-8",
+        isOpen && "is-open",
+        isClosing && "is-closing"
+      );
+
   return (
-    <Transition as={Fragment} show={show}>
+    <Transition as={Fragment} {...transitionProps}>
       <Dialog
+        {...dialogProps}
         as="div"
-        className="fixed inset-0 z-10 flex min-h-screen items-center justify-center overflow-y-auto p-4 text-center sm:block sm:p-0"
+        className={cn(
+          "fixed inset-0 z-modal overscroll-contain",
+          isCompactSheet
+            ? "overflow-hidden"
+            : "flex min-h-dvh items-center justify-center overflow-x-hidden overflow-y-hidden p-4 [overflow-anchor:none] sm:p-6"
+        )}
+        initialFocus={panelRef}
         onClose={() => onClose?.()}
       >
-        <span className="hidden sm:inline-block sm:h-screen sm:align-middle" />
-        <div
-          aria-hidden="true"
-          className="fixed inset-0 bg-gray-500/75 dark:bg-gray-900/80"
+        <OverlayBackdrop
+          isOpen={isOpen}
+          isSheet={isCompactSheet}
           onClick={handleClose}
         />
-        <TransitionChild
-          as={Fragment}
-          enter="ease-out duration-100"
-          enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-          enterTo="opacity-100 translate-y-0 sm:scale-100"
-          leave="ease-in duration-100"
-          leaveFrom="opacity-100 translate-y-0 sm:scale-100"
-          leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+        <div
+          className={cn(
+            "w-full",
+            isCompactSheet
+              ? "pointer-events-none fixed z-local flex flex-col items-stretch justify-end"
+              : "relative z-local flex justify-center [overflow-anchor:none]"
+          )}
+          style={sheetFrameStyle}
         >
-          <DialogPanel className={modalVariants({ size })}>
-            {title ? (
-              <DialogTitle className="divider flex items-center justify-between px-5 py-3.5">
-                <b>{title}</b>
-                {onClose ? (
-                  <button
-                    className="rounded-full p-1 text-gray-800 hover:bg-gray-200 dark:text-gray-100 dark:hover:bg-gray-700"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onClose();
-                    }}
-                    type="button"
-                  >
-                    <XMarkIcon className="size-5" />
-                  </button>
-                ) : null}
-              </DialogTitle>
-            ) : null}
-            {children}
-          </DialogPanel>
-        </TransitionChild>
+          <TransitionChild
+            as={Fragment}
+            enter={isCompactSheet ? T_PANEL_ENTER : T_MODAL_ENTER}
+            leave={isCompactSheet ? T_PANEL_LEAVE : T_MODAL_LEAVE}
+          >
+            <DialogPanel
+              className={cn(panelClassName, "outline-none")}
+              onTouchMove={(event) => {
+                if (!isCompactSheet) {
+                  return;
+                }
+                event.stopPropagation();
+              }}
+              ref={panelRef}
+              style={panelStyle}
+              tabIndex={-1}
+            >
+              {isCompactSheet && onClose ? (
+                <SheetGrabber {...grabberTouchHandlers} />
+              ) : null}
+              {title ? (
+                <DialogTitle className="divider flex shrink-0 items-center justify-between px-4 py-2.5 sm:px-5">
+                  <span className="font-semibold text-lg tracking-tight">
+                    {title}
+                  </span>
+                  {onClose ? (
+                    <button
+                      aria-label={t("common.accessibility.close")}
+                      // 36px to look at on a phone, 44px to touch.
+                      className="relative inline-flex size-9 items-center justify-center rounded-full text-text-secondary transition-[background-color,color,transform] duration-150 ease-standard before:absolute before:-inset-1 before:content-[''] hover:bg-surface-hover hover:text-text-primary focus-visible:bg-surface-hover active:scale-95 motion-reduce:active:scale-100 sm:size-11"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onClose();
+                      }}
+                      type="button"
+                    >
+                      <XMarkIcon aria-hidden className="size-icon-lg" />
+                    </button>
+                  ) : null}
+                </DialogTitle>
+              ) : null}
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+                <DialogContent isShown={isShown}>{children}</DialogContent>
+              </div>
+            </DialogPanel>
+          </TransitionChild>
+        </div>
       </Dialog>
     </Transition>
   );

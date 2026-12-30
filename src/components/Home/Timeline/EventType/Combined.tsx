@@ -1,6 +1,7 @@
-import { SparklesIcon } from "@heroicons/react/24/outline";
 import { Fragment, useMemo } from "react";
 import Accounts from "@/components/Shared/Account/Accounts";
+import { RepostIcon } from "@/components/Shared/Icons/RepostIcon";
+import { useLocale } from "@/hooks/useLocale";
 import type { TimelineItemFragment } from "@/indexer/generated";
 
 interface CombinedProps {
@@ -8,6 +9,7 @@ interface CombinedProps {
 }
 
 const Combined = ({ timelineItem }: CombinedProps) => {
+  const { t } = useLocale();
   const { reposts } = timelineItem;
 
   const repostsLength = reposts.length;
@@ -25,19 +27,21 @@ const Combined = ({ timelineItem }: CombinedProps) => {
 
   const actionArray = [];
   if (repostsLength) {
-    actionArray.push("reposted");
+    actionArray.push(t("post.feed.reposted"));
   }
 
   return (
-    <div className="flex flex-wrap items-center space-x-1 pb-4 text-[13px] text-gray-500 leading-6 dark:text-gray-200">
-      <SparklesIcon className="size-4" />
+    <div className="flex flex-wrap items-center space-x-1 pb-4 text-sm text-text-secondary leading-relaxed">
+      <RepostIcon className="size-icon-sm" />
       <Accounts accounts={accounts} />
       <div className="flex items-center space-x-1">
         {actionArray.map((action, index) => (
           <Fragment key={action}>
             <span>{action}</span>
             {index < actionArray.length - 2 && <span>, </span>}
-            {index === actionArray.length - 2 && <span>and</span>}
+            {index === actionArray.length - 2 && (
+              <span>{t("common.conjunction.and")}</span>
+            )}
           </Fragment>
         ))}
       </div>

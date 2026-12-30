@@ -2,6 +2,18 @@ query HiddenComments($request: PostReferencesRequest!) {
   postReferences(request: $request) {
     items {
       __typename
+      ... on Post {
+        id
+        app {
+          address
+        }
+      }
+      ... on Repost {
+        id
+        app {
+          address
+        }
+      }
     }
   }
 }

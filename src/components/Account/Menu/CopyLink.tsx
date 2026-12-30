@@ -2,8 +2,11 @@ import { MenuItem } from "@headlessui/react";
 import { LinkIcon } from "@heroicons/react/24/outline";
 import getAccount from "@/helpers//getAccount";
 import cn from "@/helpers/cn";
+import { hapticSelection } from "@/helpers/haptics";
+import { profileOverflowMenuItemClassName } from "@/helpers/profileActionStyles";
 import stopEventPropagation from "@/helpers/stopEventPropagation";
 import useCopyToClipboard from "@/hooks/useCopyToClipboard";
+import { useLocale } from "@/hooks/useLocale";
 import type { AccountFragment } from "@/indexer/generated";
 
 interface CopyLinkProps {
@@ -11,27 +14,26 @@ interface CopyLinkProps {
 }
 
 const CopyLink = ({ account }: CopyLinkProps) => {
+  const { t } = useLocale();
   const copyLink = useCopyToClipboard(
     `${location.origin}${getAccount(account).link}`,
-    "Link copied to clipboard!"
+    t("account.menu.linkCopied")
   );
   return (
     <MenuItem
       as="div"
       className={({ focus }) =>
-        cn(
-          { "dropdown-active": focus },
-          "m-2 flex cursor-pointer items-center space-x-2 rounded-lg px-2 py-1.5 text-sm"
-        )
+        cn({ "dropdown-active": focus }, profileOverflowMenuItemClassName)
       }
       onClick={(event) => {
         stopEventPropagation(event);
+        hapticSelection();
         umami.track("copy_profile_link");
         copyLink();
       }}
     >
-      <LinkIcon className="size-4" />
-      <div>Copy link</div>
+      <LinkIcon className="size-icon-sm" />
+      <div>{t("account.menu.copyLink")}</div>
     </MenuItem>
   );
 };

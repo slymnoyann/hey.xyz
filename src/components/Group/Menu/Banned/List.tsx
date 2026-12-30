@@ -1,17 +1,18 @@
-import { UserGroupIcon } from "@heroicons/react/24/outline";
+import { NoSymbolIcon } from "@heroicons/react/24/outline";
 import { motion } from "motion/react";
 import { useCallback, useMemo } from "react";
-import { Virtualizer } from "virtua";
 import SingleAccount from "@/components/Shared/Account/SingleAccount";
+import ListLoadMoreFooter from "@/components/Shared/ListLoadMoreFooter";
 import AccountListShimmer from "@/components/Shared/Shimmer/AccountListShimmer";
-import { EmptyState, ErrorMessage } from "@/components/Shared/UI";
+import EmptyState from "@/components/Shared/UI/EmptyState";
+import ErrorMessage from "@/components/Shared/UI/ErrorMessage";
+import { buildGroupBannedAccountsRequest } from "@/helpers/buildGroupBannedAccountsRequest";
 import cn from "@/helpers/cn";
-import useLoadMoreOnIntersect from "@/hooks/useLoadMoreOnIntersect";
+import { useLocale } from "@/hooks/useLocale";
 import {
-  GroupBannedAccountsOrderBy,
-  type GroupBannedAccountsRequest,
   type GroupFragment,
   PageSize,
+  useAdminsForQuery,
   useGroupBannedAccountsQuery
 } from "@/indexer/generated";
 import { useAccountStore } from "@/store/persisted/useAccountStore";
@@ -23,14 +24,11 @@ interface BannedListProps {
 }
 
 const BannedList = ({ group }: BannedListProps) => {
+  const { t } = useLocale();
   const { currentAccount } = useAccountStore();
 
-  const request: GroupBannedAccountsRequest = useMemo(
-    () => ({
-      group: group.address,
-      orderBy: GroupBannedAccountsOrderBy.LastBanned,
-      pageSize: PageSize.Fifty
-    }),
+  const request = useMemo(
+    () => buildGroupBannedAccountsRequest(group.address),
     [group.address]
   );
 
@@ -39,6 +37,19 @@ const BannedList = ({ group }: BannedListProps) => {
     variables: { request }
   });
 
+  const { data: admins } = useAdminsForQuery({
+    skip: !currentAccount?.address || !group.address,
+    variables: {
+      request: {
+        address: group.address,
+        pageSize: PageSize.Fifty
+      }
+    }
+  });
+
+  const adminAddresses = admins?.adminsFor.items.map(
+    (item) => item.account.address
+  );
   const accounts = data?.groupBannedAccounts.items;
   const pageInfo = data?.groupBannedAccounts.pageInfo;
   const hasMore = pageInfo?.next;
@@ -51,8 +62,6 @@ const BannedList = ({ group }: BannedListProps) => {
     }
   }, [fetchMore, hasMore, pageInfo?.next, request]);
 
-  const loadMoreRef = useLoadMoreOnIntersect(handleEndReached);
-
   if (loading) {
     return <AccountListShimmer />;
   }
@@ -62,7 +71,7 @@ const BannedList = ({ group }: BannedListProps) => {
       <ErrorMessage
         className="m-5"
         error={error}
-        title="Failed to load banned accounts"
+        title={t("group.banned.failedToLoad")}
       />
     );
   }
@@ -72,8 +81,8 @@ const BannedList = ({ group }: BannedListProps) => {
       <div className="p-5">
         <EmptyState
           hideCard
-          icon={<UserGroupIcon className="size-8" />}
-          message="No banned accounts"
+          icon={<NoSymbolIcon className="size-icon-3xl" />}
+          message={t("group.banned.empty")}
         />
       </div>
     );
@@ -81,34 +90,42 @@ const BannedList = ({ group }: BannedListProps) => {
 
   return (
     <div className="max-h-[80vh] overflow-y-auto">
-      <Virtualizer>
-        {accounts.map((banned, index) => (
-          <motion.div
-            animate="visible"
-            className={cn(
-              "divider p-5",
-              index === accounts.length - 1 && "border-b-0"
-            )}
-            initial="hidden"
-            key={banned.account.address}
-            variants={accountsList}
-          >
-            <SingleAccount
-              account={banned.account}
-              action={<AdminActions account={banned.account} group={group} />}
-              hideFollowButton={
-                currentAccount?.address === banned.account.address
-              }
-              hideUnfollowButton={
-                currentAccount?.address === banned.account.address
-              }
-              showBio
-              showUserPreview={false}
-            />
-          </motion.div>
-        ))}
-        {hasMore && <div className="h-0.5" ref={loadMoreRef} />}
-      </Virtualizer>
+      {accounts.map((banned, index) => (
+        <motion.div
+          animate="visible"
+          className={cn(
+            "divider p-5",
+            index === accounts.length - 1 && "border-b-0"
+          )}
+          initial="hidden"
+          key={banned.account.address}
+          variants={accountsList}
+        >
+          <SingleAccount
+            account={banned.account}
+            action={
+              <AdminActions
+                account={banned.account}
+                admins={adminAddresses}
+                group={group}
+              />
+            }
+            hideFollowButton={
+              currentAccount?.address === banned.account.address
+            }
+            hideUnfollowButton={
+              currentAccount?.address === banned.account.address
+            }
+            showBio
+            showUserPreview={false}
+          />
+        </motion.div>
+      ))}
+      <ListLoadMoreFooter
+        compact
+        hasMore={Boolean(hasMore)}
+        onLoadMore={handleEndReached}
+      />
     </div>
   );
 };

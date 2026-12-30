@@ -1,150 +1,114 @@
-import type { ApolloCache, NormalizedCacheObject } from "@apollo/client";
-import { HeartIcon } from "@heroicons/react/24/outline";
-import { HeartIcon as HeartIconSolid } from "@heroicons/react/24/solid";
-import { useCounter, useToggle } from "@uidotdev/usehooks";
-import { AnimateNumber } from "motion-plus-react";
-import { useCallback } from "react";
-import { toast } from "sonner";
-import { Tooltip } from "@/components/Shared/UI";
-import { ERRORS } from "@/data/errors";
-import cn from "@/helpers/cn";
-import errorToast from "@/helpers/errorToast";
+import type { MouseEvent } from "react";
+import { memo, useEffect } from "react";
+import PostActionControl from "@/components/Post/Actions/PostActionControl";
 import {
-  type PostFragment,
-  PostReactionType,
-  useAddReactionMutation,
-  useUndoReactionMutation
-} from "@/indexer/generated";
+  getPostActionChipGlyphFrameClassName,
+  getPostActionChipPillClassName,
+  getPostActionChromeToneClassName,
+  type PostActionChrome,
+  postActionActiveCountClassName,
+  resolvePostActionIconClassName
+} from "@/components/Post/Actions/postActionStyles";
+import { LikeIcon } from "@/components/Shared/Icons/LikeIcon";
+import IconSwap from "@/components/Shared/Transitions/IconSwap";
+import Tooltip from "@/components/Shared/UI/Tooltip";
+import { usePostReactionAction } from "@/context/PostExclusiveReactionContext";
+import { buildPostAuthIntent } from "@/helpers/buildGuestAuthIntent";
+import { claimGuestAction } from "@/helpers/guestAuthIntent";
+import { hapticPress } from "@/helpers/haptics";
+import { openLoginModal } from "@/helpers/openLoginModal";
+import { useLocale } from "@/hooks/useLocale";
+import type { PostFragment } from "@/indexer/generated";
 import { useAccountStore } from "@/store/persisted/useAccountStore";
-import type { ApolloClientError } from "@/types/errors";
 
 interface LikeProps {
+  chrome?: PostActionChrome;
   post: PostFragment;
   showCount: boolean;
 }
 
-const Like = ({ post, showCount }: LikeProps) => {
+const Like = ({ chrome = "default", post, showCount }: LikeProps) => {
+  const { t } = useLocale();
   const { currentAccount } = useAccountStore();
+  const {
+    handleToggle,
+    hasReacted,
+    reactions: count,
+    reactionsPending
+  } = usePostReactionAction();
 
-  const [hasReacted, toggleReact] = useToggle(post.operations?.hasReacted);
-  const [reactions, { decrement, increment }] = useCounter(
-    post.stats.reactions
-  );
+  const iconClassName = resolvePostActionIconClassName(chrome, showCount);
 
-  const updateCache = (cache: ApolloCache<NormalizedCacheObject>) => {
-    if (!post.operations) {
+  // A like tapped before sign-in is finished here, on the first render that
+  // has an account: signing in reloads the page, so the intent is carried in
+  // sessionStorage rather than a closure that the reload would drop.
+  useEffect(() => {
+    if (!currentAccount) {
       return;
     }
 
-    cache.modify({
-      fields: { hasReacted: () => !hasReacted },
-      id: cache.identify(post.operations)
-    });
+    if (!claimGuestAction("like", post.id)) {
+      return;
+    }
 
-    cache.modify({
-      fields: {
-        stats: (existingData) => ({
-          ...existingData,
-          reactions: hasReacted ? reactions - 1 : reactions + 1
-        })
-      },
-      id: cache.identify(post)
-    });
-  };
+    void handleToggle();
+  }, [currentAccount, handleToggle, post.id]);
 
-  const onError = useCallback((error: ApolloClientError) => {
-    errorToast(error);
-  }, []);
-
-  const [addReaction] = useAddReactionMutation({
-    onError: (error) => {
-      toggleReact();
-      decrement();
-      onError(error);
-    },
-    update: updateCache
-  });
-
-  const [undoReaction] = useUndoReactionMutation({
-    onError: (error) => {
-      toggleReact();
-      increment();
-      onError(error);
-    },
-    update: updateCache
-  });
-
-  const handleCreateLike = async () => {
+  const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
     if (!currentAccount) {
-      return toast.error(ERRORS.SignWallet);
+      openLoginModal(buildPostAuthIntent(post, "like"));
+      return;
     }
-
-    toggleReact();
-
-    if (hasReacted) {
-      decrement();
-      umami.track("unlike_post");
-      return await undoReaction({
-        variables: {
-          request: { post: post.id, reaction: PostReactionType.Upvote }
-        }
-      });
-    }
-
-    increment();
-    umami.track("like_post");
-
-    return await addReaction({
-      variables: {
-        request: { post: post.id, reaction: PostReactionType.Upvote }
-      }
-    });
+    umami.track(hasReacted ? "unlike_post" : "like_post");
+    hapticPress();
+    void handleToggle();
   };
 
-  const iconClassName = showCount
-    ? "w-[17px] sm:w-[20px]"
-    : "w-[15px] sm:w-[18px]";
+  const visibleCount = reactionsPending ? 0 : count;
+  const hasVisibleCount = !showCount && visibleCount > 0;
 
   return (
-    <div
-      className={cn(
-        hasReacted ? "text-brand-500" : "text-gray-500 dark:text-gray-200",
-        "flex items-center space-x-1"
-      )}
+    <PostActionControl
+      chrome={chrome}
+      className={getPostActionChromeToneClassName(chrome, "like", hasReacted)}
+      count={visibleCount}
+      countClassName={hasReacted ? postActionActiveCountClassName : undefined}
+      showInlineCount={!showCount}
     >
-      <button
-        aria-label="Like"
-        className={cn(
-          hasReacted ? "hover:bg-brand-300/20" : "hover:bg-gray-300/20",
-          "rounded-full p-1.5 outline-offset-2"
-        )}
-        onClick={handleCreateLike}
-        type="button"
-      >
+      {(countNode) => (
         <Tooltip
-          content={hasReacted ? "Unlike" : "Like"}
+          content={
+            hasReacted ? t("post.actions.unlike") : t("post.actions.like")
+          }
           placement="top"
           withDelay
         >
-          {hasReacted ? (
-            <HeartIconSolid className={iconClassName} />
-          ) : (
-            <HeartIcon className={iconClassName} />
-          )}
+          <button
+            aria-label={
+              hasReacted ? t("post.actions.unlike") : t("post.actions.like")
+            }
+            aria-pressed={hasReacted}
+            className={getPostActionChipPillClassName(chrome, hasVisibleCount)}
+            onClick={handleClick}
+            type="button"
+          >
+            <span
+              className={getPostActionChipGlyphFrameClassName(chrome, "like")}
+            >
+              <IconSwap
+                a={<LikeIcon className={iconClassName} />}
+                b={<LikeIcon className={iconClassName} solid />}
+                isB={hasReacted}
+                motion="bloom"
+              />
+            </span>
+            {countNode}
+          </button>
         </Tooltip>
-      </button>
-      {reactions > 0 && !showCount ? (
-        <AnimateNumber
-          className="w-3 text-[11px] sm:text-xs"
-          format={{ notation: "compact" }}
-          key={`like-count-${post.id}`}
-          transition={{ type: "tween" }}
-        >
-          {reactions}
-        </AnimateNumber>
-      ) : null}
-    </div>
+      )}
+    </PostActionControl>
   );
 };
 
-export default Like;
+export default memo(Like);

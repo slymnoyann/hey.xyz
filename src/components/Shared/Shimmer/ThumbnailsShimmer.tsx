@@ -8,7 +8,10 @@ const ThumbnailsShimmer = () => {
   return (
     <>
       {thumbnails.map((e, i) => (
-        <Skeleton className="rounded-lg" key={`${e}_${i}`} />
+        <Skeleton
+          className="h-24 w-full rounded-control border border-border-default"
+          key={`${e}_${i}`}
+        />
       ))}
     </>
   );

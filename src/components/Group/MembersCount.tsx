@@ -1,16 +1,18 @@
-import { useState } from "react";
+import { Link } from "react-router";
 import GraphStatsShimmer from "@/components/Shared/Shimmer/GraphStatsShimmer";
-import { Modal } from "@/components/Shared/UI";
+import { buildGroupGraphListPath } from "@/helpers/groupGraphListPaths";
+import { hapticSelection } from "@/helpers/haptics";
 import humanize from "@/helpers/humanize";
+import { profileStatLinkClassName } from "@/helpers/profileActionStyles";
+import { useLocale } from "@/hooks/useLocale";
 import { type GroupFragment, useGroupStatsQuery } from "@/indexer/generated";
-import Members from "./Members";
 
 interface MembersCountProps {
   group: GroupFragment;
 }
 
 const MembersCount = ({ group }: MembersCountProps) => {
-  const [showMembersModal, setShowMembersModal] = useState(false);
+  const { t } = useLocale();
 
   const { data, loading } = useGroupStatsQuery({
     variables: { request: { group: group.address } }
@@ -25,25 +27,25 @@ const MembersCount = ({ group }: MembersCountProps) => {
   }
 
   const stats = data.groupStats;
+  const membersPath = buildGroupGraphListPath(group.address, "members");
+  const memberCount = stats?.totalMembers ?? 0;
+  const memberLabel =
+    memberCount === 1 ? t("group.members.member") : t("group.members.members");
 
   return (
-    <div className="flex gap-8">
-      <button
-        className="flex gap-x-1"
-        onClick={() => setShowMembersModal(true)}
-        type="button"
-      >
-        <b>{humanize(stats?.totalMembers)}</b>
-        <span className="text-gray-500 dark:text-gray-200">Members</span>
-      </button>
-      <Modal
-        onClose={() => setShowMembersModal(false)}
-        show={showMembersModal}
-        title="Members"
-      >
-        <Members group={group} />
-      </Modal>
-    </div>
+    <Link
+      aria-label={`${humanize(memberCount)} ${memberLabel}`}
+      className={profileStatLinkClassName}
+      onClick={() => {
+        hapticSelection();
+      }}
+      to={membersPath}
+    >
+      <span className="font-bold text-text-primary tabular-nums">
+        {humanize(memberCount)}
+      </span>
+      <span className="text-text-secondary">{memberLabel}</span>
+    </Link>
   );
 };
 

@@ -1,5 +1,7 @@
 query Me {
   me {
+    isSignless
+    isSponsored
     loggedInAs {
       ... on AccountManaged {
         account {

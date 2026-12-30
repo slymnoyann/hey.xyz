@@ -1,12 +1,13 @@
 import { ShoppingBagIcon } from "@heroicons/react/24/outline";
 import { motion } from "motion/react";
 import { useCallback } from "react";
-import { Virtualizer } from "virtua";
 import SingleAccount from "@/components/Shared/Account/SingleAccount";
+import ListLoadMoreFooter from "@/components/Shared/ListLoadMoreFooter";
 import AccountListShimmer from "@/components/Shared/Shimmer/AccountListShimmer";
-import { EmptyState, ErrorMessage } from "@/components/Shared/UI";
+import EmptyState from "@/components/Shared/UI/EmptyState";
+import ErrorMessage from "@/components/Shared/UI/ErrorMessage";
 import cn from "@/helpers/cn";
-import useLoadMoreOnIntersect from "@/hooks/useLoadMoreOnIntersect";
+import { useLocale } from "@/hooks/useLocale";
 import {
   type PostActionFilter,
   useWhoExecutedActionOnPostQuery,
@@ -21,6 +22,7 @@ interface PostExecutorsProps {
 }
 
 const PostExecutors = ({ postId, filter }: PostExecutorsProps) => {
+  const { t } = useLocale();
   const { currentAccount } = useAccountStore();
 
   const request: WhoExecutedActionOnPostRequest = {
@@ -45,8 +47,6 @@ const PostExecutors = ({ postId, filter }: PostExecutorsProps) => {
     }
   }, [fetchMore, hasMore, pageInfo?.next, request]);
 
-  const loadMoreRef = useLoadMoreOnIntersect(handleEndReached);
-
   if (loading) {
     return <AccountListShimmer />;
   }
@@ -56,8 +56,8 @@ const PostExecutors = ({ postId, filter }: PostExecutorsProps) => {
       <div className="p-5">
         <EmptyState
           hideCard
-          icon={<ShoppingBagIcon className="size-8" />}
-          message="No actions."
+          icon={<ShoppingBagIcon className="size-icon-3xl" />}
+          message={t("shared.modal.actions.empty")}
         />
       </div>
     );
@@ -68,40 +68,42 @@ const PostExecutors = ({ postId, filter }: PostExecutorsProps) => {
       <ErrorMessage
         className="m-5"
         error={error}
-        title="Failed to load actions"
+        title={t("shared.modal.actions.failedToLoad")}
       />
     );
   }
 
   return (
     <div className="max-h-[80vh] overflow-y-auto">
-      <Virtualizer>
-        {accounts.map((action, index) => (
-          <motion.div
-            animate="visible"
-            className={cn(
-              "divider p-5",
-              index === accounts.length - 1 && "border-b-0"
-            )}
-            initial="hidden"
-            key={action.account.address}
-            variants={accountsList}
-          >
-            <SingleAccount
-              account={action.account}
-              hideFollowButton={
-                currentAccount?.address === action.account.address
-              }
-              hideUnfollowButton={
-                currentAccount?.address === action.account.address
-              }
-              showBio
-              showUserPreview={false}
-            />
-          </motion.div>
-        ))}
-        {hasMore && <span ref={loadMoreRef} />}
-      </Virtualizer>
+      {accounts.map((action, index) => (
+        <motion.div
+          animate="visible"
+          className={cn(
+            "divider p-5",
+            index === accounts.length - 1 && "border-b-0"
+          )}
+          initial="hidden"
+          key={action.account.address}
+          variants={accountsList}
+        >
+          <SingleAccount
+            account={action.account}
+            hideFollowButton={
+              currentAccount?.address === action.account.address
+            }
+            hideUnfollowButton={
+              currentAccount?.address === action.account.address
+            }
+            showBio
+            showUserPreview={false}
+          />
+        </motion.div>
+      ))}
+      <ListLoadMoreFooter
+        compact
+        hasMore={Boolean(hasMore)}
+        onLoadMore={handleEndReached}
+      />
     </div>
   );
 };

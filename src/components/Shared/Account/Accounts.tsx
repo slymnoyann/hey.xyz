@@ -1,14 +1,32 @@
 import type { ReactNode } from "react";
 import { memo } from "react";
 import FallbackAccountName from "@/components/Shared/FallbackAccountName";
-import type { AccountFragment } from "@/indexer/generated";
+import { useLocale } from "@/hooks/useLocale";
+import type { AccountLike } from "@/types/lensFragments";
 
 interface AccountsProps {
   context?: string;
-  accounts: AccountFragment[];
+  accounts: AccountLike[];
 }
 
 const Accounts = ({ context, accounts }: AccountsProps) => {
+  const { t } = useLocale();
+  const andSep = ` ${t("common.conjunction.and")} `;
+  const uniqueAccounts = accounts.filter((account, index, allAccounts) => {
+    if (!account.address) {
+      return true;
+    }
+
+    return (
+      allAccounts.findIndex(
+        (candidate) => candidate.address === account.address
+      ) === index
+    );
+  });
+  const accountOne = uniqueAccounts[0];
+  const accountTwo = uniqueAccounts[1];
+  const accountThree = uniqueAccounts[2];
+
   const Wrapper = ({ children }: { children: ReactNode }) => (
     <>
       {children}
@@ -16,11 +34,7 @@ const Accounts = ({ context, accounts }: AccountsProps) => {
     </>
   );
 
-  const accountOne = accounts[0];
-  const accountTwo = accounts[1];
-  const accountThree = accounts[2];
-
-  if (accounts.length === 1) {
+  if (uniqueAccounts.length === 1) {
     return (
       <Wrapper>
         <FallbackAccountName account={accountOne} />
@@ -28,9 +42,7 @@ const Accounts = ({ context, accounts }: AccountsProps) => {
     );
   }
 
-  const andSep = " and ";
-
-  if (accounts.length === 2) {
+  if (uniqueAccounts.length === 2) {
     return (
       <Wrapper>
         <FallbackAccountName account={accountOne} separator={andSep} />
@@ -39,8 +51,8 @@ const Accounts = ({ context, accounts }: AccountsProps) => {
     );
   }
 
-  if (accounts.length >= 3) {
-    const additionalCount = accounts.length - 3;
+  if (uniqueAccounts.length >= 3) {
+    const additionalCount = uniqueAccounts.length - 3;
 
     return (
       <Wrapper>
@@ -55,7 +67,10 @@ const Accounts = ({ context, accounts }: AccountsProps) => {
             additionalCount > 0 && (
               <span className="whitespace-nowrap">
                 {andSep}
-                {additionalCount} {additionalCount === 1 ? "other" : "others"}
+                {additionalCount}{" "}
+                {additionalCount === 1
+                  ? t("account.followersYouKnow.other")
+                  : t("account.followersYouKnow.others")}
               </span>
             )
           }

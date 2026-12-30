@@ -1,0 +1,22 @@
+{
+  "account.editAccountShort": "Ubah",
+  "account.feed.feed": "Linimasa",
+  "account.feed.media": "Media",
+  "account.socialPayment.breakdownTotal": "Total",
+  "common.accessibility.tip": "Tip",
+  "common.datetime.accountJoined": "MMMM yyyy",
+  "common.videoThumbnailAlt": "Gambar mini",
+  "group.admins.label": "Admin",
+  "home.composer.media": "Media",
+  "home.contentFeed.audio": "Audio",
+  "notifications.types.repost": "repost",
+  "post.menu.edit": "Ubah",
+  "post.stats.tip": "Tip",
+  "settings.personalizePage.avatar": "Foto profil",
+  "settings.personalizePage.bio": "Bio",
+  "shared.avatarAlt": "Foto profil",
+  "shared.tip.submitAmount": "Beri tip {amount}",
+  "shared.topUp.deposit": "Deposit {amount} {symbol}",
+  "shared.video.live": "SIARAN LANGSUNG",
+  "sidebar.premium.upgradeLabel": "Tingkatkan"
+}

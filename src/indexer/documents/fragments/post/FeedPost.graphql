@@ -1,0 +1,12 @@
+fragment FeedPost on Post {
+  ...FeedReferencedPost
+  quoteOf {
+    ...FeedNestedQuotePost
+    root {
+      ...FeedPostSocialPaymentRoot
+    }
+  }
+  root {
+    ...FeedPostSocialPaymentRoot
+  }
+}

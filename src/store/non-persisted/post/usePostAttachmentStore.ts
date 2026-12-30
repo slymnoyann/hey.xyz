@@ -5,26 +5,69 @@ interface State {
   addAttachments: (attachments: NewAttachment[]) => void;
   attachments: NewAttachment[];
   isUploading: boolean;
+  mediaError: string;
+  mediaErrorNonce: number;
   removeAttachments: (ids: string[]) => void;
   setAttachments: (attachments: NewAttachment[]) => void;
   setIsUploading: (isUploading: boolean) => void;
+  setMediaError: (mediaError: string) => void;
   updateAttachments: (attachments: NewAttachment[]) => void;
 }
 
+const keptPreviewUris = new Set<string>();
+
 const revokePreviewUri = (attachment: NewAttachment) => {
-  if (attachment.previewUri.startsWith("blob:")) {
-    URL.revokeObjectURL(attachment.previewUri);
+  if (!attachment.previewUri.startsWith("blob:")) {
+    return;
+  }
+
+  if (keptPreviewUris.has(attachment.previewUri)) {
+    return;
+  }
+
+  URL.revokeObjectURL(attachment.previewUri);
+};
+
+/** Keep blob previews alive while a failed publish can still be restored. */
+export const keepAttachmentPreviews = (uris: readonly string[]): void => {
+  for (const uri of uris) {
+    if (uri.startsWith("blob:")) {
+      keptPreviewUris.add(uri);
+    }
   }
 };
 
-const { useStore: usePostAttachmentStore } = createTrackedStore<State>(
-  (set) => ({
+export const releaseKeptAttachmentPreviews = (
+  uris: readonly string[]
+): void => {
+  const live = new Set(
+    postAttachmentStore
+      .getState()
+      .attachments.map((attachment) => attachment.previewUri)
+  );
+
+  for (const uri of uris) {
+    keptPreviewUris.delete(uri);
+
+    if (uri.startsWith("blob:") && !live.has(uri)) {
+      URL.revokeObjectURL(uri);
+    }
+  }
+};
+
+const { store: postAttachmentStore, useStore: usePostAttachmentStore } =
+  createTrackedStore<State>((set) => ({
     addAttachments: (newAttachments) =>
       set((state) => {
-        return { attachments: [...state.attachments, ...newAttachments] };
+        return {
+          attachments: [...state.attachments, ...newAttachments],
+          mediaError: ""
+        };
       }),
     attachments: [],
     isUploading: false,
+    mediaError: "",
+    mediaErrorNonce: 0,
     removeAttachments: (ids) =>
       set((state) => {
         const attachments = [...state.attachments];
@@ -35,7 +78,7 @@ const { useStore: usePostAttachmentStore } = createTrackedStore<State>(
             attachments.splice(index, 1);
           }
         }
-        return { attachments };
+        return { attachments, mediaError: "" };
       }),
     setAttachments: (attachments) =>
       set((state) => {
@@ -48,9 +91,16 @@ const { useStore: usePostAttachmentStore } = createTrackedStore<State>(
             revokePreviewUri(attachment);
           }
         }
-        return { attachments };
+        return { attachments, mediaError: "" };
       }),
     setIsUploading: (isUploading) => set(() => ({ isUploading })),
+    setMediaError: (mediaError) =>
+      set((state) => ({
+        mediaError,
+        mediaErrorNonce: mediaError
+          ? state.mediaErrorNonce + 1
+          : state.mediaErrorNonce
+      })),
     updateAttachments: (updateAttachments) =>
       set((state) => {
         const attachments = [...state.attachments];
@@ -65,7 +115,6 @@ const { useStore: usePostAttachmentStore } = createTrackedStore<State>(
         }
         return { attachments };
       })
-  })
-);
+  }));
 
-export { usePostAttachmentStore };
+export { postAttachmentStore, usePostAttachmentStore };

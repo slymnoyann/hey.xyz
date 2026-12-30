@@ -3,4 +3,20 @@ fragment LoggedInGroupOperations on LoggedInGroupOperations {
   isMember
   isBanned
   hasRequestedMembership
+  canJoin {
+    __typename
+    ... on GroupOperationValidationFailed {
+      reason
+      unsatisfiedRules {
+        required {
+          reason
+          message
+        }
+        anyOf {
+          reason
+          message
+        }
+      }
+    }
+  }
 }

@@ -1,6 +1,7 @@
 import { LENS_NAMESPACE } from "@/data/constants";
 import { Regex } from "@/data/regex";
-import type { AccountFragment } from "@/indexer/generated";
+import type { AccountLiteFragment } from "@/indexer/generated";
+import { getDeletedAccountLabel } from "./deletedAccountLabel";
 import formatAddress from "./formatAddress";
 import isAccountDeleted from "./isAccountDeleted";
 
@@ -10,13 +11,23 @@ interface AccountInfo {
   username: string;
 }
 
+const INVISIBLE_NAME_CHARS = /[\u200B-\u200D\u2060\uFEFF]/g;
+
 const sanitizeDisplayName = (name?: null | string): null | string => {
   if (!name) {
     return null;
   }
 
-  return name.replace(Regex.accountNameFilter, " ").trim().replace(/\s+/g, " ");
+  const sanitized = name
+    .replace(Regex.accountNameFilter, " ")
+    .replace(INVISIBLE_NAME_CHARS, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  return sanitized || null;
 };
+
+export { sanitizeDisplayName };
 
 const UNKNOWN_ACCOUNT: AccountInfo = {
   link: "",
@@ -24,19 +35,19 @@ const UNKNOWN_ACCOUNT: AccountInfo = {
   username: "..."
 };
 
-const DELETED_ACCOUNT: AccountInfo = {
+const getDeletedAccount = (): AccountInfo => ({
   link: "",
-  name: "Deleted Account",
+  name: getDeletedAccountLabel(),
   username: "deleted"
-};
+});
 
-const getAccount = (account?: AccountFragment): AccountInfo => {
+const getAccount = (account?: AccountLiteFragment): AccountInfo => {
   if (!account) {
     return UNKNOWN_ACCOUNT;
   }
 
   if (isAccountDeleted(account)) {
-    return DELETED_ACCOUNT;
+    return getDeletedAccount();
   }
 
   const { username, address } = account;

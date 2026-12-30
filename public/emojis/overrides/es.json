@@ -1,0 +1,174 @@
+{
+  "🤖": {
+    "description": "Robot",
+    "tags": ["android", "máquina", "robot"]
+  },
+  "🕵️": {
+    "description": "Detective",
+    "tags": ["detective", "espía", "investigador"]
+  },
+  "🥷": {
+    "description": "Ninja",
+    "tags": ["guerrero", "ninja", "sigilo"]
+  },
+  "🦙": {
+    "description": "Llama",
+    "tags": ["alpaca", "animal", "llama"]
+  },
+  "🐨": {
+    "description": "Koala",
+    "tags": ["animal", "australia", "koala"]
+  },
+  "🐼": {
+    "description": "Panda",
+    "tags": ["animal", "bambú", "panda"]
+  },
+  "🦤": {
+    "description": "Dodo",
+    "tags": ["animal", "dodo", "extinto"]
+  },
+  "🦟": {
+    "description": "Mosquito",
+    "tags": ["insecto", "mosquito", "picadura"]
+  },
+  "🌵": {
+    "description": "Cactus",
+    "tags": ["cactus", "desierto", "planta"]
+  },
+  "🥭": {
+    "description": "Mango",
+    "tags": ["fruta", "mango", "tropical"]
+  },
+  "🥯": {
+    "description": "Bagel",
+    "tags": ["bagel", "pan", "desayuno"]
+  },
+  "🍕": {
+    "description": "Pizza",
+    "tags": ["comida", "italiana", "pizza"]
+  },
+  "🌮": {
+    "description": "Taco",
+    "tags": ["comida", "mexicana", "taco"]
+  },
+  "🌯": {
+    "description": "Burrito",
+    "tags": ["burrito", "comida", "mexicana"]
+  },
+  "🧆": {
+    "description": "Falafel",
+    "tags": ["comida", "falafel", "garbanzo"]
+  },
+  "🫕": {
+    "description": "Fondue",
+    "tags": ["fondue", "queso", "comida"]
+  },
+  "🍣": {
+    "description": "Sushi",
+    "tags": ["comida", "japonesa", "sushi"]
+  },
+  "🍡": {
+    "description": "Dango",
+    "tags": ["dango", "dulce", "japonés"]
+  },
+  "🥟": {
+    "description": "Empanadilla",
+    "tags": ["comida", "dumpling", "empanadilla"]
+  },
+  "🍶": {
+    "description": "Sake",
+    "tags": ["bebida", "japonés", "sake"]
+  },
+  "🧉": {
+    "description": "Mate",
+    "tags": ["bebida", "mate", "yerba"]
+  },
+  "🏕️": {
+    "description": "Campamento",
+    "tags": ["acampar", "campamento", "tienda"]
+  },
+  "🏥": {
+    "description": "Hospital",
+    "tags": ["hospital", "medicina", "salud"]
+  },
+  "🏨": {
+    "description": "Hotel",
+    "tags": ["alojamiento", "hotel", "viaje"]
+  },
+  "🚇": {
+    "description": "Metro",
+    "tags": ["metro", "subterráneo", "transporte"]
+  },
+  "🚕": {
+    "description": "Taxi",
+    "tags": ["taxi", "transporte", "vehículo"]
+  },
+  "🚜": {
+    "description": "Tractor",
+    "tags": ["agricultura", "granja", "tractor"]
+  },
+  "🌪️": {
+    "description": "Tornado",
+    "tags": ["clima", "tornado", "viento"]
+  },
+  "🥍": {
+    "description": "Lacrosse",
+    "tags": ["deporte", "lacrosse", "palos"]
+  },
+  "🕹️": {
+    "description": "Joystick",
+    "tags": ["control", "joystick", "videojuego"]
+  },
+  "🪅": {
+    "description": "Piñata",
+    "tags": ["fiesta", "piñata", "dulces"]
+  },
+  "👘": {
+    "description": "Kimono",
+    "tags": ["japonés", "kimono", "ropa"]
+  },
+  "🥻": {
+    "description": "Sari",
+    "tags": ["india", "ropa", "sari"]
+  },
+  "👙": {
+    "description": "Bikini",
+    "tags": ["baño", "bikini", "playa"]
+  },
+  "📻": {
+    "description": "Radio",
+    "tags": ["audio", "música", "radio"]
+  },
+  "🪕": {
+    "description": "Banjo",
+    "tags": ["banjo", "instrumento", "música"]
+  },
+  "🕉️": {
+    "description": "Om",
+    "tags": ["hinduismo", "om", "símbolo"]
+  },
+  "☯️": {
+    "description": "Yin yang",
+    "tags": ["equilibrio", "tao", "yin yang"]
+  },
+  "♈": {
+    "description": "Signo de Aries",
+    "tags": ["aries", "horóscopo", "zodiaco"]
+  },
+  "♌": {
+    "description": "Signo de Leo",
+    "tags": ["horóscopo", "leo", "zodiaco"]
+  },
+  "♍": {
+    "description": "Signo de Virgo",
+    "tags": ["horóscopo", "virgo", "zodiaco"]
+  },
+  "♎": {
+    "description": "Signo de Libra",
+    "tags": ["horóscopo", "libra", "zodiaco"]
+  },
+  "©️": {
+    "description": "Copyright",
+    "tags": ["copyright", "derechos", "símbolo"]
+  }
+}

@@ -6,15 +6,6 @@ node_modules
 # testing
 coverage
 
-# expo
-.expo/
-expo-env.d.ts
-credentials.json
-ios/
-android/
-*.ipa
-*.apk
-
 # misc
 .DS_Store
 *.pem
@@ -41,4 +32,26 @@ yarn-error.log*
 
 # Node build artifacts
 dist
+dist-ssr
 node-compile-cache/
+
+# Generated sitemap cache (script/generateSitemap.mjs)
+script/data/sitemap-state.json
+
+# npm lockfile (this project uses pnpm / pnpm-lock.yaml)
+package-lock.json
+
+# PHP dependencies are installed locally and rsynced. composer.lock stays.
+/vendor/
+/composer.phar
+
+# PHP OG cache database and legacy per-URL files (public/og/.cache)
+public/og/.cache/*
+!public/og/.cache/.htaccess
+
+# Local tooling state
+.pnpm-store/
+supabase/.temp/
+tmp/
+test-results/
+dist-test-sitemap/

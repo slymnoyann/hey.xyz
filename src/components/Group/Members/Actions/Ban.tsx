@@ -11,9 +11,11 @@ import Loader from "@/components/Shared/Loader";
 import cn from "@/helpers/cn";
 import errorToast from "@/helpers/errorToast";
 import stopEventPropagation from "@/helpers/stopEventPropagation";
+import { useLocale } from "@/hooks/useLocale";
 import useTransactionLifecycle from "@/hooks/useTransactionLifecycle";
 import {
   type AccountFragment,
+  GroupBannedAccountsDocument,
   useBanGroupAccountsMutation
 } from "@/indexer/generated";
 import type { ApolloClientError } from "@/types/errors";
@@ -21,7 +23,7 @@ import type { ApolloClientError } from "@/types/errors";
 const menuItemClassName = ({ focus }: { focus: boolean }) =>
   cn(
     { "dropdown-active": focus },
-    "m-2 flex cursor-pointer items-center space-x-2 rounded-lg px-2 py-1.5 text-red-500 text-sm"
+    "m-2 flex cursor-pointer items-center space-x-2 rounded-control px-2 py-1.5 text-danger-text text-sm"
   );
 
 interface BanMemberProps {
@@ -37,6 +39,7 @@ const BanMember = ({
   isSubmitting,
   setIsSubmitting
 }: BanMemberProps) => {
+  const { t } = useLocale();
   const client = useApolloClient();
   const handleTransactionLifecycle = useTransactionLifecycle();
 
@@ -107,8 +110,9 @@ const BanMember = ({
 
   const onCompleted = () => {
     updateCache();
+    void client.refetchQueries({ include: [GroupBannedAccountsDocument] });
     setIsSubmitting(false);
-    toast.success("Account banned");
+    toast.success(t("group.members.banned"));
   };
 
   const [banAccounts] = useBanGroupAccountsMutation({
@@ -150,8 +154,12 @@ const BanMember = ({
       disabled={isSubmitting}
       onClick={handleClick}
     >
-      {isSubmitting ? <Loader small /> : <NoSymbolIcon className="size-4" />}
-      <div>Ban account</div>
+      {isSubmitting ? (
+        <Loader small />
+      ) : (
+        <NoSymbolIcon className="size-icon-sm" />
+      )}
+      <div>{t("group.members.ban")}</div>
     </MenuItem>
   );
 };

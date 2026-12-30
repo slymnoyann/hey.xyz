@@ -1,0 +1,10 @@
+query PostsHighlightsFeedLite($request: PostsRequest!) {
+  posts(request: $request) {
+    items {
+      ...FeedHighlightsAnyPost
+    }
+    pageInfo {
+      ...PaginatedResultInfo
+    }
+  }
+}

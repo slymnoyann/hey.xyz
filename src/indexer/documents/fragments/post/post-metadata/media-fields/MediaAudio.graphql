@@ -1,6 +1,6 @@
 fragment MediaAudio on MediaAudio {
   artist
   item
-  cover
+  cover(request: { preferTransform: { widthBased: { width: 1000 } } })
   license
 }

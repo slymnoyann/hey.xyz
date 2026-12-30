@@ -1,23 +1,65 @@
-import { XMarkIcon } from "@heroicons/react/24/solid";
-import { memo, useEffect, useRef } from "react";
+import { XMarkIcon } from "@heroicons/react/24/outline";
+import {
+  lazy,
+  memo,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from "react";
 import ChooseThumbnail from "@/components/Composer/ChooseThumbnail";
-import Audio from "@/components/Shared/Audio";
-import { Image } from "@/components/Shared/UI";
-import { MAX_IMAGE_UPLOAD } from "@/data/constants";
+import AttachmentImageTile from "@/components/Shared/Post/AttachmentImageTile";
+import GifBadge from "@/components/Shared/Post/GifBadge";
+import {
+  COMPOSER_PREVIEW_INSET_CLASS,
+  MAX_IMAGE_UPLOAD
+} from "@/data/constants";
+import {
+  ATTACHMENT_MEDIA_SHELL_CLASS,
+  ATTACHMENT_MOSAIC_CELL_RADIUS_CLASS,
+  ATTACHMENT_MOSAIC_GAP_CLASS,
+  getAttachmentCellClass,
+  getAttachmentGridClass
+} from "@/helpers/attachmentGridLayout";
 import cn from "@/helpers/cn";
+import { isGifAttachment } from "@/helpers/feedMediaUrl";
+import { hapticSelection } from "@/helpers/haptics";
+import {
+  MOBILE_MAX_WIDTH_QUERY,
+  resolveFeedViewportTier,
+  TABLET_MAX_WIDTH_QUERY
+} from "@/helpers/mobileFeedPerformance";
+import {
+  getFeedMediaFrameStyle,
+  resolveFeedMediaFrame
+} from "@/helpers/resolveFeedMediaFrame";
 import stopEventPropagation from "@/helpers/stopEventPropagation";
+import { useLocale } from "@/hooks/useLocale";
 import { usePostAttachmentStore } from "@/store/non-persisted/post/usePostAttachmentStore";
-import { usePostVideoStore } from "@/store/non-persisted/post/usePostVideoStore";
+import {
+  DEFAULT_VIDEO_THUMBNAIL,
+  usePostVideoStore
+} from "@/store/non-persisted/post/usePostVideoStore";
 import type { NewAttachment } from "@/types/misc";
 
-const getClass = (attachments: number) => {
-  const aspect = "aspect-w-16 aspect-h-12";
-  if (attachments === 1) return { aspect: "", row: "grid-cols-1 grid-rows-1" };
-  if (attachments === 2) return { aspect, row: "grid-cols-2 grid-rows-1" };
-  if (attachments <= 4) return { aspect, row: "grid-cols-2 grid-rows-2" };
-  if (attachments <= 6) return { aspect, row: "grid-cols-3 grid-rows-2" };
-  if (attachments <= 8) return { aspect, row: "grid-cols-4 grid-rows-2" };
-  return { aspect, row: "grid-cols-5 grid-rows-2" };
+const Audio = lazy(() => import("@/components/Shared/Audio"));
+
+const COMPOSER_ATTACHMENTS_OUTER_CLASS = cn(
+  "mt-3 w-full min-w-0 max-w-full overflow-visible",
+  COMPOSER_PREVIEW_INSET_CLASS
+);
+
+const resolveSyncFeedViewportTier = () => {
+  if (typeof window === "undefined") {
+    return resolveFeedViewportTier({ isMobile: false, isTablet: false });
+  }
+
+  return resolveFeedViewportTier({
+    isMobile: window.matchMedia(MOBILE_MAX_WIDTH_QUERY).matches,
+    isTablet: window.matchMedia(TABLET_MAX_WIDTH_QUERY).matches
+  });
 };
 
 interface NewAttachmentsProps {
@@ -29,107 +71,305 @@ const NewAttachments = ({
   attachments = [],
   hideDelete = false
 }: NewAttachmentsProps) => {
-  const { setAttachments } = usePostAttachmentStore();
-  const { setVideoDurationInSeconds } = usePostVideoStore();
+  const { t } = useLocale();
+  const { removeAttachments } = usePostAttachmentStore();
+  const { setVideoDurationInSeconds, setVideoThumbnail } = usePostVideoStore();
   const videoRef = useRef<HTMLVideoElement>(null);
+  const mediaFrameTier = resolveSyncFeedViewportTier();
+  const [measuredPrimarySize, setMeasuredPrimarySize] = useState<{
+    height: number;
+    width: number;
+  } | null>(null);
+  const [measuredVideoSize, setMeasuredVideoSize] = useState<{
+    height: number;
+    width: number;
+  } | null>(null);
 
-  const onDataLoaded = () => {
+  const slicedAttachments = useMemo(() => {
     if (
-      videoRef.current?.duration &&
-      videoRef.current?.duration !== Number.POSITIVE_INFINITY
+      attachments.some(
+        (attachment) =>
+          attachment.type === "Video" || attachment.type === "Audio"
+      )
     ) {
-      setVideoDurationInSeconds(videoRef.current.duration.toFixed(2));
+      return attachments.slice(0, 1);
     }
-  };
+
+    return attachments.slice(0, MAX_IMAGE_UPLOAD);
+  }, [attachments]);
+
+  const attachmentsLength = slicedAttachments.length;
+  const isImagesOnlyGrid =
+    attachmentsLength > 0 &&
+    slicedAttachments.every((attachment) => attachment.type === "Image");
+  const isSingleImage = isImagesOnlyGrid && attachmentsLength === 1;
+  const primaryImage = isImagesOnlyGrid ? slicedAttachments[0] : undefined;
+  const videoAttachment = slicedAttachments.find(
+    (attachment) => attachment.type === "Video"
+  );
 
   useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.onloadeddata = onDataLoaded;
+    setMeasuredPrimarySize(null);
+  }, [primaryImage?.id, primaryImage?.previewUri]);
+
+  useEffect(() => {
+    setMeasuredVideoSize(null);
+  }, [videoAttachment?.id, videoAttachment?.previewUri]);
+
+  const imageFrame = useMemo(() => {
+    if (!isImagesOnlyGrid || !primaryImage) {
+      return null;
     }
-  }, [videoRef, attachments]);
+
+    return resolveFeedMediaFrame({
+      height: measuredPrimarySize?.height ?? primaryImage.height ?? undefined,
+      imageCount: attachmentsLength,
+      isFeedSingleImage: isSingleImage,
+      mediaType: "image",
+      tier: mediaFrameTier,
+      width: measuredPrimarySize?.width ?? primaryImage.width ?? undefined
+    });
+  }, [
+    attachmentsLength,
+    isImagesOnlyGrid,
+    isSingleImage,
+    measuredPrimarySize,
+    mediaFrameTier,
+    primaryImage
+  ]);
+
+  const videoFrame = useMemo(() => {
+    if (!videoAttachment) {
+      return null;
+    }
+
+    return resolveFeedMediaFrame({
+      height: measuredVideoSize?.height ?? videoAttachment.height ?? undefined,
+      mediaType: "video",
+      tier: mediaFrameTier,
+      width: measuredVideoSize?.width ?? videoAttachment.width ?? undefined
+    });
+  }, [measuredVideoSize, mediaFrameTier, videoAttachment]);
+
+  const handlePrimaryNaturalSize = useCallback(
+    (size: { height: number; width: number }) => {
+      if (!isSingleImage) {
+        return;
+      }
+
+      setMeasuredPrimarySize((current) => {
+        if (
+          current &&
+          current.width === size.width &&
+          current.height === size.height
+        ) {
+          return current;
+        }
+
+        return size;
+      });
+    },
+    [isSingleImage]
+  );
+
+  const handleVideoLoadedData = useCallback(() => {
+    const video = videoRef.current;
+
+    if (!video) {
+      return;
+    }
+
+    if (video.duration && video.duration !== Number.POSITIVE_INFINITY) {
+      setVideoDurationInSeconds(String(Math.round(video.duration)));
+    }
+
+    if (video.videoWidth > 0 && video.videoHeight > 0) {
+      setMeasuredVideoSize({
+        height: video.videoHeight,
+        width: video.videoWidth
+      });
+    }
+  }, [setVideoDurationInSeconds]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+
+    if (!video) {
+      return;
+    }
+
+    video.addEventListener("loadeddata", handleVideoLoadedData);
+
+    if (video.readyState >= 1) {
+      handleVideoLoadedData();
+    }
+
+    return () => {
+      video.removeEventListener("loadeddata", handleVideoLoadedData);
+    };
+  }, [handleVideoLoadedData, videoAttachment?.previewUri]);
 
   const handleRemoveAttachment = (attachment: NewAttachment) => {
-    const arr = attachments;
-    setAttachments(
-      arr.filter((element: NewAttachment) => element !== attachment)
-    );
+    if (!attachment.id) {
+      return;
+    }
+
+    hapticSelection();
+
+    if (attachment.type === "Video") {
+      setVideoDurationInSeconds("");
+      setVideoThumbnail(DEFAULT_VIDEO_THUMBNAIL);
+    }
+
+    removeAttachments([attachment.id]);
   };
 
-  const slicedAttachments = attachments?.some(
-    (attachment: NewAttachment) =>
-      attachment.type === "Video" || attachment.type === "Audio"
-  )
-    ? attachments?.slice(0, 1)
-    : attachments?.slice(0, MAX_IMAGE_UPLOAD);
-  const attachmentsLength = slicedAttachments?.length;
+  const removeButton = (attachment: NewAttachment) =>
+    hideDelete ? null : (
+      <button
+        aria-label={t("home.composer.removeAttachmentAria")}
+        className="absolute top-0.5 right-0.5 z-sticky flex size-11 items-center justify-center"
+        onClick={(event) => {
+          stopEventPropagation(event);
+          handleRemoveAttachment(attachment);
+        }}
+        type="button"
+      >
+        <span className="flex size-7 items-center justify-center rounded-full bg-black/70 text-white shadow-card ring-1 ring-white/25 backdrop-blur-sm">
+          <XMarkIcon aria-hidden className="size-icon-sm stroke-[2.25]" />
+        </span>
+      </button>
+    );
 
-  return attachmentsLength !== 0 ? (
-    <div
-      className={cn(getClass(attachmentsLength)?.row, "mt-3 grid gap-2", "m-5")}
-    >
-      {slicedAttachments?.map((attachment: NewAttachment, index: number) => {
-        const isImage = attachment.type === "Image";
-        const isAudio = attachment.type === "Audio";
-        const isVideo = attachment.type === "Video";
+  if (attachmentsLength === 0) {
+    return null;
+  }
 
-        return (
+  if (isImagesOnlyGrid && imageFrame) {
+    return (
+      <div className={COMPOSER_ATTACHMENTS_OUTER_CLASS}>
+        <div
+          className={ATTACHMENT_MEDIA_SHELL_CLASS}
+          style={getFeedMediaFrameStyle(imageFrame, mediaFrameTier)}
+        >
           <div
             className={cn(
-              isImage && getClass(attachmentsLength)?.aspect,
-              attachmentsLength === 3 && index === 0 && "row-span-2",
-              {
-                "w-2/3": isImage && attachmentsLength === 1,
-                "w-full": isAudio || isVideo
-              },
-              "relative"
+              "grid h-full min-h-0 w-full",
+              ATTACHMENT_MOSAIC_GAP_CLASS,
+              getAttachmentGridClass(attachmentsLength)
             )}
-            key={attachment.id}
-            onClick={stopEventPropagation}
           >
-            {isVideo ? (
-              <>
-                <video
-                  className="w-full overflow-hidden rounded-xl"
-                  controls
-                  controlsList="nodownload noplaybackrate"
-                  disablePictureInPicture
-                  disableRemotePlayback
-                  ref={videoRef}
-                  src={attachment.previewUri}
-                />
-                <ChooseThumbnail />
-              </>
-            ) : isAudio ? (
-              <Audio isNew poster="" src={attachment.previewUri} />
-            ) : isImage ? (
-              <Image
-                alt={attachment.previewUri}
-                className="cursor-pointer rounded-lg border border-gray-200 bg-gray-100 object-cover dark:border-gray-700 dark:bg-gray-800"
-                height={1000}
-                loading="lazy"
-                onError={({ currentTarget }) => {
-                  currentTarget.src = attachment.previewUri;
-                }}
-                src={attachment.previewUri}
-                width={1000}
-              />
-            ) : null}
-            {!hideDelete && (
-              <div className="absolute top-0 right-0 m-3">
-                <button
-                  className="rounded-full bg-gray-900 p-1.5 opacity-75"
-                  onClick={() => handleRemoveAttachment(attachment)}
-                  type="button"
+            {slicedAttachments.map((attachment, index) => {
+              const isGif = isGifAttachment(attachment);
+
+              return (
+                <div
+                  className={cn(
+                    "relative h-full min-h-0 min-w-0 overflow-hidden bg-transparent",
+                    attachmentsLength > 1 &&
+                      ATTACHMENT_MOSAIC_CELL_RADIUS_CLASS,
+                    getAttachmentCellClass(attachmentsLength, index)
+                  )}
+                  key={attachment.id}
+                  onClick={stopEventPropagation}
                 >
-                  <XMarkIcon className="size-4 text-white" />
-                </button>
-              </div>
-            )}
+                  <AttachmentImageTile
+                    alt={
+                      isGif
+                        ? `${t("common.attachmentAlt")}. ${t("home.composer.gif")}`
+                        : t("common.attachmentAlt")
+                    }
+                    aspectHeight={imageFrame.aspectHeight}
+                    aspectWidth={imageFrame.aspectWidth}
+                    height={attachment.height}
+                    layoutReserveAspect={isSingleImage}
+                    loading="eager"
+                    objectFit={isSingleImage ? "contain" : "cover"}
+                    onError={({ currentTarget }) => {
+                      if (
+                        attachment.uri &&
+                        currentTarget.src !== attachment.uri
+                      ) {
+                        currentTarget.src = attachment.uri;
+                        return;
+                      }
+
+                      currentTarget.src = attachment.previewUri;
+                    }}
+                    onNaturalSize={
+                      index === 0 && isSingleImage
+                        ? handlePrimaryNaturalSize
+                        : undefined
+                    }
+                    showBlurBackdrop={false}
+                    src={
+                      isGif
+                        ? (attachment.uri ?? attachment.previewUri)
+                        : attachment.previewUri
+                    }
+                    width={attachment.width}
+                  />
+                  {isGif ? <GifBadge label={t("home.composer.gif")} /> : null}
+                  {removeButton(attachment)}
+                </div>
+              );
+            })}
           </div>
-        );
-      })}
+        </div>
+      </div>
+    );
+  }
+
+  if (videoAttachment && videoFrame) {
+    return (
+      <div className={COMPOSER_ATTACHMENTS_OUTER_CLASS}>
+        <div
+          className={cn(ATTACHMENT_MEDIA_SHELL_CLASS, "relative")}
+          onClick={stopEventPropagation}
+          style={getFeedMediaFrameStyle(videoFrame, mediaFrameTier)}
+        >
+          <video
+            className="h-full w-full object-cover"
+            controls
+            controlsList="nodownload noplaybackrate"
+            disablePictureInPicture
+            disableRemotePlayback
+            ref={videoRef}
+            src={videoAttachment.previewUri}
+          />
+          {removeButton(videoAttachment)}
+        </div>
+        <div className="mt-2">
+          <ChooseThumbnail />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={COMPOSER_ATTACHMENTS_OUTER_CLASS}>
+      <div className="grid w-full min-w-0 max-w-full gap-2">
+        {slicedAttachments.map((attachment) => {
+          if (attachment.type === "Audio") {
+            return (
+              <div
+                className="relative w-full overflow-hidden"
+                key={attachment.id}
+                onClick={stopEventPropagation}
+              >
+                <Suspense fallback={null}>
+                  <Audio isNew poster="" src={attachment.previewUri} />
+                </Suspense>
+                {removeButton(attachment)}
+              </div>
+            );
+          }
+
+          return null;
+        })}
+      </div>
     </div>
-  ) : null;
+  );
 };
 
 export default memo(NewAttachments);

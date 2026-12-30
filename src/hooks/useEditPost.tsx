@@ -1,6 +1,7 @@
 import { useApolloClient } from "@apollo/client";
 import { useCallback } from "react";
 import { toast } from "sonner";
+import { useLocale } from "@/hooks/useLocale";
 import {
   PostDocument,
   useEditPostMutation,
@@ -17,48 +18,43 @@ interface EditPostProps {
 }
 
 const useEditPost = ({ onCompleted, onError }: EditPostProps) => {
+  const { t } = useLocale();
   const handleTransactionLifecycle = useTransactionLifecycle();
   const { editingPost, setEditingPost } = usePostStore();
   const waitForTransactionToComplete = useWaitForTransactionToComplete();
-  const [getPost] = usePostLazyQuery();
+  const [getPost] = usePostLazyQuery({
+    fetchPolicy: "cache-and-network"
+  });
   const { cache } = useApolloClient();
 
-  const updateCache = useCallback(
-    async (toastId: string | number) => {
-      const { data } = await getPost({
-        fetchPolicy: "cache-and-network",
-        variables: { request: { post: editingPost?.id } }
-      });
+  const refreshPost = useCallback(async () => {
+    const { data } = await getPost({
+      variables: { request: { post: editingPost?.id } }
+    });
 
-      if (!data?.post) {
-        toast.error("Post is still processing. Please refresh in a moment.", {
-          id: toastId
-        });
-        return;
-      }
-
-      setEditingPost(undefined);
-      toast.success("Post edited successfully!", { id: toastId });
+    if (data?.post) {
       cache.writeQuery({
         data: { post: data.post },
         query: PostDocument,
         variables: { request: { post: data.post.id } }
       });
-    },
-    [getPost, cache, editingPost]
-  );
+    }
+  }, [getPost, cache, editingPost]);
 
   const onCompletedWithTransaction = useCallback(
     (hash: string) => {
-      const toastId = toast.loading("Editing post...");
-      waitForTransactionToComplete(hash)
-        .then(() => updateCache(toastId))
+      const toastId = toast.loading(t("common.loader.editingPost"));
+      waitForTransactionToComplete(hash, { onIndexed: refreshPost })
+        .then(() => {
+          setEditingPost(undefined);
+          toast.success(t("shared.post.editedSuccess"), { id: toastId });
+        })
         .catch(() => {
-          toast.error("Post editing failed", { id: toastId });
+          toast.error(t("shared.post.editingFailed"), { id: toastId });
         });
       return onCompleted();
     },
-    [waitForTransactionToComplete, updateCache, onCompleted]
+    [waitForTransactionToComplete, refreshPost, setEditingPost, onCompleted, t]
   );
 
   // Onchain mutations

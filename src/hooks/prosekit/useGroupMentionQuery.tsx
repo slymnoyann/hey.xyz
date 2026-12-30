@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { withoutHiddenGroups } from "@/helpers/hiddenGroups";
 import { GroupsOrderBy, useGroupsLazyQuery } from "@/indexer/generated";
 
 const SUGGESTION_LIST_LENGTH_LIMIT = 5;
@@ -31,7 +32,7 @@ const useGroupMentionQuery = (query: string): MentionGroup[] => {
       const search = data?.groups;
       const groupsSearchResult = search;
       const groups = groupsSearchResult?.items;
-      const groupsResults = (groups ?? []).map(
+      const groupsResults = withoutHiddenGroups(groups ?? []).map(
         (group): MentionGroup => ({
           address: group.address,
           icon: group.metadata?.icon,

@@ -1,0 +1,18 @@
+/* A week of earnings grows out of its baseline, day after day. */
+@keyframes wallet-bar-in {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.wallet-bar {
+  transform-origin: bottom;
+  animation: wallet-bar-in var(--motion-duration-slow) var(--motion-ease)
+    calc(var(--wallet-day, 0) * 30ms) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wallet-bar {
+    animation: none;
+  }
+}

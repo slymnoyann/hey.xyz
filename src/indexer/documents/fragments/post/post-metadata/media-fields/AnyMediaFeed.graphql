@@ -1,0 +1,18 @@
+fragment AnyMediaFeed on AnyMedia {
+  ... on MediaVideo {
+    item
+    cover(request: { preferTransform: { widthBased: { width: 1000 } } })
+    width
+    height
+    license
+  }
+  ... on MediaImage {
+    ...MediaImageFeed
+  }
+  ... on MediaAudio {
+    artist
+    item
+    cover(request: { preferTransform: { widthBased: { width: 1000 } } })
+    license
+  }
+}

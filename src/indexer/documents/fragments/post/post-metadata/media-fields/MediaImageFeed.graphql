@@ -1,0 +1,3 @@
+fragment MediaImageFeed on MediaImage {
+  ...MediaImage
+}

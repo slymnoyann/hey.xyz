@@ -1,5 +1,9 @@
 fragment MediaVideo on MediaVideo {
   item
-  cover
+  cover(request: { preferTransform: { widthBased: { width: 1000 } } })
+  duration
+  durationSeconds
   license
+  width
+  height
 }

@@ -1,0 +1,19 @@
+{
+  "accountsCursor": null,
+  "accountsSyncComplete": false,
+  "generatedAt": null,
+  "groupAddresses": [],
+  "groupsCursor": null,
+  "groupsSyncComplete": false,
+  "ignoredPostSlugs": [],
+  "lastFullSyncAt": null,
+  "postSlugs": [],
+  "postsCatchUpIncomplete": false,
+  "postsCatchUpMinPages": 0,
+  "profileCreatedAts": {},
+  "profilePaths": [],
+  "pruneGroupCursor": null,
+  "pruneGroupsComplete": false,
+  "pruneProfileCursor": null,
+  "pruneProfilesComplete": false
+}

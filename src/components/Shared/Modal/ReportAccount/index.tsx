@@ -1,38 +1,41 @@
 import { CheckCircleIcon } from "@heroicons/react/24/solid";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { z } from "zod";
 import SingleAccount from "@/components/Shared/Account/SingleAccount";
-import {
-  Button,
-  Card,
-  EmptyState,
-  ErrorMessage,
-  Form,
-  Select,
-  TextArea,
-  useZodForm
-} from "@/components/Shared/UI";
-import convertToTitleCase from "@/helpers/convertToTitleCase";
+import Button from "@/components/Shared/UI/Button";
+import Card from "@/components/Shared/UI/Card";
+import EmptyState from "@/components/Shared/UI/EmptyState";
+import ErrorMessage from "@/components/Shared/UI/ErrorMessage";
+import { Form, useZodForm } from "@/components/Shared/UI/Form";
+import Select from "@/components/Shared/UI/Select";
+import TextArea from "@/components/Shared/UI/TextArea";
 import errorToast from "@/helpers/errorToast";
+import { getAccountReportReasonLabelKey } from "@/helpers/reportReasonLabels";
 import stopEventPropagation from "@/helpers/stopEventPropagation";
+import { useLocale } from "@/hooks/useLocale";
 import {
   type AccountFragment,
   AccountReportReason,
   useReportAccountMutation
 } from "@/indexer/generated";
 
-const ValidationSchema = z.object({
-  additionalComment: z.string().max(260, {
-    message: "Additional comments should not exceed 260 characters"
-  })
-});
-
 interface ReportAccountProps {
   account?: AccountFragment;
 }
 
 const ReportAccount = ({ account }: ReportAccountProps) => {
+  const { t } = useLocale();
   const [reason, setReason] = useState("");
+
+  const ValidationSchema = useMemo(
+    () =>
+      z.object({
+        additionalComment: z.string().max(260, {
+          message: t("shared.report.validation.commentMax")
+        })
+      }),
+    [t]
+  );
 
   const form = useZodForm({
     schema: ValidationSchema
@@ -64,8 +67,8 @@ const ReportAccount = ({ account }: ReportAccountProps) => {
       {data?.reportAccount === null ? (
         <EmptyState
           hideCard
-          icon={<CheckCircleIcon className="size-14" />}
-          message="Account reported"
+          icon={<CheckCircleIcon className="size-icon-hero" />}
+          message={t("shared.report.successAccount")}
         />
       ) : account ? (
         <div className="p-5">
@@ -80,33 +83,27 @@ const ReportAccount = ({ account }: ReportAccountProps) => {
           <div className="divider my-5" />
           <Form className="space-y-4" form={form} onSubmit={reportAccount}>
             {error ? (
-              <ErrorMessage error={error} title="Failed to report" />
+              <ErrorMessage error={error} title={t("shared.report.failed")} />
             ) : null}
             <div>
-              <div className="label">Type</div>
+              <div className="label">{t("shared.report.type")}</div>
               <Select
                 onChange={(value) => setReason(value)}
-                options={[
-                  {
-                    disabled: true,
-                    label: "Select type",
-                    value: "Select type"
-                  },
-                  ...Object.entries(AccountReportReason).map(
-                    ([key, value]) => ({
-                      label: convertToTitleCase(key),
-                      selected: reason === value,
-                      value
-                    })
-                  )
-                ]}
+                options={Object.entries(AccountReportReason).map(
+                  ([key, value]) => ({
+                    label: t(getAccountReportReasonLabelKey(key)),
+                    selected: reason === value,
+                    value
+                  })
+                )}
+                placeholder={t("shared.report.selectType")}
               />
             </div>
             {reason ? (
               <>
                 <TextArea
-                  label="Description"
-                  placeholder="Please provide additional details"
+                  label={t("shared.report.description")}
+                  placeholder={t("shared.report.descriptionPlaceholder")}
                   {...form.register("additionalComment")}
                 />
                 <Button
@@ -115,7 +112,7 @@ const ReportAccount = ({ account }: ReportAccountProps) => {
                   loading={loading}
                   type="submit"
                 >
-                  Report
+                  {t("shared.report.submit")}
                 </Button>
               </>
             ) : null}

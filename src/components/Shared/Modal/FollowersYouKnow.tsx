@@ -1,14 +1,16 @@
 import { UsersIcon } from "@heroicons/react/24/outline";
 import { motion } from "motion/react";
 import { useCallback } from "react";
-import { Virtualizer } from "virtua";
 import SingleAccount from "@/components/Shared/Account/SingleAccount";
+import ListLoadMoreFooter from "@/components/Shared/ListLoadMoreFooter";
 import AccountListShimmer from "@/components/Shared/Shimmer/AccountListShimmer";
-import { EmptyState, ErrorMessage } from "@/components/Shared/UI";
+import EmptyState from "@/components/Shared/UI/EmptyState";
+import ErrorMessage from "@/components/Shared/UI/ErrorMessage";
 import cn from "@/helpers/cn";
-import useLoadMoreOnIntersect from "@/hooks/useLoadMoreOnIntersect";
+import { useLocale } from "@/hooks/useLocale";
 import {
   type FollowersYouKnowRequest,
+  PageSize,
   useFollowersYouKnowQuery
 } from "@/indexer/generated";
 import { useAccountStore } from "@/store/persisted/useAccountStore";
@@ -20,10 +22,12 @@ interface FollowersYouKnowProps {
 }
 
 const FollowersYouKnow = ({ username, address }: FollowersYouKnowProps) => {
+  const { t } = useLocale();
   const { currentAccount } = useAccountStore();
 
   const request: FollowersYouKnowRequest = {
     observer: currentAccount?.address,
+    pageSize: PageSize.Fifty,
     target: address
   };
 
@@ -44,8 +48,6 @@ const FollowersYouKnow = ({ username, address }: FollowersYouKnowProps) => {
     }
   }, [fetchMore, hasMore, pageInfo?.next, request]);
 
-  const loadMoreRef = useLoadMoreOnIntersect(handleEndReached);
-
   if (loading) {
     return <AccountListShimmer />;
   }
@@ -54,11 +56,11 @@ const FollowersYouKnow = ({ username, address }: FollowersYouKnowProps) => {
     return (
       <EmptyState
         hideCard
-        icon={<UsersIcon className="size-8" />}
+        icon={<UsersIcon className="size-icon-3xl" />}
         message={
           <div>
             <span className="mr-1 font-bold">{username}</span>
-            <span>doesn't have any mutual followers.</span>
+            <span>{t("account.followersModal.mutualEmpty")}</span>
           </div>
         }
       />
@@ -70,40 +72,42 @@ const FollowersYouKnow = ({ username, address }: FollowersYouKnowProps) => {
       <ErrorMessage
         className="m-5"
         error={error}
-        title="Failed to load mutual followers"
+        title={t("shared.followers.failedToLoadMutual")}
       />
     );
   }
 
   return (
     <div className="max-h-[80vh] overflow-y-auto">
-      <Virtualizer>
-        {followersYouKnow.map((follower, index) => (
-          <motion.div
-            animate="visible"
-            className={cn(
-              "divider p-5",
-              index === followersYouKnow.length - 1 && "border-b-0"
-            )}
-            initial="hidden"
-            key={follower.follower.address}
-            variants={accountsList}
-          >
-            <SingleAccount
-              account={follower.follower}
-              hideFollowButton={
-                currentAccount?.address === follower.follower.address
-              }
-              hideUnfollowButton={
-                currentAccount?.address === follower.follower.address
-              }
-              showBio
-              showUserPreview={false}
-            />
-          </motion.div>
-        ))}
-        {hasMore && <span ref={loadMoreRef} />}
-      </Virtualizer>
+      {followersYouKnow.map((follower, index) => (
+        <motion.div
+          animate="visible"
+          className={cn(
+            "divider p-5",
+            index === followersYouKnow.length - 1 && "border-b-0"
+          )}
+          initial="hidden"
+          key={follower.follower.address}
+          variants={accountsList}
+        >
+          <SingleAccount
+            account={follower.follower}
+            hideFollowButton={
+              currentAccount?.address === follower.follower.address
+            }
+            hideUnfollowButton={
+              currentAccount?.address === follower.follower.address
+            }
+            showBio
+            showUserPreview={false}
+          />
+        </motion.div>
+      ))}
+      <ListLoadMoreFooter
+        compact
+        hasMore={Boolean(hasMore)}
+        onLoadMore={handleEndReached}
+      />
     </div>
   );
 };

@@ -1,8 +1,14 @@
 import Slug from "@/components/Shared/Slug";
-import { H3, Image } from "@/components/Shared/UI";
+import Image from "@/components/Shared/UI/Image";
 import { STATIC_IMAGES_URL } from "@/data/constants";
 import getAccount from "@/helpers//getAccount";
+import cn from "@/helpers/cn";
+import { SURFACE_WELL_CLASS } from "@/helpers/surfaceLayers";
 import type { AccountFragment } from "@/indexer/generated";
+import {
+  PROFILE_AVATAR_OVERLAP_CLASS,
+  PROFILE_DETAILS_CLASS
+} from "./profileLayout";
 
 interface DeletedDetailsProps {
   account: AccountFragment;
@@ -12,21 +18,29 @@ const DeletedDetails = ({ account }: DeletedDetailsProps) => {
   const { name, username } = getAccount(account);
 
   return (
-    <div className="space-y-5 px-5 md:px-0">
-      <div className="relative -mt-14 ml-5 size-20 sm:-mt-24 sm:size-36">
+    <div className={PROFILE_DETAILS_CLASS}>
+      <div className={PROFILE_AVATAR_OVERLAP_CLASS}>
         <Image
-          alt={account.address}
-          className="size-20 rounded-xl bg-gray-200 ring-3 ring-gray-50 sm:size-36 dark:bg-gray-700 dark:ring-black"
-          height={128}
+          alt=""
+          className={cn(
+            "size-24",
+            SURFACE_WELL_CLASS,
+            "ring-2 ring-white sm:size-28 dark:ring-surface-raised"
+          )}
+          height={112}
           src={`${STATIC_IMAGES_URL}/suspended.png`}
-          width={128}
+          width={112}
         />
       </div>
-      <div className="space-y-1 py-2">
-        <H3 className="truncate">{name}</H3>
-        <div>
-          <Slug className="text-sm sm:text-base" slug={username} />
-        </div>
+      <div className="mt-3 space-y-1">
+        <p className="truncate font-bold text-lg leading-tight sm:text-2xl">
+          {name}
+        </p>
+        <Slug
+          className="text-sm text-text-secondary"
+          prefix="@"
+          slug={username}
+        />
       </div>
     </div>
   );

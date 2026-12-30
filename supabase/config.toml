@@ -1,0 +1,92 @@
+project_id = "hey"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[studio]
+enabled = true
+port = 54323
+
+[local_smtp]
+enabled = true
+port = 54324
+
+[storage]
+enabled = true
+file_size_limit = "50MiB"
+
+[auth]
+enabled = true
+site_url = "http://127.0.0.1:4783"
+additional_redirect_urls = ["http://127.0.0.1:4783"]
+jwt_expiry = 3600
+enable_signup = true
+
+[functions.translate]
+verify_jwt = false
+
+[functions.discover-rank]
+verify_jwt = false
+
+[functions.across-bridge]
+verify_jwt = false
+
+[functions.sync-premium-members]
+verify_jwt = false
+
+[functions.hey-rss-auto-post]
+verify_jwt = false
+
+[functions.sync-author-payouts]
+verify_jwt = false
+
+[functions.register-referral]
+verify_jwt = false
+
+[functions.record-post-views]
+verify_jwt = false
+
+[functions.muted-words]
+verify_jwt = false
+
+[functions.daily-hp-claim]
+verify_jwt = false
+
+[functions.web3-bio-profile]
+verify_jwt = false
+
+[functions.relay-trade]
+verify_jwt = false
+
+[functions.uniswap-trade]
+verify_jwt = false
+
+[functions.zerox-trade]
+verify_jwt = false
+
+[functions.lifi]
+verify_jwt = false
+
+[functions.gaszip]
+verify_jwt = false
+
+[functions.relay-bridge]
+verify_jwt = false
+
+[functions.across]
+verify_jwt = false
+
+[functions.stock-pnl]
+verify_jwt = false
+
+[functions.hey-market-signals]
+verify_jwt = false

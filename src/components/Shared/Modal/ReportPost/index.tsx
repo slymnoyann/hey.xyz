@@ -1,32 +1,35 @@
 import { CheckCircleIcon } from "@heroicons/react/24/solid";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { z } from "zod";
-import {
-  Button,
-  EmptyState,
-  ErrorMessage,
-  Form,
-  Select,
-  TextArea,
-  useZodForm
-} from "@/components/Shared/UI";
-import convertToTitleCase from "@/helpers/convertToTitleCase";
+import Button from "@/components/Shared/UI/Button";
+import EmptyState from "@/components/Shared/UI/EmptyState";
+import ErrorMessage from "@/components/Shared/UI/ErrorMessage";
+import { Form, useZodForm } from "@/components/Shared/UI/Form";
+import Select from "@/components/Shared/UI/Select";
+import TextArea from "@/components/Shared/UI/TextArea";
 import errorToast from "@/helpers/errorToast";
+import { getPostReportReasonLabelKey } from "@/helpers/reportReasonLabels";
 import stopEventPropagation from "@/helpers/stopEventPropagation";
+import { useLocale } from "@/hooks/useLocale";
 import { PostReportReason, useReportPostMutation } from "@/indexer/generated";
-
-const ValidationSchema = z.object({
-  additionalComment: z.string().max(260, {
-    message: "Additional comments should not exceed 260 characters"
-  })
-});
 
 interface ReportPostProps {
   postId?: string;
 }
 
 const ReportPost = ({ postId }: ReportPostProps) => {
+  const { t } = useLocale();
   const [reason, setReason] = useState("");
+
+  const ValidationSchema = useMemo(
+    () =>
+      z.object({
+        additionalComment: z.string().max(260, {
+          message: t("shared.report.validation.commentMax")
+        })
+      }),
+    [t]
+  );
 
   const form = useZodForm({
     schema: ValidationSchema
@@ -56,38 +59,34 @@ const ReportPost = ({ postId }: ReportPostProps) => {
       {data?.reportPost === null ? (
         <EmptyState
           hideCard
-          icon={<CheckCircleIcon className="size-14" />}
-          message="Post reported"
+          icon={<CheckCircleIcon className="size-icon-hero" />}
+          message={t("shared.report.successPost")}
         />
       ) : postId ? (
         <div className="p-5">
           <Form className="space-y-4" form={form} onSubmit={reportPost}>
             {error ? (
-              <ErrorMessage error={error} title="Failed to report" />
+              <ErrorMessage error={error} title={t("shared.report.failed")} />
             ) : null}
             <div>
-              <div className="label">Type</div>
+              <div className="label">{t("shared.report.type")}</div>
               <Select
                 onChange={(value) => setReason(value)}
-                options={[
-                  {
-                    disabled: true,
-                    label: "Select type",
-                    value: "Select type"
-                  },
-                  ...Object.entries(PostReportReason).map(([key, value]) => ({
-                    label: convertToTitleCase(key),
+                options={Object.entries(PostReportReason).map(
+                  ([key, value]) => ({
+                    label: t(getPostReportReasonLabelKey(key)),
                     selected: reason === value,
                     value
-                  }))
-                ]}
+                  })
+                )}
+                placeholder={t("shared.report.selectType")}
               />
             </div>
             {reason ? (
               <>
                 <TextArea
-                  label="Description"
-                  placeholder="Please provide additional details"
+                  label={t("shared.report.description")}
+                  placeholder={t("shared.report.descriptionPlaceholder")}
                   {...form.register("additionalComment")}
                 />
                 <Button
@@ -96,7 +95,7 @@ const ReportPost = ({ postId }: ReportPostProps) => {
                   loading={loading}
                   type="submit"
                 >
-                  Report
+                  {t("shared.report.submit")}
                 </Button>
               </>
             ) : null}

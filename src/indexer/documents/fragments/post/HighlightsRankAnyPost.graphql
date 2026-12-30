@@ -1,0 +1,5 @@
+fragment HighlightsRankAnyPost on AnyPost {
+  ... on Post {
+    ...HighlightsRankPost
+  }
+}

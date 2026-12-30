@@ -22,13 +22,27 @@
       "!**/.expo",
       "!**/.claude",
       "!**/dist",
+      "!**/dist-diag",
+      "!**/dist-ssr",
       "!**/artifacts",
       "!**/node_modules",
+      "!**/vendor",
       "!**/.git",
       "!**/cache",
+      "!**/tmp",
+      "!**/test-results",
       "!**/generated.ts",
       "!**/expo-env.d.ts",
-      "!**/package.json"
+      "!**/package.json",
+      "!**/public/emojis",
+      "!**/public/og",
+      "!**/public/hey-prerender.css",
+      "!**/public/widgets.js",
+      "!**/script/data/**/*.json",
+      "!**/script/translation-eval/results",
+      "!**/script/translation-eval/baseline.json",
+      "!**/supabase/.temp",
+      "!**/script/data/sitemap-state.json"
     ]
   },
   "formatter": {
@@ -92,5 +106,57 @@
         "noUnknownAtRules": "off"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "assist": {
+        "actions": {
+          "source": {
+            "useSortedKeys": "off"
+          }
+        }
+      },
+      "includes": ["src/i18n/overrides/sourceHashes.json"]
+    },
+    {
+      "includes": ["src/transitions-dev.css"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noImportantStyles": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/styles.css"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noImportantStyles": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["index.html"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noArguments": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/components/Shared/Share/ShareChannelList.tsx"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noSvgWithoutTitle": "off"
+          }
+        }
+      }
+    }
+  ]
 }

@@ -1,6 +1,15 @@
 import { ApolloLink, fromPromise, toPromise } from "@apollo/client";
-import { hydrateAuthTokens, signOut } from "@/store/persisted/useAuthStore";
-import { isTokenExpiringSoon, refreshTokens } from "./tokenManager";
+import { isAccessTokenUsable } from "@/helpers/earlySession";
+import { endHeySession } from "@/helpers/endHeySession";
+import { shouldEndHeySession } from "@/helpers/sessionAuthError";
+import { hydrateAuthTokens } from "@/store/persisted/useAuthStore";
+import { refreshTokens, renewDueToken } from "./tokenManager";
+
+const endSessionIfRefused = (error: unknown): void => {
+  if (shouldEndHeySession(error)) {
+    endHeySession({ reloadTabs: false });
+  }
+};
 
 const authLink = new ApolloLink((operation, forward) => {
   const { accessToken, refreshToken } = hydrateAuthTokens();
@@ -9,9 +18,8 @@ const authLink = new ApolloLink((operation, forward) => {
     return forward(operation);
   }
 
-  const isExpiringSoon = isTokenExpiringSoon(accessToken);
-
-  if (!isExpiringSoon) {
+  if (isAccessTokenUsable(accessToken)) {
+    renewDueToken(accessToken, refreshToken).catch(endSessionIfRefused);
     operation.setContext({
       headers: { "X-Access-Token": accessToken }
     });
@@ -28,7 +36,7 @@ const authLink = new ApolloLink((operation, forward) => {
         return toPromise(forward(operation));
       })
       .catch((error) => {
-        signOut();
+        endSessionIfRefused(error);
         throw error;
       })
   );

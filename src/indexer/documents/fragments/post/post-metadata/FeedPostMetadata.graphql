@@ -1,0 +1,202 @@
+fragment FeedImageMetadata on ImageMetadata {
+  id
+  content
+  contentWarning
+  attachments {
+    ...AnyMediaFeed
+  }
+  image {
+    ...MediaImageFeed
+  }
+}
+
+fragment FeedVideoMetadata on VideoMetadata {
+  id
+  content
+  contentWarning
+  video {
+    item
+    cover(request: { preferTransform: { widthBased: { width: 1000 } } })
+    width
+    height
+    license
+  }
+  attachments {
+    ...AnyMediaFeed
+  }
+}
+
+fragment FeedAudioMetadata on AudioMetadata {
+  id
+  title
+  content
+  contentWarning
+  audio {
+    artist
+    item
+    cover(request: { preferTransform: { widthBased: { width: 1000 } } })
+    license
+  }
+  attachments {
+    ...AnyMediaFeed
+  }
+}
+
+fragment FeedLinkMetadata on LinkMetadata {
+  id
+  content
+  contentWarning
+  sharingLink
+  attachments {
+    ...AnyMediaFeed
+  }
+}
+
+fragment FeedArticleMetadata on ArticleMetadata {
+  id
+  title
+  content
+  contentWarning
+  attachments {
+    ...AnyMediaFeed
+  }
+}
+
+fragment FeedLivestreamMetadata on LivestreamMetadata {
+  id
+  playbackUrl
+  liveUrl
+  content
+  contentWarning
+  attachments {
+    ...AnyMediaFeed
+  }
+}
+
+fragment FeedTextOnlyMetadata on TextOnlyMetadata {
+  id
+  content
+  contentWarning
+}
+
+fragment FeedStoryMetadata on StoryMetadata {
+  id
+  content
+  contentWarning
+}
+
+fragment FeedEmbedMetadata on EmbedMetadata {
+  id
+  content
+  contentWarning
+  embed
+  attachments {
+    ...AnyMediaFeed
+  }
+}
+
+fragment FeedMintMetadata on MintMetadata {
+  id
+  content
+  contentWarning
+  mintLink
+  attachments {
+    ...AnyMediaFeed
+  }
+}
+
+fragment FeedCheckingInMetadata on CheckingInMetadata {
+  id
+  content
+  contentWarning
+  attachments {
+    ...AnyMediaFeed
+  }
+}
+
+fragment FeedSpaceMetadata on SpaceMetadata {
+  id
+  content
+  contentWarning
+  attachments {
+    ...AnyMediaFeed
+  }
+}
+
+fragment FeedThreeDMetadata on ThreeDMetadata {
+  id
+  content
+  contentWarning
+  attachments {
+    ...AnyMediaFeed
+  }
+}
+
+fragment FeedTransactionMetadata on TransactionMetadata {
+  id
+  content
+  contentWarning
+  txHash
+  chainId
+  type
+  attachments {
+    ...AnyMediaFeed
+  }
+}
+
+fragment FeedEventMetadata on EventMetadata {
+  id
+  content
+  contentWarning
+  attachments {
+    ...AnyMediaFeed
+  }
+}
+
+fragment FeedPostMetadata on PostMetadata {
+  ... on VideoMetadata {
+    ...FeedVideoMetadata
+  }
+  ... on ArticleMetadata {
+    ...FeedArticleMetadata
+  }
+  ... on AudioMetadata {
+    ...FeedAudioMetadata
+  }
+  ... on ImageMetadata {
+    ...FeedImageMetadata
+  }
+  ... on LinkMetadata {
+    ...FeedLinkMetadata
+  }
+  ... on LivestreamMetadata {
+    ...FeedLivestreamMetadata
+  }
+  ... on MintMetadata {
+    ...FeedMintMetadata
+  }
+  ... on TextOnlyMetadata {
+    ...FeedTextOnlyMetadata
+  }
+  ... on CheckingInMetadata {
+    ...FeedCheckingInMetadata
+  }
+  ... on SpaceMetadata {
+    ...FeedSpaceMetadata
+  }
+  ... on StoryMetadata {
+    ...FeedStoryMetadata
+  }
+  ... on ThreeDMetadata {
+    ...FeedThreeDMetadata
+  }
+  ... on EmbedMetadata {
+    ...FeedEmbedMetadata
+  }
+  ... on TransactionMetadata {
+    ...FeedTransactionMetadata
+  }
+  ... on EventMetadata {
+    ...FeedEventMetadata
+  }
+}

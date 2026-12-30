@@ -4,7 +4,7 @@ fragment PostActionExecutedNotification on PostActionExecutedNotification {
     ... on SimpleCollectPostActionExecuted {
       executedAt
       executedBy {
-        ...Account
+        ...AccountLite
       }
       action {
         payToCollect {
@@ -15,7 +15,7 @@ fragment PostActionExecutedNotification on PostActionExecutedNotification {
     ... on TippingPostActionExecuted {
       executedAt
       executedBy {
-        ...Account
+        ...AccountLite
       }
       tipAmount {
         ...PayableAmount
@@ -24,7 +24,7 @@ fragment PostActionExecutedNotification on PostActionExecutedNotification {
     ... on UnknownPostActionExecuted {
       executedAt
       executedBy {
-        ...Account
+        ...AccountLite
       }
       action {
         ...UnknownPostAction
@@ -32,6 +32,6 @@ fragment PostActionExecutedNotification on PostActionExecutedNotification {
     }
   }
   post {
-    ...Post
+    ...NotificationPost
   }
 }

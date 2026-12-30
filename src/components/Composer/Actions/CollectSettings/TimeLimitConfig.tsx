@@ -1,8 +1,9 @@
 import { ClockIcon } from "@heroicons/react/24/outline";
-import dayjs from "dayjs";
 import { motion } from "motion/react";
 import ToggleWithHelper from "@/components/Shared/ToggleWithHelper";
-import { RangeSlider } from "@/components/Shared/UI";
+import RangeSlider from "@/components/Shared/UI/RangeSlider";
+import formatLocalizedDateTime from "@/helpers/datetime/formatLocalizedDateTime";
+import { useLocale } from "@/hooks/useLocale";
 import { useCollectActionStore } from "@/store/non-persisted/post/useCollectActionStore";
 import type { CollectActionType } from "@/types/hey";
 import { EXPANSION_EASE } from "@/variants";
@@ -11,21 +12,31 @@ interface TimeLimitConfigProps {
   setCollectType: (data: CollectActionType) => void;
 }
 
+const MS_PER_DAY = 86_400_000;
+
+const addDaysFromNow = (days: number): string =>
+  new Date(Date.now() + days * MS_PER_DAY).toISOString();
+
+const daysFromNow = (isoDate: string): number =>
+  Math.max(
+    1,
+    Math.round((new Date(isoDate).getTime() - Date.now()) / MS_PER_DAY)
+  );
+
 const TimeLimitConfig = ({ setCollectType }: TimeLimitConfigProps) => {
+  const { t } = useLocale();
   const { collectAction } = useCollectActionStore((state) => state);
 
   return (
     <div className="mt-5">
       <ToggleWithHelper
-        description="Limit collecting to specific period of time"
-        heading="Time limit"
-        icon={<ClockIcon className="size-5" />}
+        description={t("home.composer.collect.timeLimitDescription")}
+        heading={t("home.composer.collect.timeLimitHeading")}
+        icon={<ClockIcon className="size-icon-lg" />}
         on={Boolean(collectAction.endsAt)}
         setOn={() =>
           setCollectType({
-            endsAt: collectAction.endsAt
-              ? null
-              : dayjs().add(1, "day").toISOString()
+            endsAt: collectAction.endsAt ? null : addDaysFromNow(1)
           })
         }
       />
@@ -41,21 +52,17 @@ const TimeLimitConfig = ({ setCollectType }: TimeLimitConfigProps) => {
           }}
         >
           <div>
-            Number of days -{" "}
-            <b>
-              {dayjs(collectAction.endsAt).format("MMM D, YYYY - h:mm:ss A")}
-            </b>
+            {t("home.composer.collect.numberOfDays")}{" "}
+            <b>{formatLocalizedDateTime(collectAction.endsAt, "session")}</b>
           </div>
           <RangeSlider
-            defaultValue={[dayjs(collectAction.endsAt).diff(dayjs(), "day")]}
-            displayValue={dayjs(collectAction.endsAt)
-              .diff(dayjs(), "day")
-              .toString()}
+            defaultValue={[daysFromNow(collectAction.endsAt)]}
+            displayValue={daysFromNow(collectAction.endsAt).toString()}
             max={100}
             min={1}
             onValueChange={(value) =>
               setCollectType({
-                endsAt: dayjs().add(Number(value[0]), "day").toISOString()
+                endsAt: addDaysFromNow(Number(value[0]))
               })
             }
             showValueInThumb

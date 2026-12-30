@@ -1,5 +1,7 @@
-import { ArrowsRightLeftIcon } from "@heroicons/react/24/outline";
+import { CONTEXT_ROW_ICON_CLASS } from "@/components/Post/Type/contextRowStyles";
 import Accounts from "@/components/Shared/Account/Accounts";
+import { RepostIcon } from "@/components/Shared/Icons/RepostIcon";
+import { useLocale } from "@/hooks/useLocale";
 import type { AccountFragment } from "@/indexer/generated";
 
 interface RepostedProps {
@@ -7,11 +9,13 @@ interface RepostedProps {
 }
 
 const Reposted = ({ account }: RepostedProps) => {
+  const { t } = useLocale();
+
   return (
-    <div className="mb-3 flex items-center space-x-1 text-[13px] text-gray-500 dark:text-gray-200">
-      <ArrowsRightLeftIcon className="size-4" />
-      <Accounts accounts={[account]} context="reposted" />
-    </div>
+    <>
+      <RepostIcon className={CONTEXT_ROW_ICON_CLASS} />
+      <Accounts accounts={[account]} context={t("post.feed.reposted")} />
+    </>
   );
 };
 

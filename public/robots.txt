@@ -1,2 +1,55 @@
+# Hello! For bulk or automated crawling of Lens content, prefer the Lens API:
+# https://api.lens.xyz/graphql
+# Agent index: https://hey.xyz/llms.txt
+
+# HTTP 429 means slow down. It is not a ban and it is not a 5xx.
+
+User-agent: OAI-SearchBot
+Allow: /
+Allow: /og/cards/
+Allow: /og/server-view/runtime.js
+Disallow: /og/
+
+User-agent: ChatGPT-User
+Allow: /
+Allow: /og/cards/
+Allow: /og/server-view/runtime.js
+Disallow: /og/
+
+User-agent: PerplexityBot
+Allow: /
+Allow: /og/cards/
+Allow: /og/server-view/runtime.js
+Disallow: /og/
+
+User-agent: Claude-SearchBot
+Allow: /
+Allow: /og/cards/
+Allow: /og/server-view/runtime.js
+Disallow: /og/
+
 User-agent: *
 Allow: /
+Disallow: /settings
+Disallow: /notifications
+Disallow: /bookmarks
+Disallow: /wallet
+Disallow: /connect
+Disallow: /groups
+Disallow: /analytics
+Disallow: /*/followers
+Disallow: /*/following
+Disallow: /g/*/members
+Disallow: /g/*/managers
+Disallow: /g/*/settings/
+Disallow: /*?text=
+Disallow: /og/
+Allow: /og/cards/
+Allow: /og/server-view/runtime.js
+
+Sitemap: https://hey.xyz/sitemap-static.xml
+Sitemap: https://hey.xyz/sitemap-profile.xml
+Sitemap: https://hey.xyz/sitemap-group.xml
+Sitemap: https://hey.xyz/sitemap-post.xml
+Sitemap: https://hey.xyz/stocks-sitemap
+Sitemap: https://hey.xyz/bridge-sitemap

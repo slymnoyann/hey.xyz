@@ -1,3 +1,4 @@
+import { getReactionNotificationLatestTimestamp } from "@/helpers/notifications/getReactionNotificationLatestTimestamp";
 import type { AnyNotificationFragment } from "@/types/notifications";
 
 export const getNotificationTimestamp = (
@@ -20,7 +21,7 @@ export const getNotificationTimestamp = (
     case "QuoteNotification":
       return notification.quote.timestamp;
     case "ReactionNotification":
-      return notification.reactions[0]?.reactions[0]?.reactedAt ?? null;
+      return getReactionNotificationLatestTimestamp(notification);
     case "RepostNotification":
       return notification.reposts[0]?.repostedAt ?? null;
     case "TokenDistributedNotification":

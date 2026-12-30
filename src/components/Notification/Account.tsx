@@ -1,37 +1,53 @@
 import { memo } from "react";
+import AccountHoverCard from "@/components/Shared/Account/AccountHoverCard";
 import AccountLink from "@/components/Shared/Account/AccountLink";
-import AccountPreview from "@/components/Shared/Account/AccountPreview";
-import { Image } from "@/components/Shared/UI";
+import AccountNameWithPremiumBadge from "@/components/Shared/Account/AccountNameWithPremiumBadge";
+import { AvatarImage } from "@/components/Shared/UI/Image";
 import getAccount from "@/helpers//getAccount";
 import getAvatar from "@/helpers//getAvatar";
+import cn from "@/helpers/cn";
 import stopEventPropagation from "@/helpers/stopEventPropagation";
-import type { AccountFragment } from "@/indexer/generated";
+import type { AccountLiteFragment } from "@/indexer/generated";
 
 interface NotificationAccountProps {
-  account: AccountFragment;
+  account: AccountLiteFragment;
+}
+
+interface NotificationAccountAvatarProps extends NotificationAccountProps {
+  /** As large as a post's, or one in the line over a sentence. */
+  size: "post" | "row";
 }
 
 export const NotificationAccountAvatar = memo(
-  ({ account }: NotificationAccountProps) => {
+  ({ account, size }: NotificationAccountAvatarProps) => {
     return (
-      <AccountPreview
+      <AccountHoverCard
         address={account.address}
+        className="flex"
         username={account.username?.localName}
       >
         <AccountLink
           account={account}
-          className="rounded-full outline-offset-2"
+          aria-hidden
+          className={cn(
+            "relative flex overflow-hidden rounded-avatar bg-surface-inset outline-none transition-opacity duration-150 ease-standard hover:opacity-90",
+            "after:pointer-events-none after:absolute after:inset-0 after:rounded-avatar after:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)] dark:after:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]",
+            size === "post" ? "size-9 md:size-11" : "size-8"
+          )}
           onClick={stopEventPropagation}
+          // The name in the sentence is the link that is read out and that a
+          // keyboard meets, as in the feed.
+          tabIndex={-1}
         >
-          <Image
-            alt={account.address}
-            className="size-7 rounded-full border border-gray-200 bg-gray-200 sm:size-8 dark:border-gray-700"
-            height={32}
+          <AvatarImage
+            alt=""
+            className="size-full object-cover"
+            height={size === "post" ? 44 : 32}
             src={getAvatar(account)}
-            width={32}
+            width={size === "post" ? 44 : 32}
           />
         </AccountLink>
-      </AccountPreview>
+      </AccountHoverCard>
     );
   }
 );
@@ -39,18 +55,23 @@ export const NotificationAccountAvatar = memo(
 export const NotificationAccountName = memo(
   ({ account }: NotificationAccountProps) => {
     return (
-      <AccountPreview
+      <AccountHoverCard
         address={account.address}
+        className="inline-flex min-w-0 max-w-full"
         username={account.username?.localName}
       >
         <AccountLink
           account={account}
-          className="inline-flex items-center gap-1 font-bold outline-hidden hover:underline focus:underline"
+          className="inline-flex max-w-full whitespace-nowrap align-baseline text-text-primary outline-hidden hover:underline focus-visible:underline"
           onClick={stopEventPropagation}
+          translate="no"
         >
-          <span>{getAccount(account).name}</span>
+          <AccountNameWithPremiumBadge
+            address={account.address}
+            name={getAccount(account).name}
+          />
         </AccountLink>
-      </AccountPreview>
+      </AccountHoverCard>
     );
   }
 );

@@ -1,0 +1,4 @@
+fragment MediaImageNotification on MediaImage {
+  altTag
+  item(request: { preferTransform: { widthBased: { width: 100 } } })
+}

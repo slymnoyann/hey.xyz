@@ -1,0 +1,7 @@
+fragment HighlightsRankAccountOperations on LoggedInAccountOperations {
+  id
+  isMutedByMe
+  isBlockedByMe
+  hasBlockedMe
+  isFollowedByMe
+}

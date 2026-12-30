@@ -1,0 +1,14 @@
+{
+  "account.editAccountShort": "Edit",
+  "account.feed.media": "Media",
+  "common.accessibility.tip": "Tip",
+  "common.datetime.accountJoined": "MMMM yyyy",
+  "home.composer.media": "Media",
+  "home.contentFeed.audio": "Audio",
+  "post.stats.tip": "Tip",
+  "settings.personalizePage.avatar": "Foto profil",
+  "settings.personalizePage.bio": "Bio",
+  "shared.avatarAlt": "Foto profil",
+  "shared.tip.submitAmount": "Beri tip {amount}",
+  "shared.topUp.deposit": "Deposit {amount} {symbol}"
+}

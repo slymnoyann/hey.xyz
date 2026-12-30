@@ -1,0 +1,13 @@
+query PostEdits($request: PostEditsRequest!) {
+  postEdits(request: $request) {
+    items {
+      metadata {
+        ...PostMetadata
+      }
+      timestamp
+    }
+    pageInfo {
+      ...PaginatedResultInfo
+    }
+  }
+}

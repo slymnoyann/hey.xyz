@@ -1,99 +1,123 @@
 import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/24/outline";
 import { useCallback, useState } from "react";
-import { useHiddenCommentFeedStore } from "@/components/Post";
-import SinglePost from "@/components/Post/SinglePost";
+import CommentRepliesBranch from "@/components/Comment/CommentRepliesBranch";
 import PostFeed from "@/components/Shared/Post/PostFeed";
-import { Card, StackedAvatars } from "@/components/Shared/UI";
+import Card from "@/components/Shared/UI/Card";
+import Spinner from "@/components/Shared/UI/Spinner";
+import StackedAvatars from "@/components/Shared/UI/StackedAvatars";
+import { usePostComments } from "@/context/PostCommentsContext";
 import { TRANSFORMS } from "@/data/constants";
 import getAvatar from "@/helpers//getAvatar";
-import {
-  PageSize,
-  type PostReferencesRequest,
-  PostReferenceType,
-  PostVisibilityFilter,
-  type ReferencedPostFragment,
-  ReferenceRelevancyFilter,
-  usePostReferencesQuery
-} from "@/indexer/generated";
+import cn from "@/helpers/cn";
+import { FEED_CARD_SQUARE_CLASS } from "@/helpers/surfaceLayers";
+import { THREAD_FEED_GRID_CLASS } from "@/helpers/threadFeedGridClass";
+import { useLocale } from "@/hooks/useLocale";
+import type { PostFragment } from "@/indexer/generated";
 
 interface NoneRelevantFeedProps {
   postId: string;
+  threadRootPost: PostFragment;
 }
 
-const NoneRelevantFeed = ({ postId }: NoneRelevantFeedProps) => {
-  const { showHiddenComments } = useHiddenCommentFeedStore();
+const NoneRelevantFeed = ({ threadRootPost }: NoneRelevantFeedProps) => {
+  const { t } = useLocale();
   const [showMore, setShowMore] = useState(false);
 
-  const request: PostReferencesRequest = {
-    pageSize: PageSize.Fifty,
-    referencedPost: postId,
-    referenceTypes: [PostReferenceType.CommentOn],
-    relevancyFilter: ReferenceRelevancyFilter.NotRelevant,
-    visibilityFilter: showHiddenComments
-      ? PostVisibilityFilter.Hidden
-      : PostVisibilityFilter.Visible
-  };
+  const {
+    enableNotRelevant,
+    feeVisibleRelevantComments,
+    handleNotRelevantEndReached,
+    heyNotRelevantComments,
+    notRelevantEnabled,
+    notRelevantHasMore,
+    notRelevantLoading,
+    relevantCommentsLoading,
+    relevantHasMore
+  } = usePostComments();
 
-  const { data, fetchMore } = usePostReferencesQuery({
-    skip: !postId,
-    variables: { request }
-  });
+  const totalComments = threadRootPost.stats?.comments ?? 0;
+  const maybeHasNotRelevant =
+    totalComments > feeVisibleRelevantComments.length ||
+    heyNotRelevantComments.length > 0 ||
+    notRelevantHasMore;
 
-  const comments =
-    (data?.postReferences?.items as ReferencedPostFragment[]) ?? [];
-  const pageInfo = data?.postReferences?.pageInfo;
-  const hasMore = pageInfo?.next;
-  const totalComments = comments?.length;
-
-  const handleEndReached = useCallback(async () => {
-    if (hasMore) {
-      await fetchMore({
-        variables: { request: { ...request, cursor: pageInfo?.next } }
-      });
+  const handleToggleShowMore = useCallback(() => {
+    if (!showMore) {
+      enableNotRelevant();
+      setShowMore(true);
+      return;
     }
-  }, [fetchMore, hasMore, pageInfo?.next, request]);
 
-  if (totalComments === 0) {
+    setShowMore(false);
+  }, [enableNotRelevant, showMore]);
+
+  if (relevantCommentsLoading || relevantHasMore) {
     return null;
   }
 
-  const filteredComments = comments.filter(
-    (comment) =>
-      !comment.author.operations?.hasBlockedMe &&
-      !comment.author.operations?.isBlockedByMe &&
-      !comment.operations?.hasReported &&
-      !comment.isDeleted
-  );
+  if (
+    notRelevantEnabled &&
+    !notRelevantLoading &&
+    heyNotRelevantComments.length === 0 &&
+    !notRelevantHasMore
+  ) {
+    return null;
+  }
+
+  if (!notRelevantEnabled && !maybeHasNotRelevant) {
+    return null;
+  }
 
   return (
     <>
       <Card
-        className="flex cursor-pointer items-center justify-center space-x-2.5 p-5"
-        onClick={() => setShowMore(!showMore)}
+        className={cn(
+          FEED_CARD_SQUARE_CLASS,
+          "flex cursor-pointer items-center justify-center space-x-2.5 p-5"
+        )}
+        onClick={handleToggleShowMore}
       >
-        <StackedAvatars
-          avatars={filteredComments.map((comment) =>
-            getAvatar(comment.author, TRANSFORMS.AVATAR_TINY)
-          )}
-          limit={5}
-        />
-        <div>{showMore ? "Hide more comments" : "Show more comments"}</div>
+        {heyNotRelevantComments.length > 0 ? (
+          <StackedAvatars
+            avatars={heyNotRelevantComments.map((comment) =>
+              getAvatar(comment.author, TRANSFORMS.AVATAR_TINY)
+            )}
+            limit={5}
+          />
+        ) : null}
+        <div>{showMore ? t("comment.hideMore") : t("comment.showMore")}</div>
         {showMore ? (
-          <ChevronUpIcon className="size-4" />
+          <ChevronUpIcon className="size-icon-sm" />
         ) : (
-          <ChevronDownIcon className="size-4" />
+          <ChevronDownIcon className="size-icon-sm" />
         )}
       </Card>
-      {showMore ? (
+      {showMore && notRelevantLoading && heyNotRelevantComments.length === 0 ? (
+        <div className="flex w-full justify-center px-5 py-4">
+          <Spinner size="sm" />
+        </div>
+      ) : null}
+      {showMore && heyNotRelevantComments.length > 0 ? (
         <PostFeed
+          cardClassName="md:bg-surface-raised"
           emptyIcon={null}
           emptyMessage=""
-          errorTitle="Failed to load comments"
-          handleEndReached={handleEndReached}
-          hasMore={hasMore}
-          items={filteredComments}
+          errorTitle={t("comment.failedToLoadMore")}
+          handleEndReached={handleNotRelevantEndReached}
+          hasMore={notRelevantHasMore}
+          items={heyNotRelevantComments}
           renderItem={(comment) => (
-            <SinglePost key={comment.id} post={comment} showType={false} />
+            <div className={THREAD_FEED_GRID_CLASS} key={comment.id}>
+              <CommentRepliesBranch
+                depth={0}
+                expectedReplyCount={
+                  comment.__typename === "Post" ? comment.stats.comments : 0
+                }
+                parentCommentId={comment.id}
+                rootComment={comment}
+                threadRootPost={threadRootPost}
+              />
+            </div>
           )}
         />
       ) : null}

@@ -15,7 +15,13 @@ const { useStore: useBlockAlertStore } = createTrackedStore<State>((set) => ({
   setShowBlockOrUnblockAlert: (
     showBlockOrUnblockAlert,
     blockingOrUnblockingAccount
-  ) => set(() => ({ blockingOrUnblockingAccount, showBlockOrUnblockAlert })),
+  ) =>
+    // Closing keeps the account: the alert still names it on its way out.
+    set(
+      showBlockOrUnblockAlert
+        ? { blockingOrUnblockingAccount, showBlockOrUnblockAlert }
+        : { showBlockOrUnblockAlert }
+    ),
   showBlockOrUnblockAlert: false
 }));
 

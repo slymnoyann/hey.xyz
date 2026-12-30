@@ -1,23 +1,25 @@
 import { UsersIcon } from "@heroicons/react/24/outline";
-import { motion } from "motion/react";
 import { useCallback } from "react";
-import { Virtualizer } from "virtua";
 import SingleAccount from "@/components/Shared/Account/SingleAccount";
+import ListLoadMoreFooter from "@/components/Shared/ListLoadMoreFooter";
 import AccountListShimmer from "@/components/Shared/Shimmer/AccountListShimmer";
-import { EmptyState, ErrorMessage } from "@/components/Shared/UI";
+import EmptyState from "@/components/Shared/UI/EmptyState";
+import ErrorMessage from "@/components/Shared/UI/ErrorMessage";
 import cn from "@/helpers/cn";
-import useLoadMoreOnIntersect from "@/hooks/useLoadMoreOnIntersect";
+import { useLocale } from "@/hooks/useLocale";
 import type { FollowersRequest } from "@/indexer/generated";
 import { PageSize, useFollowersQuery } from "@/indexer/generated";
 import { useAccountStore } from "@/store/persisted/useAccountStore";
-import { accountsList } from "@/variants";
 
 interface FollowersProps {
   username: string;
   address: string;
+  /** Modal keeps an inner scrollport; page uses the main column scroll. */
+  layout?: "modal" | "page";
 }
 
-const Followers = ({ username, address }: FollowersProps) => {
+const Followers = ({ username, address, layout = "modal" }: FollowersProps) => {
+  const { t } = useLocale();
   const { currentAccount } = useAccountStore();
 
   const request: FollowersRequest = {
@@ -25,7 +27,7 @@ const Followers = ({ username, address }: FollowersProps) => {
     pageSize: PageSize.Fifty
   };
 
-  const { data, error, fetchMore, loading } = useFollowersQuery({
+  const { data, error, fetchMore, loading, refetch } = useFollowersQuery({
     skip: !address,
     variables: { request }
   });
@@ -42,25 +44,8 @@ const Followers = ({ username, address }: FollowersProps) => {
     }
   }, [fetchMore, hasMore, pageInfo?.next, request]);
 
-  const loadMoreRef = useLoadMoreOnIntersect(handleEndReached);
-
   if (loading) {
     return <AccountListShimmer />;
-  }
-
-  if (!followers?.length) {
-    return (
-      <EmptyState
-        hideCard
-        icon={<UsersIcon className="size-8" />}
-        message={
-          <div>
-            <span className="mr-1 font-bold">@{username}</span>
-            <span>doesn't have any followers yet.</span>
-          </div>
-        }
-      />
-    );
   }
 
   if (error) {
@@ -68,42 +53,63 @@ const Followers = ({ username, address }: FollowersProps) => {
       <ErrorMessage
         className="m-5"
         error={error}
-        title="Failed to load followers"
+        onRetry={refetch}
+        title={t("shared.followers.failedToLoad")}
       />
     );
   }
 
-  return (
-    <div className="!h-[80vh] overflow-y-auto">
-      <Virtualizer>
-        {followers.map((follower, index) => (
-          <motion.div
-            animate="visible"
-            className={cn(
-              "divider p-5",
-              index === followers.length - 1 && "border-b-0"
-            )}
-            initial="hidden"
-            key={follower.follower.address}
-            variants={accountsList}
-          >
-            <SingleAccount
-              account={follower.follower}
-              hideFollowButton={
-                currentAccount?.address === follower.follower.address
-              }
-              hideUnfollowButton={
-                currentAccount?.address === follower.follower.address
-              }
-              showBio
-              showUserPreview={false}
-            />
-          </motion.div>
-        ))}
-        {hasMore && <span ref={loadMoreRef} />}
-      </Virtualizer>
-    </div>
+  if (!followers?.length) {
+    return (
+      <EmptyState
+        hideCard
+        icon={<UsersIcon className="size-icon-3xl" />}
+        message={
+          <div>
+            <span className="mr-1 font-bold">@{username}</span>
+            <span>{t("account.followersModal.empty")}</span>
+          </div>
+        }
+      />
+    );
+  }
+
+  const list = (
+    <>
+      {followers.map((follower, index) => (
+        <div
+          className={cn(
+            "divider px-4 py-3.5 sm:p-5",
+            index === followers.length - 1 && "border-b-0"
+          )}
+          key={follower.follower.address}
+        >
+          <SingleAccount
+            account={follower.follower}
+            hideFollowButton={
+              currentAccount?.address === follower.follower.address
+            }
+            hideUnfollowButton={
+              currentAccount?.address === follower.follower.address
+            }
+            showBio
+            showUserPreview={false}
+          />
+        </div>
+      ))}
+      <ListLoadMoreFooter
+        compact
+        hasMore={Boolean(hasMore)}
+        onLoadMore={handleEndReached}
+      />
+    </>
   );
+
+  if (layout === "page") {
+    return <div className="min-h-0 w-full">{list}</div>;
+  }
+
+  return <div className="max-h-[80vh] overflow-y-auto">{list}</div>;
 };
 
 export default Followers;

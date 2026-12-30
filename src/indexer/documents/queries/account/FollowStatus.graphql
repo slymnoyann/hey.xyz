@@ -1,0 +1,10 @@
+query FollowStatus($request: FollowStatusRequest!) {
+  followStatus(request: $request) {
+    graph
+    follower
+    account
+    isFollowing {
+      ...BooleanValue
+    }
+  }
+}

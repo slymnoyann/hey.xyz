@@ -1,10 +1,13 @@
 import { NoSymbolIcon } from "@heroicons/react/24/outline";
 import { useCallback } from "react";
-import { WindowVirtualizer } from "virtua";
 import SingleAccount from "@/components/Shared/Account/SingleAccount";
-import Loader from "@/components/Shared/Loader";
-import { Button, EmptyState, ErrorMessage } from "@/components/Shared/UI";
-import useLoadMoreOnIntersect from "@/hooks/useLoadMoreOnIntersect";
+import ListLoadMoreFooter from "@/components/Shared/ListLoadMoreFooter";
+import SingleAccountShimmer from "@/components/Shared/Shimmer/SingleAccountShimmer";
+import Button from "@/components/Shared/UI/Button";
+import EmptyState from "@/components/Shared/UI/EmptyState";
+import ErrorMessage from "@/components/Shared/UI/ErrorMessage";
+import { hapticSelection } from "@/helpers/haptics";
+import { useLocale } from "@/hooks/useLocale";
 import {
   type AccountsBlockedRequest,
   PageSize,
@@ -14,11 +17,12 @@ import { useBlockAlertStore } from "@/store/non-persisted/alert/useBlockAlertSto
 import { useAccountStore } from "@/store/persisted/useAccountStore";
 
 const List = () => {
+  const { t } = useLocale();
   const { currentAccount } = useAccountStore();
   const { setShowBlockOrUnblockAlert } = useBlockAlertStore();
 
   const request: AccountsBlockedRequest = { pageSize: PageSize.Fifty };
-  const { data, error, fetchMore, loading } = useAccountsBlockedQuery({
+  const { data, error, fetchMore, loading, refetch } = useAccountsBlockedQuery({
     skip: !currentAccount?.address,
     variables: { request }
   });
@@ -35,15 +39,26 @@ const List = () => {
     }
   }, [fetchMore, hasMore, pageInfo?.next, request]);
 
-  const loadMoreRef = useLoadMoreOnIntersect(handleEndReached);
-
   if (loading) {
-    return <Loader className="my-10" />;
+    return (
+      <div aria-busy="true" className="divide-y divide-border-default">
+        {Array.from({ length: 4 }, (_, index) => (
+          <div className="px-4 py-3 sm:px-5" key={`blocked-skeleton-${index}`}>
+            <SingleAccountShimmer showFollowUnfollowButton />
+          </div>
+        ))}
+      </div>
+    );
   }
 
   if (error) {
     return (
-      <ErrorMessage error={error} title="Failed to load blocked accounts" />
+      <ErrorMessage
+        className="m-5"
+        error={error}
+        onRetry={() => refetch()}
+        title={t("settings.blocked.failedToLoad")}
+      />
     );
   }
 
@@ -51,37 +66,40 @@ const List = () => {
     return (
       <EmptyState
         hideCard
-        icon={<NoSymbolIcon className="size-8" />}
-        message="You are not blocking any accounts!"
+        icon={<NoSymbolIcon className="size-icon-3xl" />}
+        message={t("settings.blocked.empty")}
       />
     );
   }
 
   return (
-    <div className="virtual-divider-list-window space-y-4">
-      <WindowVirtualizer>
-        {accountsBlocked.map((accountBlocked) => (
-          <div
-            className="flex items-center justify-between p-5"
-            key={accountBlocked.account.address}
+    <div className="virtual-divider-list-window">
+      {accountsBlocked.map((accountBlocked) => (
+        <div
+          className="flex min-h-11 items-center justify-between gap-3 px-4 py-3 sm:px-5"
+          key={accountBlocked.account.address}
+        >
+          <SingleAccount
+            account={accountBlocked.account}
+            hideFollowButton
+            hideUnfollowButton
+          />
+          <Button
+            onClick={() => {
+              hapticSelection();
+              umami.track("open_unblock_from_list");
+              setShowBlockOrUnblockAlert(true, accountBlocked.account);
+            }}
+            outline
           >
-            <SingleAccount
-              account={accountBlocked.account}
-              hideFollowButton
-              hideUnfollowButton
-            />
-            <Button
-              onClick={() => {
-                umami.track("open_unblock_from_list");
-                setShowBlockOrUnblockAlert(true, accountBlocked.account);
-              }}
-            >
-              Unblock
-            </Button>
-          </div>
-        ))}
-        {hasMore && <span ref={loadMoreRef} />}
-      </WindowVirtualizer>
+            {t("settings.blocked.unblock")}
+          </Button>
+        </div>
+      ))}
+      <ListLoadMoreFooter
+        hasMore={Boolean(hasMore)}
+        onLoadMore={handleEndReached}
+      />
     </div>
   );
 };

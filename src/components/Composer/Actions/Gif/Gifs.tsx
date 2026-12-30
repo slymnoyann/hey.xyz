@@ -1,85 +1,197 @@
-import { useQuery } from "@tanstack/react-query";
-import type { Dispatch, SetStateAction } from "react";
+import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
+import {
+  type Dispatch,
+  type RefObject,
+  type SetStateAction,
+  useEffect
+} from "react";
+import ListLoadMoreFooter from "@/components/Shared/ListLoadMoreFooter";
 import Skeleton from "@/components/Shared/Skeleton";
-import { GIPHY_KEY } from "@/data/constants";
+import cn from "@/helpers/cn";
+import {
+  buildGiphyPickerQueryKey,
+  fetchGiphyPickerGifs,
+  GIF_PICKER_GRID_CLASS,
+  GIPHY_QUERY_STALE_MS,
+  type GiphyPickerPage,
+  type GiphyPickerSource,
+  getGifPreviewUrl
+} from "@/helpers/giphy";
+import { hapticSelection } from "@/helpers/haptics";
+import { SURFACE_WELL_CLASS } from "@/helpers/surfaceLayers";
+import { useLocale } from "@/hooks/useLocale";
 import type { IGif } from "@/types/giphy";
 
-const GET_GIFS_QUERY_KEY = "getGifs";
-
 interface GifsProps {
-  debouncedGifInput: string;
+  lang: string;
+  query: string;
+  scrollRootRef: RefObject<HTMLDivElement | null>;
   setGifAttachment: (gif: IGif) => void;
   setSearchText: Dispatch<SetStateAction<string>>;
   setShowModal: Dispatch<SetStateAction<boolean>>;
+  source: GiphyPickerSource;
 }
 
 const Gifs = ({
-  debouncedGifInput,
+  lang,
+  query,
+  scrollRootRef,
   setGifAttachment,
   setSearchText,
-  setShowModal
+  setShowModal,
+  source
 }: GifsProps) => {
+  const { t } = useLocale();
+
   const handleSelectGif = (item: IGif) => {
+    hapticSelection();
     setGifAttachment(item);
     setSearchText("");
     setShowModal(false);
   };
 
-  const getGifs = async (input: string): Promise<IGif[]> => {
-    try {
-      const response = await fetch(
-        `https://api.giphy.com/v1/gifs/search?api_key=${GIPHY_KEY}&limit=48&q=${encodeURIComponent(input)}`
-      );
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-
-      const data = await response.json();
-      return data.data;
-    } catch {
-      return [];
-    }
-  };
-
-  const { data: gifs, isFetching } = useQuery({
-    enabled: Boolean(debouncedGifInput),
-    queryFn: () => getGifs(debouncedGifInput),
-    queryKey: [GET_GIFS_QUERY_KEY, debouncedGifInput]
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isError,
+    isFetching,
+    isFetchingNextPage,
+    isPlaceholderData,
+    refetch
+  } = useInfiniteQuery({
+    getNextPageParam: (lastPage: GiphyPickerPage) => lastPage.nextOffset,
+    initialPageParam: 0,
+    placeholderData: keepPreviousData,
+    queryFn: ({ pageParam }: { pageParam: number }) =>
+      fetchGiphyPickerGifs({
+        lang,
+        offset: pageParam,
+        query,
+        source
+      }),
+    queryKey: buildGiphyPickerQueryKey(source, query, lang),
+    staleTime: GIPHY_QUERY_STALE_MS
   });
 
-  if (isFetching) {
+  const gifs = data?.pages.flatMap((page) => page.gifs) ?? [];
+
+  useEffect(() => {
+    if (
+      isPlaceholderData ||
+      isFetching ||
+      isFetchingNextPage ||
+      !hasNextPage ||
+      gifs.length >= 9
+    ) {
+      return;
+    }
+
+    void fetchNextPage();
+  }, [
+    fetchNextPage,
+    gifs.length,
+    hasNextPage,
+    isFetching,
+    isFetchingNextPage,
+    isPlaceholderData
+  ]);
+
+  if (isError && !gifs.length) {
     return (
-      <div className="grid w-full grid-cols-3 gap-1 overflow-y-auto">
-        {Array.from(Array(12).keys()).map((key) => (
-          <Skeleton
-            className="h-32 w-full cursor-pointer object-cover"
-            key={key}
-          />
+      <div className="flex min-h-44 flex-col items-center justify-center gap-3 px-4 text-center">
+        <p className="text-sm text-text-secondary leading-snug">
+          {t("home.composer.gifError")}
+        </p>
+        <button
+          className="inline-flex min-h-11 items-center rounded-full px-4 font-medium text-brand-text text-sm transition-colors duration-150 ease-standard hover:bg-brand-500/10"
+          onClick={() => {
+            void refetch();
+          }}
+          type="button"
+        >
+          {t("common.retry")}
+        </button>
+      </div>
+    );
+  }
+
+  if (
+    !gifs.length &&
+    !isError &&
+    (isFetching || isFetchingNextPage || hasNextPage)
+  ) {
+    return (
+      <div className={GIF_PICKER_GRID_CLASS}>
+        {Array.from({ length: 9 }, (_, key) => (
+          <Skeleton className="aspect-video w-full rounded-control" key={key} />
         ))}
       </div>
     );
   }
 
+  if (!gifs.length) {
+    return (
+      <p className="flex min-h-44 items-center justify-center px-4 text-center text-sm text-text-secondary leading-snug">
+        {t("home.composer.gifEmpty")}
+      </p>
+    );
+  }
+
   return (
-    <div className="grid w-full grid-cols-3 gap-1 overflow-y-auto">
-      {gifs?.map((gif: IGif) => (
-        <button
-          className="relative flex outline-hidden"
-          key={gif.id}
-          onClick={() => handleSelectGif(gif)}
-          type="button"
-        >
-          <img
-            alt={gif.slug}
-            className="h-32 w-full cursor-pointer object-cover"
-            draggable={false}
-            height={128}
-            src={gif?.images?.original?.url}
-          />
-        </button>
-      ))}
-    </div>
+    <>
+      <div className={GIF_PICKER_GRID_CLASS}>
+        {gifs.map((gif, index) => {
+          const label = gif.title || gif.slug || t("home.composer.gif");
+          const isPriority = index < 6;
+
+          return (
+            <button
+              aria-label={label}
+              className={cn(
+                cn("aspect-video w-full overflow-hidden", SURFACE_WELL_CLASS),
+                "min-h-11 outline-none transition duration-150 ease-standard",
+                "hover:opacity-95 active:scale-[0.98] motion-reduce:active:scale-100",
+                "focus-visible:bg-surface-hover"
+              )}
+              key={`${gif.id}-${index}`}
+              onClick={() => handleSelectGif(gif)}
+              type="button"
+            >
+              <img
+                alt=""
+                className="h-full w-full object-contain object-center"
+                decoding="async"
+                draggable={false}
+                fetchPriority={isPriority ? "high" : undefined}
+                loading={isPriority ? "eager" : "lazy"}
+                sizes="(max-width: 639px) 33vw, 180px"
+                src={getGifPreviewUrl(gif)}
+              />
+            </button>
+          );
+        })}
+      </div>
+      {isFetchingNextPage ? (
+        <div className={cn(GIF_PICKER_GRID_CLASS, "mt-1")}>
+          {Array.from({ length: 3 }, (_, key) => (
+            <Skeleton
+              className="aspect-video w-full rounded-control"
+              key={key}
+            />
+          ))}
+        </div>
+      ) : null}
+      <ListLoadMoreFooter
+        disabled={isPlaceholderData || (isFetching && !isFetchingNextPage)}
+        hasMore={Boolean(hasNextPage) && !isPlaceholderData}
+        isLoading={isFetchingNextPage}
+        onLoadMore={() => {
+          void fetchNextPage();
+        }}
+        scrollRootRef={scrollRootRef}
+      />
+    </>
   );
 };
 

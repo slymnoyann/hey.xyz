@@ -1,5 +1,6 @@
 fragment ArticleMetadata on ArticleMetadata {
   id
+  title
   content
   contentWarning
   tags

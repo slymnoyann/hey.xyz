@@ -1,3 +1,6 @@
 fragment MediaImage on MediaImage {
-  item
+  altTag
+  item(request: { preferTransform: { widthBased: { width: 1000 } } })
+  width
+  height
 }

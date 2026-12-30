@@ -1,3 +1,4 @@
+import { useApolloClient } from "@apollo/client";
 import {
   type RefObject,
   useCallback,
@@ -7,14 +8,12 @@ import {
 } from "react";
 import { toast } from "sonner";
 import BackButton from "@/components/Shared/BackButton";
-import {
-  Button,
-  Card,
-  CardHeader,
-  Image,
-  Input,
-  Tooltip
-} from "@/components/Shared/UI";
+import Button from "@/components/Shared/UI/Button";
+import Card from "@/components/Shared/UI/Card";
+import CardHeader from "@/components/Shared/UI/CardHeader";
+import Image from "@/components/Shared/UI/Image";
+import Input from "@/components/Shared/UI/Input";
+import Tooltip from "@/components/Shared/UI/Tooltip";
 import {
   DEFAULT_COLLECT_TOKEN,
   STATIC_IMAGES_URL,
@@ -22,10 +21,12 @@ import {
 } from "@/data/constants";
 import errorToast from "@/helpers/errorToast";
 import { getSimplePaymentDetails } from "@/helpers/rules";
+import { useLocale } from "@/hooks/useLocale";
 import usePreventScrollOnNumberInput from "@/hooks/usePreventScrollOnNumberInput";
 import useTransactionLifecycle from "@/hooks/useTransactionLifecycle";
 import useWaitForTransactionToComplete from "@/hooks/useWaitForTransactionToComplete";
 import {
+  GroupDocument,
   type GroupFragment,
   type GroupRules,
   GroupRuleType,
@@ -38,6 +39,8 @@ interface SuperJoinProps {
 }
 
 const SuperJoin = ({ group }: SuperJoinProps) => {
+  const { t } = useLocale();
+  const client = useApolloClient();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [amount, setAmount] = useState(0);
   const handleTransactionLifecycle = useTransactionLifecycle();
@@ -58,8 +61,16 @@ const SuperJoin = ({ group }: SuperJoinProps) => {
   }, [simplePaymentAmount]);
 
   const onCompleted = async (hash: string) => {
-    await waitForTransactionToComplete(hash);
-    location.reload();
+    try {
+      await waitForTransactionToComplete(hash, {
+        onIndexed: () => client.refetchQueries({ include: [GroupDocument] })
+      });
+      toast.success(t("group.settings.updated"));
+    } catch (error) {
+      errorToast(error);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const onError = useCallback((error: ApolloClientError) => {
@@ -84,7 +95,7 @@ const SuperJoin = ({ group }: SuperJoinProps) => {
 
   const handleUpdateRule = async (remove: boolean) => {
     if (!remove && (!Number.isFinite(amount) || amount <= 0)) {
-      return toast.error("Enter a valid amount");
+      return toast.error(t("shared.topUp.enterValidAmount"));
     }
 
     setIsSubmitting(true);
@@ -122,27 +133,33 @@ const SuperJoin = ({ group }: SuperJoinProps) => {
     <Card>
       <CardHeader
         icon={<BackButton path={`/g/${group.address}/settings`} />}
-        title="Super Join"
+        title={t("group.monetize.superJoinTitle")}
       />
       <div className="m-5 flex flex-col gap-y-4">
         <Input
           className="no-spinner"
-          label="Amount"
+          inputMode="decimal"
+          label={t("group.monetize.amount")}
           min={0}
           onChange={(e) => {
             const value = Number(e.target.value);
             setAmount(Number.isFinite(value) ? Math.max(value, 0) : 0);
           }}
-          placeholder="1"
+          placeholder={t("group.monetize.amountPlaceholder")}
           prefix={
             <Tooltip
-              content={`Payable in ${WRAPPED_NATIVE_TOKEN_SYMBOL}`}
+              content={t("settings.monetizePage.payableIn").replace(
+                "{symbol}",
+                WRAPPED_NATIVE_TOKEN_SYMBOL
+              )}
               placement="top"
             >
               <Image
                 alt={WRAPPED_NATIVE_TOKEN_SYMBOL}
                 className="size-5 rounded-full"
+                height={20}
                 src={`${STATIC_IMAGES_URL}/tokens/gho.svg`}
+                width={20}
               />
             </Tooltip>
           }
@@ -153,20 +170,19 @@ const SuperJoin = ({ group }: SuperJoinProps) => {
         <div className="flex justify-end space-x-2">
           {simplePaymentRule && (
             <Button
-              disabled={isSubmitting}
               loading={isSubmitting}
               onClick={() => handleUpdateRule(true)}
               outline
             >
-              Remove
+              {t("settings.common.remove")}
             </Button>
           )}
           <Button
-            disabled={isSubmitting || !Number.isFinite(amount) || amount <= 0}
+            disabled={!Number.isFinite(amount) || amount <= 0}
             loading={isSubmitting}
             onClick={() => handleUpdateRule(false)}
           >
-            Update
+            {t("settings.common.update")}
           </Button>
         </div>
       </div>

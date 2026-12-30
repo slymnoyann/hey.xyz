@@ -1,0 +1,6 @@
+{
+  "autoUsernameMaxFollowers": 50,
+  "minAccountAgeDays": 30,
+  "minFeedActions": 3,
+  "minFollowers": 5
+}

@@ -1,44 +1,44 @@
-import { createTrackedSelector } from "react-tracked";
+import { useEffect } from "react";
 import { useAccount } from "wagmi";
-import { create } from "zustand";
+import AuthMessage from "@/components/Shared/Auth/AuthMessage";
 import WalletSelector from "@/components/Shared/Auth/WalletSelector";
+import { trackFunnel } from "@/helpers/trackFunnel";
+import { useLocale } from "@/hooks/useLocale";
 import ChooseUsername from "./ChooseUsername";
 import Minting from "./Minting";
 import Success from "./Success";
+import { useSignupStore } from "./signupStore";
 
-interface SignupState {
-  chosenUsername: string;
-  accountAddress: string;
-  screen: "choose" | "minting" | "success";
-  transactionHash: string;
-  onboardingToken: string;
-  setChosenUsername: (username: string) => void;
-  setAccountAddress: (accountAddress: string) => void;
-  setScreen: (screen: "choose" | "minting" | "success") => void;
-  setTransactionHash: (hash: string) => void;
-  setOnboardingToken: (token: string) => void;
-}
-
-const store = create<SignupState>((set) => ({
-  accountAddress: "",
-  chosenUsername: "",
-  onboardingToken: "",
-  screen: "choose",
-  setAccountAddress: (accountAddress) => set({ accountAddress }),
-  setChosenUsername: (username) => set({ chosenUsername: username }),
-  setOnboardingToken: (token) => set({ onboardingToken: token }),
-  setScreen: (screen) => set({ screen }),
-  setTransactionHash: (hash) => set({ transactionHash: hash }),
-  transactionHash: ""
-}));
-
-export const useSignupStore = createTrackedSelector(store);
+export { useSignupStore } from "./signupStore";
 
 const Signup = () => {
+  const { t } = useLocale();
   const { screen } = useSignupStore();
   const { connector: activeConnector } = useAccount();
 
-  return activeConnector?.id ? (
+  const step = activeConnector?.id ? screen : "wallet";
+
+  useEffect(() => {
+    trackFunnel("signup_step", { step });
+  }, [step]);
+
+  if (!activeConnector?.id) {
+    if (screen === "choose") {
+      return <WalletSelector />;
+    }
+
+    return (
+      <div className="space-y-4" translate="no">
+        <AuthMessage
+          description={t("auth.signup.reconnectDescription")}
+          title={t("auth.signup.reconnectTitle")}
+        />
+        <WalletSelector />
+      </div>
+    );
+  }
+
+  return (
     <div className="space-y-2.5">
       {screen === "choose" ? (
         <ChooseUsername />
@@ -48,8 +48,6 @@ const Signup = () => {
         <Success />
       )}
     </div>
-  ) : (
-    <WalletSelector />
   );
 };
 

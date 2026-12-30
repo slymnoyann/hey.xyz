@@ -1,6 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
   "compilerOptions": {
+    "allowImportingTsExtensions": true,
     "allowJs": true,
     "baseUrl": ".",
     "composite": false,
@@ -23,6 +24,12 @@
     "strict": true,
     "target": "ESNext"
   },
-  "exclude": ["node_modules", ".next"],
+  "exclude": [
+    "node_modules",
+    ".next",
+    "supabase/functions",
+    "tmp",
+    "**/*.test.ts"
+  ],
   "include": ["**/*.ts", "**/*.tsx", "vite.config.mjs"]
 }

@@ -1,0 +1,15 @@
+fragment CommentThreadAncestorChain on Post {
+  ...CommentThreadReferencedPost
+  commentOn {
+    ...CommentThreadReferencedPost
+    commentOn {
+      ...CommentThreadReferencedPost
+      commentOn {
+        ...CommentThreadReferencedPost
+        commentOn {
+          ...CommentThreadReferencedPost
+        }
+      }
+    }
+  }
+}

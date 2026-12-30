@@ -1,0 +1,8 @@
+query CurrentSession {
+  currentSession {
+    authenticationId
+    signer
+    app
+    expiresAt
+  }
+}

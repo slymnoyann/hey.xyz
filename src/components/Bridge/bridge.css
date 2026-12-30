@@ -1,0 +1,278 @@
+/*
+ * The way money takes between two networks. Loaded with the bridge only.
+ *
+ * Same easing and ladder as `motion.css`. The one longer move is the light on
+ * its way across: it lasts as long as the money does, and stops with it.
+ */
+
+/* Registered, so the light changes colour from one network to the next. */
+@property --bridge-light {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+.bridge-line {
+  position: relative;
+  height: 4px;
+  background-color: var(--color-border-default);
+  border-radius: 9999px;
+}
+
+/* The whole way, in the colours of both ends. */
+.bridge-line::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background-image: linear-gradient(
+    90deg,
+    var(--bridge-from),
+    var(--bridge-to)
+  );
+  border-radius: inherit;
+  transform-origin: left;
+  transition:
+    opacity var(--motion-duration-slow) var(--motion-ease),
+    scale calc(var(--motion-duration-slow) * 2) var(--motion-ease);
+}
+
+[data-bridge-stage="wallet"] .bridge-line::before,
+[data-bridge-stage="moving"] .bridge-line::before,
+[data-bridge-stage="stale"] .bridge-line::before {
+  opacity: 0.28;
+}
+
+[data-bridge-stage="failed"] .bridge-line::before,
+[data-bridge-stage="refunded"] .bridge-line::before {
+  opacity: 0;
+}
+
+/* Drawn from one logo to the other once both have landed. */
+@keyframes bridge-draw {
+  from {
+    scale: 0 1;
+  }
+}
+
+/* A light with a tail. It waits at the start until the wallet has let go. */
+.bridge-light {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 10px;
+  opacity: 0;
+  translate: 0 -50%;
+}
+
+.bridge-light::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background-image:
+    radial-gradient(
+      circle 5px at calc(100% - 5px) 50%,
+      var(--bridge-light) 96%,
+      transparent
+    ), linear-gradient(90deg, transparent, var(--bridge-light));
+  background-repeat: no-repeat;
+  background-position:
+    0 0,
+    calc(100% - 5px) 50%;
+  background-size:
+    100% 100%,
+    56px 4px;
+  filter: drop-shadow(0 0 5px var(--bridge-light));
+}
+
+@keyframes bridge-travel {
+  0% {
+    --bridge-light: var(--bridge-from);
+
+    opacity: 0;
+    transform: translateX(calc(-100% + 8px));
+  }
+  14% {
+    opacity: 1;
+  }
+  84% {
+    opacity: 1;
+  }
+  100% {
+    --bridge-light: var(--bridge-to);
+
+    opacity: 0;
+    transform: translateX(0);
+  }
+}
+
+/* A light in a line of its own, along the lower edge of what it is about. */
+.bridge-news .bridge-line {
+  height: 3px;
+  background-color: transparent;
+  border-radius: 0;
+}
+
+/* Something is on its way: the dot on the history says so from anywhere. */
+.bridge-live::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background-color: inherit;
+  border-radius: inherit;
+}
+
+@keyframes bridge-live {
+  0% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+/* The line of a transfer makes room for itself above the form. */
+@keyframes bridge-news {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+/* The end answers each light that reaches it, and the start asks to be let go. */
+.bridge-halo {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--bridge-end);
+  border-radius: 9999px;
+  opacity: 0;
+}
+
+@keyframes bridge-catch {
+  0%,
+  78% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  84% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.34);
+  }
+}
+
+@keyframes bridge-ask {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.34);
+  }
+}
+
+@keyframes bridge-land {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+/* What has arrived lands with a little weight. */
+@keyframes bridge-pop {
+  40% {
+    scale: 1.1;
+  }
+}
+
+/* What is not there yet is only a promise. */
+.bridge-mark {
+  transition:
+    filter var(--motion-duration-slow) var(--motion-ease),
+    opacity var(--motion-duration-slow) var(--motion-ease);
+}
+
+[data-bridge-stage="wallet"] [data-bridge-end="to"] .bridge-mark,
+[data-bridge-stage="moving"] [data-bridge-end="to"] .bridge-mark,
+[data-bridge-stage="stale"] [data-bridge-end="to"] .bridge-mark {
+  opacity: 0.72;
+}
+
+[data-bridge-stage="failed"] [data-bridge-end="to"] .bridge-mark,
+[data-bridge-stage="refunded"] [data-bridge-end="to"] .bridge-mark {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+
+/* The time a price has left, once around. In steps: a ring that never stops
+   moving would keep a phone painting for a minute. */
+@keyframes bridge-time {
+  to {
+    stroke-dashoffset: 1;
+  }
+}
+
+.bridge-time {
+  stroke-dasharray: 1;
+  animation: bridge-time var(--bridge-time-left, 60s) steps(60) forwards;
+}
+
+/* Without motion the way still says that something is on it. */
+@media (prefers-reduced-motion: reduce) {
+  .bridge-line::before {
+    transition: none;
+  }
+
+  [data-bridge-stage="moving"] .bridge-line::before {
+    opacity: 0.7;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-bridge-stage="review"] .bridge-line::before {
+    animation: bridge-draw calc(var(--motion-duration-slow) * 1.6)
+      var(--motion-ease) 140ms backwards;
+  }
+
+  .bridge-news {
+    animation: bridge-news var(--motion-duration-slow) var(--motion-ease)
+      backwards;
+  }
+
+  .bridge-live::before {
+    animation: bridge-live 1600ms var(--motion-ease) infinite;
+  }
+
+  [data-bridge-stage="moving"] .bridge-light {
+    animation: bridge-travel 1600ms var(--motion-ease) infinite;
+  }
+
+  [data-bridge-stage="moving"] [data-bridge-end="to"] .bridge-halo {
+    animation: bridge-catch 1600ms var(--motion-ease) infinite;
+  }
+
+  [data-bridge-stage="wallet"] [data-bridge-end="from"] .bridge-halo {
+    animation: bridge-ask 1600ms var(--motion-ease) infinite;
+  }
+
+  [data-bridge-stage="arrived"] [data-bridge-end="to"] .bridge-halo {
+    animation: bridge-land calc(var(--motion-duration-slow) * 3)
+      var(--motion-ease) 120ms backwards;
+  }
+
+  [data-bridge-stage="arrived"] [data-bridge-end="to"] .bridge-mark {
+    animation: bridge-pop calc(var(--motion-duration-slow) * 1.4)
+      var(--motion-ease-spring);
+  }
+}

@@ -1,0 +1,21 @@
+fragment FeedPostSocialPaymentRoot on Post {
+  id
+  slug
+  author {
+    address
+  }
+  rules {
+    required {
+      ...FeedPostRule
+    }
+    anyOf {
+      ...FeedPostRule
+    }
+  }
+  actions {
+    ... on UnknownPostAction {
+      __typename
+      address
+    }
+  }
+}

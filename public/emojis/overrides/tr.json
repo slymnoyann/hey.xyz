@@ -1,0 +1,326 @@
+{
+  "👺": {
+    "description": "Japon cini",
+    "tags": ["canavar", "cini", "japon"]
+  },
+  "🤖": {
+    "description": "yapay zeka robotu",
+    "tags": ["android", "robot", "yapay zeka"]
+  },
+  "🤳": {
+    "description": "özçekim",
+    "tags": ["fotoğraf", "özçekim", "selfie", "telefon"]
+  },
+  "👨‍🦰": {
+    "description": "kızıl saçlı erkek",
+    "tags": ["erkek", "kızıl", "saç"]
+  },
+  "👨‍🦱": {
+    "description": "kıvırcık saçlı erkek",
+    "tags": ["erkek", "kıvırcık", "saç"]
+  },
+  "👨‍🦳": {
+    "description": "beyaz saçlı erkek",
+    "tags": ["beyaz", "erkek", "saç"]
+  },
+  "👨‍🦲": {
+    "description": "kel erkek",
+    "tags": ["erkek", "kel", "saçsız"]
+  },
+  "👩‍🦰": {
+    "description": "kızıl saçlı kadın",
+    "tags": ["kadın", "kızıl", "saç"]
+  },
+  "🧑‍🦰": {
+    "description": "kızıl saçlı kişi",
+    "tags": ["kızıl", "kişi", "saç"]
+  },
+  "👩‍🦱": {
+    "description": "kıvırcık saçlı kadın",
+    "tags": ["kadın", "kıvırcık", "saç"]
+  },
+  "🧑‍🦱": {
+    "description": "kıvırcık saçlı kişi",
+    "tags": ["kıvırcık", "kişi", "saç"]
+  },
+  "👩‍🦳": {
+    "description": "beyaz saçlı kadın",
+    "tags": ["beyaz", "kadın", "saç"]
+  },
+  "🧑‍🦳": {
+    "description": "beyaz saçlı kişi",
+    "tags": ["beyaz", "kişi", "saç"]
+  },
+  "👩‍🦲": {
+    "description": "kel kadın",
+    "tags": ["kadın", "kel", "saçsız"]
+  },
+  "🧑‍🦲": {
+    "description": "kel kişi",
+    "tags": ["kel", "kişi", "saçsız"]
+  },
+  "🧑‍✈️": {
+    "description": "uçak pilotu",
+    "tags": ["havacılık", "pilot", "uçak"]
+  },
+  "🥷": {
+    "description": "ninja savaşçısı",
+    "tags": ["dövüş", "gizli", "ninja"]
+  },
+  "🧝": {
+    "description": "masal elfi",
+    "tags": ["elf", "fantastik", "masal"]
+  },
+  "👩‍❤️‍💋‍👨": {
+    "description": "öpücük: kadın ve erkek",
+    "tags": ["aşk", "erkek", "kadın", "öpücük"]
+  },
+  "👨‍❤️‍💋‍👨": {
+    "description": "öpücük: erkek ve erkek",
+    "tags": ["aşk", "erkek", "öpücük"]
+  },
+  "👩‍❤️‍💋‍👩": {
+    "description": "öpücük: kadın ve kadın",
+    "tags": ["aşk", "kadın", "öpücük"]
+  },
+  "👩‍❤️‍👨": {
+    "description": "kalpli çift: kadın ve erkek",
+    "tags": ["aşk", "çift", "erkek", "kadın", "kalp"]
+  },
+  "👨‍❤️‍👨": {
+    "description": "kalpli çift: erkek ve erkek",
+    "tags": ["aşk", "çift", "erkek", "kalp"]
+  },
+  "👩‍❤️‍👩": {
+    "description": "kalpli çift: kadın ve kadın",
+    "tags": ["aşk", "çift", "kadın", "kalp"]
+  },
+  "👨‍👩‍👦": {
+    "description": "aile: erkek, kadın, erkek çocuk",
+    "tags": ["aile", "anne", "baba", "çocuk", "erkek"]
+  },
+  "👨‍👩‍👧": {
+    "description": "aile: erkek, kadın, kız çocuk",
+    "tags": ["aile", "anne", "baba", "kız", "çocuk"]
+  },
+  "👨‍👩‍👧‍👦": {
+    "description": "aile: erkek, kadın, kız ve erkek çocuk",
+    "tags": ["aile", "anne", "baba", "çocuk"]
+  },
+  "👨‍👩‍👦‍👦": {
+    "description": "aile: erkek, kadın, iki erkek çocuk",
+    "tags": ["aile", "anne", "baba", "çocuk", "erkek"]
+  },
+  "👨‍👩‍👧‍👧": {
+    "description": "aile: erkek, kadın, iki kız çocuk",
+    "tags": ["aile", "anne", "baba", "kız", "çocuk"]
+  },
+  "👨‍👨‍👦": {
+    "description": "aile: iki erkek, erkek çocuk",
+    "tags": ["aile", "baba", "çocuk", "erkek"]
+  },
+  "👨‍👨‍👧": {
+    "description": "aile: iki erkek, kız çocuk",
+    "tags": ["aile", "baba", "kız", "çocuk"]
+  },
+  "👨‍👨‍👧‍👦": {
+    "description": "aile: iki erkek, kız ve erkek çocuk",
+    "tags": ["aile", "baba", "çocuk"]
+  },
+  "👨‍👨‍👦‍👦": {
+    "description": "aile: iki erkek, iki erkek çocuk",
+    "tags": ["aile", "baba", "çocuk", "erkek"]
+  },
+  "👨‍👨‍👧‍👧": {
+    "description": "aile: iki erkek, iki kız çocuk",
+    "tags": ["aile", "baba", "kız", "çocuk"]
+  },
+  "👩‍👩‍👦": {
+    "description": "aile: iki kadın, erkek çocuk",
+    "tags": ["aile", "anne", "çocuk", "erkek", "kadın"]
+  },
+  "👩‍👩‍👧": {
+    "description": "aile: iki kadın, kız çocuk",
+    "tags": ["aile", "anne", "kız", "çocuk", "kadın"]
+  },
+  "👩‍👩‍👧‍👦": {
+    "description": "aile: iki kadın, kız ve erkek çocuk",
+    "tags": ["aile", "anne", "çocuk", "kadın"]
+  },
+  "👩‍👩‍👦‍👦": {
+    "description": "aile: iki kadın, iki erkek çocuk",
+    "tags": ["aile", "anne", "çocuk", "erkek", "kadın"]
+  },
+  "👩‍👩‍👧‍👧": {
+    "description": "aile: iki kadın, iki kız çocuk",
+    "tags": ["aile", "anne", "kız", "çocuk", "kadın"]
+  },
+  "👨‍👦": {
+    "description": "aile: erkek, erkek çocuk",
+    "tags": ["aile", "baba", "çocuk", "erkek"]
+  },
+  "👨‍👦‍👦": {
+    "description": "aile: erkek, iki erkek çocuk",
+    "tags": ["aile", "baba", "çocuk", "erkek"]
+  },
+  "👨‍👧": {
+    "description": "aile: erkek, kız çocuk",
+    "tags": ["aile", "baba", "kız", "çocuk"]
+  },
+  "👨‍👧‍👦": {
+    "description": "aile: erkek, kız ve erkek çocuk",
+    "tags": ["aile", "baba", "çocuk"]
+  },
+  "👨‍👧‍👧": {
+    "description": "aile: erkek, iki kız çocuk",
+    "tags": ["aile", "baba", "kız", "çocuk"]
+  },
+  "👩‍👦": {
+    "description": "aile: kadın, erkek çocuk",
+    "tags": ["aile", "anne", "çocuk", "erkek", "kadın"]
+  },
+  "👩‍👦‍👦": {
+    "description": "aile: kadın, iki erkek çocuk",
+    "tags": ["aile", "anne", "çocuk", "erkek", "kadın"]
+  },
+  "👩‍👧": {
+    "description": "aile: kadın, kız çocuk",
+    "tags": ["aile", "anne", "kız", "çocuk", "kadın"]
+  },
+  "👩‍👧‍👦": {
+    "description": "aile: kadın, kız ve erkek çocuk",
+    "tags": ["aile", "anne", "çocuk", "kadın"]
+  },
+  "👩‍👧‍👧": {
+    "description": "aile: kadın, iki kız çocuk",
+    "tags": ["aile", "anne", "kız", "çocuk", "kadın"]
+  },
+  "🦧": {
+    "description": "orangutan maymunu",
+    "tags": ["maymun", "orangutan", "primat"]
+  },
+  "🦓": {
+    "description": "çizgili zebra",
+    "tags": ["hayvan", "safari", "zebra"]
+  },
+  "🐹": {
+    "description": "evcil hamster",
+    "tags": ["evcil", "hamster", "kemirgen"]
+  },
+  "🐨": {
+    "description": "koala ayısı",
+    "tags": ["avustralya", "hayvan", "koala"]
+  },
+  "🐼": {
+    "description": "dev panda",
+    "tags": ["hayvan", "panda"]
+  },
+  "🦩": {
+    "description": "pembe flamingo",
+    "tags": ["flamingo", "kuş"]
+  },
+  "🦖": {
+    "description": "tiranosaur",
+    "tags": ["dinozor", "t-rex"]
+  },
+  "🥭": {
+    "description": "tropikal mango",
+    "tags": ["meyve", "mango", "tropikal"]
+  },
+  "🥨": {
+    "description": "tuzlu kıvrımlı simit",
+    "tags": ["atıştırmalık", "pretzel", "simit"]
+  },
+  "🧇": {
+    "description": "waffle tatlısı",
+    "tags": ["kahvaltı", "tatlı", "waffle"]
+  },
+  "🍔": {
+    "description": "etli hamburger",
+    "tags": ["burger", "fast food", "hamburger"]
+  },
+  "🫔": {
+    "description": "meksika tamalesi",
+    "tags": ["meksika", "tamale", "yemek"]
+  },
+  "🧆": {
+    "description": "nohut köftesi",
+    "tags": ["falafel", "nohut", "yemek"]
+  },
+  "🍢": {
+    "description": "japon oden yemeği",
+    "tags": ["japon", "oden", "yemek"]
+  },
+  "🧁": {
+    "description": "kap kek",
+    "tags": ["cupcake", "keks", "tatlı"]
+  },
+  "🍶": {
+    "description": "japon sake'si",
+    "tags": ["japon", "sake", "içki"]
+  },
+  "🧋": {
+    "description": "köpüklü çay",
+    "tags": ["bubble tea", "çay", "içecek"]
+  },
+  "🚇": {
+    "description": "metro treni",
+    "tags": ["metro", "toplu taşıma", "tren"]
+  },
+  "🥎": {
+    "description": "softbol",
+    "tags": ["softball", "spor", "top"]
+  },
+  "🏸": {
+    "description": "badminton sporu",
+    "tags": ["badminton", "raket", "spor"]
+  },
+  "🃏": {
+    "description": "joker kartı",
+    "tags": ["joker", "iskambil", "kart"]
+  },
+  "👘": {
+    "description": "japon kimonosu",
+    "tags": ["japon", "kimono", "kıyafet"]
+  },
+  "🥻": {
+    "description": "hint sarisı",
+    "tags": ["hint", "kıyafet", "sari"]
+  },
+  "👙": {
+    "description": "plaj bikinisi",
+    "tags": ["bikini", "mayo", "plaj"]
+  },
+  "🪕": {
+    "description": "banjo çalgısı",
+    "tags": ["banjo", "müzik", "telli"]
+  },
+  "📀": {
+    "description": "dvd disk",
+    "tags": ["dvd", "disk", "medya"]
+  },
+  "🧬": {
+    "description": "dna zinciri",
+    "tags": ["biyoloji", "dna", "genetik"]
+  },
+  "🕉️": {
+    "description": "om sembolü",
+    "tags": ["din", "hint", "om"]
+  },
+  "☯️": {
+    "description": "yin yang sembolü",
+    "tags": ["denge", "yin yang"]
+  },
+  "#️⃣": {
+    "description": "tuş: #",
+    "tags": ["diyez", "numara", "tuş"]
+  },
+  "*️⃣": {
+    "description": "tuş: *",
+    "tags": ["tuş", "yıldız"]
+  },
+  "🔟": {
+    "description": "tuş: 10",
+    "tags": ["10", "on", "tuş"]
+  }
+}

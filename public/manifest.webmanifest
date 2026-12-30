@@ -1,0 +1,91 @@
+{
+  "background_color": "#f2f2f7",
+  "categories": ["social"],
+  "description": "Hey is a decentralized social network.",
+  "dir": "ltr",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "/logo-app-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "/logo-app-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "/logo-app-maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "id": "/",
+  "lang": "en",
+  "name": "Hey",
+  "scope": "/",
+  "screenshots": [
+    {
+      "form_factor": "narrow",
+      "label": "Trade tokenized stocks on Base",
+      "sizes": "390x844",
+      "src": "/screenshots/stock-narrow.png",
+      "type": "image/png"
+    },
+    {
+      "form_factor": "narrow",
+      "label": "Join communities",
+      "sizes": "390x844",
+      "src": "/screenshots/community-narrow.png",
+      "type": "image/png"
+    },
+    {
+      "form_factor": "wide",
+      "label": "Trade tokenized stocks on Base",
+      "sizes": "1280x800",
+      "src": "/screenshots/stock-wide.png",
+      "type": "image/png"
+    }
+  ],
+  "share_target": {
+    "action": "/",
+    "enctype": "application/x-www-form-urlencoded",
+    "method": "GET",
+    "params": {
+      "text": "text",
+      "title": "title",
+      "url": "url"
+    }
+  },
+  "short_name": "Hey",
+  "shortcuts": [
+    {
+      "icons": [
+        {
+          "sizes": "192x192",
+          "src": "/logo-app-192.png",
+          "type": "image/png"
+        }
+      ],
+      "name": "Search",
+      "url": "/search"
+    },
+    {
+      "icons": [
+        {
+          "sizes": "192x192",
+          "src": "/logo-app-192.png",
+          "type": "image/png"
+        }
+      ],
+      "name": "Notifications",
+      "url": "/notifications"
+    }
+  ],
+  "start_url": "/",
+  "theme_color": "#ffffff"
+}

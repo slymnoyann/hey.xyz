@@ -1,17 +1,17 @@
-import { Image } from "@/components/Shared/UI";
-import { STATIC_IMAGES_URL } from "@/data/constants";
+import Spinner from "@/components/Shared/UI/Spinner";
+import { useLocale } from "@/hooks/useLocale";
 
 const FullPageLoader = () => {
+  const { t } = useLocale();
+
   return (
-    <div className="grid h-screen place-items-center">
-      <Image
-        alt="Logo"
-        className="size-28"
-        height={112}
-        src={`${STATIC_IMAGES_URL}/app-icon/0.png`}
-        width={112}
-      />
-    </div>
+    <output
+      aria-label={t("common.brandLogoAlt")}
+      className="grid h-dvh place-items-center"
+      data-route-pending=""
+    >
+      <Spinner className="size-10" size="md" />
+    </output>
   );
 };
 

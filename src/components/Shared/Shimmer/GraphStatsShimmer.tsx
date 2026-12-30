@@ -7,11 +7,11 @@ interface GraphStatsShimmerProps {
 
 const GraphStatsShimmer = ({ count }: GraphStatsShimmerProps) => {
   return (
-    <div className="flex gap-5 pb-1">
+    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
       {Array.from({ length: count }).map((_, index) => (
-        <div className="flex items-center gap-x-2" key={index}>
-          <Skeleton className="size-4 rounded-lg" />
-          <Skeleton className="h-3 w-20 rounded-lg" />
+        <div className="inline-flex items-baseline gap-1" key={index}>
+          <Skeleton className="h-4 w-8 rounded" />
+          <Skeleton className="h-3.5 w-16 rounded" />
         </div>
       ))}
     </div>

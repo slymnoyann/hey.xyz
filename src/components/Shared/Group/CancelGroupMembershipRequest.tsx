@@ -1,8 +1,10 @@
 import { useApolloClient } from "@apollo/client";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/Shared/UI";
+import Button from "@/components/Shared/UI/Button";
 import errorToast from "@/helpers/errorToast";
+import { hapticSelection } from "@/helpers/haptics";
+import { useLocale } from "@/hooks/useLocale";
 import useTransactionLifecycle from "@/hooks/useTransactionLifecycle";
 import {
   type GroupFragment,
@@ -19,6 +21,7 @@ const CancelGroupMembershipRequest = ({
   group,
   small
 }: CancelGroupMembershipRequestProps) => {
+  const { t } = useLocale();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { cache } = useApolloClient();
   const handleTransactionLifecycle = useTransactionLifecycle();
@@ -37,7 +40,7 @@ const CancelGroupMembershipRequest = ({
   const onCompleted = () => {
     updateCache();
     setIsSubmitting(false);
-    toast.success("Request cancelled");
+    toast.success(t("group.join.requestCancelled"));
   };
 
   const onError = useCallback((error: ApolloClientError) => {
@@ -65,6 +68,7 @@ const CancelGroupMembershipRequest = ({
     });
 
   const handleCancelGroupMembershipRequest = async () => {
+    hapticSelection();
     setIsSubmitting(true);
     umami.track("cancel_group_request");
 
@@ -75,14 +79,14 @@ const CancelGroupMembershipRequest = ({
 
   return (
     <Button
-      aria-label="Cancel Request"
+      aria-label={t("group.join.cancelRequest")}
       disabled={isSubmitting}
       loading={isSubmitting}
       onClick={handleCancelGroupMembershipRequest}
       outline
       size={small ? "sm" : "md"}
     >
-      Cancel Request
+      {t("group.join.cancelRequest")}
     </Button>
   );
 };

@@ -1,0 +1,7 @@
+fragment GroupLite on Group {
+  address
+  metadata {
+    name
+    icon(request: { preferTransform: { widthBased: { width: 100 } } })
+  }
+}

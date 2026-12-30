@@ -2,9 +2,9 @@ fragment GroupMembershipRequestApprovedNotification on GroupMembershipRequestApp
   id
   approvedAt
   approvedBy {
-    ...Account
+    ...AccountLite
   }
   group {
-    ...Group
+    ...GroupLite
   }
 }

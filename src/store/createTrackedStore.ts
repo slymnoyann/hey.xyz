@@ -1,7 +1,13 @@
 import { createTrackedSelector } from "react-tracked";
 import type { StateCreator, StoreApi } from "zustand";
 import { create } from "zustand";
-import { type PersistOptions, persist } from "zustand/middleware";
+import {
+  createJSONStorage,
+  type PersistOptions,
+  persist
+} from "zustand/middleware";
+
+export { createJSONStorage };
 
 interface TrackedStore<State> {
   store: StoreApi<State>;

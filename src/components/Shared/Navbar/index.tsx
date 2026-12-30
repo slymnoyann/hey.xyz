@@ -1,204 +1,166 @@
-import { useApolloClient } from "@apollo/client";
-import {
-  BellIcon as BellOutline,
-  BookmarkIcon as BookmarkOutline,
-  GlobeAltIcon as GlobeOutline,
-  HomeIcon as HomeOutline,
-  UserCircleIcon,
-  UserGroupIcon as UserGroupOutline
-} from "@heroicons/react/24/outline";
-import {
-  BellIcon as BellSolid,
-  BookmarkIcon as BookmarkSolid,
-  GlobeAltIcon as GlobeSolid,
-  HomeIcon as HomeSolid,
-  UserGroupIcon as UserGroupSolid
-} from "@heroicons/react/24/solid";
-import {
-  type MouseEvent,
-  memo,
-  type ReactNode,
-  useCallback,
-  useState
-} from "react";
+import { UserCircleIcon } from "@heroicons/react/24/outline";
+import { lazy, type MouseEvent, memo, Suspense, useCallback } from "react";
 import { Link, useLocation } from "react-router";
-import { Image, Spinner, Tooltip } from "@/components/Shared/UI";
-import { STATIC_IMAGES_URL } from "@/data/constants";
-import useHasNewNotifications from "@/hooks/useHasNewNotifications";
-import {
-  GroupsDocument,
-  NotificationIndicatorDocument,
-  NotificationsDocument,
-  PostBookmarksDocument,
-  PostsExploreDocument,
-  PostsForYouDocument,
-  TimelineDocument,
-  TimelineHighlightsDocument
-} from "@/indexer/generated";
+import Image from "@/components/Shared/UI/Image";
+import StaticTooltip from "@/components/Shared/UI/StaticTooltip";
+import { useMainColumnScrollRef } from "@/context/MainColumnScrollRefContext";
+import cn from "@/helpers/cn";
+import { hapticSelection } from "@/helpers/haptics";
+import { TABLET_MIN_WIDTH_QUERY } from "@/helpers/mobileFeedPerformance";
+import { useMediaQuery } from "@/hooks/browserHooks";
+import { useLocale } from "@/hooks/useLocale";
 import { useAuthModalStore } from "@/store/non-persisted/modal/useAuthModalStore";
 import { useAccountStore } from "@/store/persisted/useAccountStore";
-import { useNotificationStore } from "@/store/persisted/useNotificationStore";
-import SignedAccount from "./SignedAccount";
+import NavbarRailNav from "./NavbarRailNav";
+import {
+  NAV_ASIDE,
+  NAV_COLLAPSED_ONLY,
+  NAV_EXPANDED_ONLY,
+  NAV_ICON_BOX,
+  NAV_ITEM_LABEL,
+  NAV_ITEM_LINK,
+  NAV_LOGO_LINK,
+  NAV_RAIL_SLOT,
+  NAV_STACK,
+  navIconClassName
+} from "./navIconStyles";
 
-const navigationItems = {
-  "/": {
-    outline: <HomeOutline className="size-6" />,
-    refreshDocs: [
-      TimelineDocument,
-      TimelineHighlightsDocument,
-      PostsForYouDocument
-    ],
-    solid: <HomeSolid className="size-6" />,
-    title: "Home"
-  },
-  "/bookmarks": {
-    outline: <BookmarkOutline className="size-6" />,
-    refreshDocs: [PostBookmarksDocument],
-    solid: <BookmarkSolid className="size-6" />,
-    title: "Bookmarks"
-  },
-  "/explore": {
-    outline: <GlobeOutline className="size-6" />,
-    refreshDocs: [PostsExploreDocument],
-    solid: <GlobeSolid className="size-6" />,
-    title: "Explore"
-  },
-  "/groups": {
-    outline: <UserGroupOutline className="size-6" />,
-    refreshDocs: [GroupsDocument],
-    solid: <UserGroupSolid className="size-6" />,
-    title: "Groups"
-  },
-  "/notifications": {
-    outline: <BellOutline className="size-6" />,
-    refreshDocs: [NotificationsDocument, NotificationIndicatorDocument],
-    solid: <BellSolid className="size-6" />,
-    title: "Notifications"
-  }
-};
-
-interface NavItemProps {
-  url: string;
-  icon: ReactNode;
-  onClick?: (e: MouseEvent<HTMLAnchorElement>) => void;
-}
-
-const NavItem = memo(({ icon, onClick, url }: NavItemProps) => (
-  <Tooltip content={navigationItems[url as keyof typeof navigationItems].title}>
-    <Link onClick={onClick} to={url}>
-      {icon}
-    </Link>
-  </Tooltip>
-));
-
-const NavItems = memo(({ isLoggedIn }: { isLoggedIn: boolean }) => {
-  const { pathname } = useLocation();
-  const hasNewNotifications = useHasNewNotifications();
-  const { incrementNotificationRefreshSignal } = useNotificationStore();
-  const client = useApolloClient();
-  const [refreshingRoute, setRefreshingRoute] = useState<string | null>(null);
-  const routes = [
-    "/",
-    "/explore",
-    ...(isLoggedIn ? ["/notifications", "/groups", "/bookmarks"] : [])
-  ];
-
-  return (
-    <>
-      {routes.map((route) => {
-        let icon =
-          pathname === route
-            ? navigationItems[route as keyof typeof navigationItems].solid
-            : navigationItems[route as keyof typeof navigationItems].outline;
-
-        if (refreshingRoute === route) {
-          icon = <Spinner className="my-0.5" size="sm" />;
-        }
-
-        const iconWithIndicator =
-          route === "/notifications" ? (
-            <span className="relative">
-              {icon}
-              {hasNewNotifications && (
-                <span className="absolute -top-1 -right-1 size-2 rounded-full bg-red-500" />
-              )}
-            </span>
-          ) : (
-            icon
-          );
-
-        const handleClick = async (e: MouseEvent<HTMLAnchorElement>) => {
-          const item = navigationItems[route as keyof typeof navigationItems];
-          const isSameRoute = pathname === route;
-          if (!isSameRoute || !("refreshDocs" in item) || !item.refreshDocs) {
-            return;
-          }
-          e.preventDefault();
-          window.scrollTo(0, 0);
-          if (route === "/notifications") {
-            incrementNotificationRefreshSignal();
-          }
-          setRefreshingRoute(route);
-          try {
-            await client.refetchQueries({ include: item.refreshDocs });
-          } finally {
-            setRefreshingRoute(null);
-          }
-        };
-
-        return (
-          <NavItem
-            icon={iconWithIndicator}
-            key={route}
-            onClick={handleClick}
-            url={route}
-          />
-        );
-      })}
-    </>
-  );
-});
+const AccountMenu = lazy(() => import("./AccountMenu"));
+const NavbarSettingsLink = lazy(() =>
+  import("./AccountMenu").then((module) => ({
+    default: module.NavbarSettingsLink
+  }))
+);
+const SignedAccount = lazy(() => import("./SignedAccount"));
+const NavbarNewPostComposeButton = lazy(() =>
+  import("@/components/Composer/NewPostFloatingAction").then((module) => ({
+    default: module.NavbarNewPostComposeButton
+  }))
+);
 
 const Navbar = () => {
+  const { t } = useLocale();
   const { pathname } = useLocation();
+  const mainColumnScrollRef = useMainColumnScrollRef();
   const { currentAccount } = useAccountStore();
   const { setShowAuthModal } = useAuthModalStore();
+  // The rail lives in a `hidden md:block` shell. Below md it is never seen,
+  // yet its lazy parts (account menu, compose button, signed account) were
+  // fetched on every mobile load, ahead of the page's own content. They load
+  // when the rail can actually show; the placeholders keep the same size.
+  const isRailVisible = useMediaQuery(TABLET_MIN_WIDTH_QUERY);
 
   const handleLogoClick = useCallback(
     (e: MouseEvent<HTMLAnchorElement>) => {
       if (pathname === "/") {
         e.preventDefault();
-        window.scrollTo(0, 0);
+        mainColumnScrollRef.current
+          ? (mainColumnScrollRef.current.scrollTop = 0)
+          : window.scrollTo(0, 0);
       }
     },
-    [pathname]
+    [pathname, mainColumnScrollRef]
   );
 
   const handleAuthClick = useCallback(() => {
-    setShowAuthModal(true);
-  }, []);
+    hapticSelection();
+    setShowAuthModal(true, "login");
+  }, [setShowAuthModal]);
+
+  const loginButton = (
+    <>
+      <button
+        className={cn(NAV_ITEM_LINK, NAV_EXPANDED_ONLY)}
+        onClick={handleAuthClick}
+        type="button"
+      >
+        <span className={NAV_ICON_BOX}>
+          <UserCircleIcon
+            aria-hidden
+            className={navIconClassName(false, "login")}
+          />
+        </span>
+        <span className={NAV_ITEM_LABEL}>{t("navbar.login")}</span>
+      </button>
+      <div className={NAV_COLLAPSED_ONLY}>
+        <StaticTooltip
+          className={NAV_RAIL_SLOT}
+          collapsedOnly
+          content={t("navbar.login")}
+        >
+          <button
+            aria-label={t("navbar.login")}
+            className={NAV_ITEM_LINK}
+            onClick={handleAuthClick}
+            type="button"
+          >
+            <span className={NAV_ICON_BOX}>
+              <UserCircleIcon
+                aria-hidden
+                className={navIconClassName(false, "login")}
+              />
+            </span>
+          </button>
+        </StaticTooltip>
+      </div>
+    </>
+  );
 
   return (
-    <aside className="sticky top-5 mt-5 hidden w-10 shrink-0 flex-col items-center gap-y-5 md:flex">
-      <Link onClick={handleLogoClick} to="/">
-        <Image
-          alt="Logo"
-          className="size-8"
-          height={32}
-          src={`${STATIC_IMAGES_URL}/app-icon/0.png`}
-          width={32}
+    <aside className={NAV_ASIDE}>
+      <div className="relative flex min-h-0 w-full flex-1 flex-col">
+        <div className={NAV_STACK}>
+          <Link className={NAV_LOGO_LINK} onClick={handleLogoClick} to="/">
+            <span className={NAV_ICON_BOX}>
+              <Image
+                alt={t("common.brandLogoAlt")}
+                className="size-6"
+                height={32}
+                priority
+                src="/logo-nav.png"
+                width={32}
+              />
+            </span>
+          </Link>
+          {/* Fifteen animated links nobody sees below md: each phone render
+              paid for them on every route change. */}
+          {isRailVisible ? <NavbarRailNav /> : null}
+          {currentAccount ? (
+            isRailVisible ? (
+              <>
+                <Suspense fallback={null}>
+                  <SignedAccount />
+                </Suspense>
+                <Suspense fallback={null}>
+                  <NavbarSettingsLink />
+                </Suspense>
+              </>
+            ) : null
+          ) : (
+            loginButton
+          )}
+        </div>
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-surface-canvas to-transparent"
         />
-      </Link>
-      <NavItems isLoggedIn={!!currentAccount} />
-      {currentAccount ? (
-        <SignedAccount />
-      ) : (
-        <button onClick={handleAuthClick} type="button">
-          <Tooltip content="Login">
-            <UserCircleIcon className="size-6" />
-          </Tooltip>
-        </button>
-      )}
+      </div>
+      <div className="w-full shrink-0 space-y-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))]">
+        {isRailVisible ? (
+          <Suspense fallback={<div aria-hidden className="h-11 w-full" />}>
+            <NavbarNewPostComposeButton />
+          </Suspense>
+        ) : (
+          <div aria-hidden className="h-11 w-full" />
+        )}
+        {isRailVisible ? (
+          <Suspense fallback={<div aria-hidden className="h-11 w-full" />}>
+            <AccountMenu />
+          </Suspense>
+        ) : (
+          <div aria-hidden className="h-11 w-full" />
+        )}
+      </div>
     </aside>
   );
 };

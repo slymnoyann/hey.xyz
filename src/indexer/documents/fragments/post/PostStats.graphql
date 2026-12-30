@@ -2,7 +2,8 @@ fragment PostStats on PostStats {
   bookmarks
   comments
   quotes
-  reactions
+  upvotes: reactions(request: { type: UPVOTE })
+  downvotes: reactions(request: { type: DOWNVOTE })
   reposts
   collects
   tips
